@@ -22,68 +22,52 @@ main {
   padding-block: 4rem;
 }
 
-/* Social links */
-.social-links {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.social-link {
-  display: inline-flex;
-  color: var(--charcoal);
-}
-
-.social-link:hover,
-.social-link:focus-visible {
-  color: var(--green);
-}
-
-.social-link svg {
-  width: 2rem;
-  height: 2rem;
-}
-
-/* Project cards */
-.page-title {
-  margin-bottom: 2rem;
-  font-size: clamp(2.5rem, 6vw, 4rem);
-}
-
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 1.5rem;
-}
-
-.project-card {
-  overflow: hidden;
-  border: 1px solid rgb(28 28 30 / 12%);
-  border-radius: 0.5rem;
-  background-color: #fffdf8;
-}
-
-.project-card img {
-  display: block;
+/* About page layout */
+.about-page {
   width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+  padding-bottom: 4rem;
 }
 
-.project-card-content {
-  padding: 1.25rem;
+.about-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(4rem, 10vw, 7rem) 8rem;
+  background-color: #315a40;
+  color: var(--ivory);
 }
 
-.project-card h2 {
-  margin-bottom: 0.5rem;
-  font-size: 1.5rem;
+.about-intro::before {
+  position: absolute;
+  z-index: -1;
+  right: 6%;
+  bottom: 1.5rem;
+  width: min(12rem, 30vw);
+  height: 2rem;
+  background-image: conic-gradient(
+    rgb(245 241 232 / 3%) 25%,
+    transparent 0 50%,
+    rgb(245 241 232 / 3%) 0 75%,
+    transparent 0
+  );
+  background-size: 48px 48px;
+  content: "";
 }
 
-.project-card p {
-  color: #454549;
+.about-intro-content {
+  position: relative;
+  width: min(1000px, calc(100% - 3rem));
+  margin-inline: auto;
 }
 
-/* Home page */
+.about-tabs {
+  position: relative;
+  z-index: 1;
+  width: min(1000px, calc(100% - 3rem));
+  margin: -5rem auto 0;
+}
+
+/* Home page layout */
 #home {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 360px);
@@ -96,53 +80,6 @@ main {
 
 .intro {
   max-width: 620px;
-}
-
-.welcome-title {
-  margin-bottom: 1.25rem;
-  color: var(--green);
-  font-size: clamp(2rem, 4.5vw, 3.5rem);
-}
-
-.intro p {
-  max-width: 55ch;
-  font-size: 1.125rem;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 2rem;
-}
-
-.button {
-  display: inline-block;
-  padding: 0.8rem 1.25rem;
-  border: 2px solid var(--green-accessible);
-  border-radius: 0.25rem;
-  background-color: var(--green-accessible);
-  color: var(--ivory);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.button:hover,
-.button:focus-visible {
-  background-color: transparent;
-  color: var(--green-accessible);
-}
-
-.button-secondary {
-  background-color: transparent;
-  color: var(--green-accessible);
-}
-
-.button-secondary:hover,
-.button-secondary:focus-visible {
-  background-color: var(--green-accessible);
-  color: var(--ivory);
 }
 
 .profile-photo {

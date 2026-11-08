@@ -7,6 +7,7 @@
     <title>About | Zumrud Ismayilova</title>
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
     <script src="js/main.js" defer></script>
   </head>
   <body>
@@ -32,8 +33,90 @@
         </ul>
       </nav>
     </header>
-    <main class="page-content">
-      <p>[ ...]</p>
+    <main class="about-page">
+      <header class="about-intro">
+        <div class="about-intro-content">
+          <h1 class="about-title">About me</h1>
+          <p>A little about my background, interests, and how I learn.</p>
+        </div>
+      </header>
+      <section class="about-tabs" aria-label="About information">
+        <div class="tab-list" role="tablist" aria-label="About sections">
+          <button
+            class="about-tab"
+            id="tab-who"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-who"
+            tabindex="0"
+          >Who Am I</button>
+          <button
+            class="about-tab"
+            id="tab-qualifications"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-qualifications"
+            tabindex="-1"
+          >Qualifications</button>
+          <button
+            class="about-tab"
+            id="tab-activities"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-activities"
+            tabindex="-1"
+          >Activities &amp; Experience</button>
+        </div>
+        <section class="about-panel" id="panel-who" role="tabpanel" aria-labelledby="tab-who" tabindex="0">
+          <p>I am studying IT at ADA University, where I am in my second year (including the EAPP foundation year).</p>
+          <p>Math is what I enjoy most, especially complex problems where I have to search for a solution. I am also curious about technology and like exploring new things in it.</p>
+          <p>I prefer working on real projects over studying learning materials. It is more interesting for me, and I learn more that way. I don't have a strict plan or a motto. I take things as they come and let life show me how to live it.</p>
+          <p>Outside university, I like spending time with my family. I feel comfortable and happy around them. </p>
+        </section>
+        <section class="about-panel" id="panel-qualifications" role="tabpanel" aria-labelledby="tab-qualifications" tabindex="0" hidden>
+          <div class="qualification-grid">
+            <article class="qualification-card">
+              <span class="qualification-icon" aria-hidden="true">📜</span>
+              <h2>Programming Foundations with JavaScript, HTML and CSS</h2>
+            </article>
+            <article class="qualification-card">
+              <span class="qualification-icon" aria-hidden="true">📜</span>
+              <h2>Generative AI</h2>
+            </article>
+            <article class="qualification-card">
+              <span class="qualification-icon" aria-hidden="true">📜</span>
+              <h2>Technical Support Fundamentals</h2>
+            </article>
+            <article class="qualification-card">
+              <span class="qualification-icon" aria-hidden="true">📜</span>
+              <h2>Programming for Everybody - Introduction to the Python</h2>
+            </article>
+          </div>
+        </section>
+        <section class="about-panel" id="panel-activities" role="tabpanel" aria-labelledby="tab-activities" tabindex="0" hidden>
+          <div class="achievement-list">
+            <article class="achievement-card">
+              <span class="achievement-icon" aria-hidden="true">🏆</span>
+              <div class="achievement-content">
+                <h2>Winner: YONCA AI-Based Daily Farm Planner</h2>
+                <p class="achievement-meta">ASAN AI Hub, April 2026</p>
+                <p>My teammate and I built an AI-based daily farm planner for farmers,
+created for the Yonca app.</p>
+              </div>
+            </article>
+            <article class="achievement-card">
+              <span class="achievement-icon" aria-hidden="true">💻</span>
+              <div class="achievement-content">
+                <h2>Participant: TransportTech Hackathon</h2>
+                <p class="achievement-meta">IDDA, October 2026</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
     </main>
     <footer class="site-footer">
       <a
