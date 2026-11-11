@@ -1,95 +1,101 @@
 import Phaser from 'phaser';
-import { COLORS, FONT_FAMILY } from '../utils/constants.js';
+import { FONT_FAMILY } from '../utils/constants.js';
 
+/**
+ * A floating grass island.
+ * The image is anchored at its grass line, so `surfaceY` is exactly
+ * where the player's feet rest.
+ */
 export class Island {
-  constructor(scene, config) {
+  constructor(scene, config, index, { solid = true } = {}) {
     this.scene = scene;
     this.config = config;
+    this.index = index;
+    this.id = config.id;
     this.x = config.x;
-    this.y = config.y;
-    this.dataKey = config.dataKey;
-    this.visited = false;
-    
-    // Create the island image
-    this.image = scene.add.image(config.x, config.y, config.key);
-    this.image.setScale(config.scale);
-    this.image.setDepth(2);
-    
-    // Create invisible static platform body at the top surface of the island
-    // The top surface is roughly the top 25% of the island image
-    const imgW = this.image.displayWidth;
-    const imgH = this.image.displayHeight;
-    
-    // Platform collider — a thin rect at the top of the island
-    this.platform = scene.add.zone(config.x, config.y - imgH * 0.35, imgW * 0.85, 20);
-    scene.physics.add.existing(this.platform, true); // true = static
-    
-    // Section icon (if this island has one)
-    this.iconSprite = null;
-    if (config.iconKey) {
-      this.iconSprite = scene.add.image(config.x, config.y - imgH * 0.5 - 30, config.iconKey);
-      this.iconSprite.setScale(0.6);
-      this.iconSprite.setDepth(3);
-      
-      // Gentle floating animation on the icon
+    this.surfaceY = config.surfaceY;
+
+    // Island art
+    this.image = scene.add
+      .image(config.x, config.surfaceY, config.key)
+      .setOrigin(0.5, config.grassFrac)
+      .setScale(config.scale)
+      .setDepth(2);
+
+    // One-way platform along the grass:
+    //  - narrower than the art so she doesn't stand on air at rounded edges
+    //  - 28px thick, more than the max fall distance per physics step
+    //  - only the TOP collides, so she can jump up through from below and
+    //    never snags on an island's side
+    this.collider = null;
+    if (solid) {
+      const w = this.image.displayWidth * 0.78;
+      const thickness = 28;
+      this.collider = scene.add.zone(config.x, config.surfaceY + thickness / 2, w, thickness);
+      scene.physics.add.existing(this.collider, true);
+      const body = this.collider.body;
+      body.checkCollision.down = false;
+      body.checkCollision.left = false;
+      body.checkCollision.right = false;
+      this.collider.island = this;
+    }
+
+    // Floating sign above the island: [icon] LABEL
+    if (config.label) {
+      const labelY = config.surfaceY - this.image.displayHeight * config.grassFrac - 34;
+      this.label = this.createSign(scene, config, Math.min(labelY, config.surfaceY - 150));
+
       scene.tweens.add({
-        targets: this.iconSprite,
-        y: this.iconSprite.y - 8,
-        duration: 1500,
+        targets: this.label,
+        y: this.label.y - 6,
+        duration: 1600,
         yoyo: true,
         repeat: -1,
         ease: 'Sine.easeInOut',
       });
     }
-    
-    // Label text below the icon
-    if (config.label && config.label !== 'Start') {
-      this.label = scene.add.text(config.x, config.y - imgH * 0.5 - 65, config.label, {
+  }
+
+  createSign(scene, config, y) {
+    const ICON_H = 34;
+    const PAD_X = 14;
+    const GAP = 8;
+    const H = 46;
+
+    const text = scene.add
+      .text(0, 0, config.label, {
         fontFamily: FONT_FAMILY,
-        fontSize: '14px',
-        color: '#ffffff',
-        stroke: '#2D1B4E',
-        strokeThickness: 3,
-        align: 'center',
-      });
-      this.label.setOrigin(0.5);
-      this.label.setDepth(4);
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#FFFFFF',
+      })
+      .setOrigin(0, 0.5);
+
+    let icon = null;
+    let iconW = 0;
+    if (config.icon && scene.textures.exists(config.icon)) {
+      icon = scene.add.image(0, 0, config.icon).setOrigin(0, 0.5);
+      icon.setScale(ICON_H / icon.height);
+      iconW = icon.displayWidth + GAP;
     }
+
+    const w = PAD_X * 2 + iconW + text.width;
+    const left = -w / 2;
+    icon?.setPosition(left + PAD_X, 0);
+    text.setPosition(left + PAD_X + iconW, 1);
+
+    const bg = scene.add.graphics();
+    bg.fillStyle(0x2D1B4E, 0.82);
+    bg.fillRoundedRect(left, -H / 2, w, H, H / 2);
+    bg.lineStyle(2, 0xC9A0DC, 1);
+    bg.strokeRoundedRect(left, -H / 2, w, H, H / 2);
+
+    return scene.add
+      .container(config.x, y, [bg, icon, text].filter(Boolean))
+      .setDepth(4);
   }
-  
-  // Create trigger zone for speech bubble activation
-  getTriggerBounds() {
-    const imgW = this.image.displayWidth;
-    return new Phaser.Geom.Rectangle(
-      this.x - imgW * 0.5,
-      this.y - this.image.displayHeight,
-      imgW,
-      this.image.displayHeight
-    );
-  }
-  
-  markVisited() {
-    this.visited = true;
-    if (this.iconSprite) {
-      // Brief scale pop effect
-      this.scene.tweens.add({
-        targets: this.iconSprite,
-        scale: 0.75,
-        duration: 200,
-        yoyo: true,
-        ease: 'Back.easeOut',
-      });
-    }
-  }
-  
-  showIcon() {
-    if (this.iconSprite) {
-      this.scene.tweens.add({
-        targets: this.iconSprite,
-        scale: { from: 0, to: 0.6 },
-        duration: 500,
-        ease: 'Back.easeOut',
-      });
-    }
+
+  get width() {
+    return this.image.displayWidth;
   }
 }

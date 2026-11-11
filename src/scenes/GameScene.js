@@ -3,19 +3,19 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
   ISLANDS,
-  PLAYER_SPEED,
-  PLAYER_JUMP,
-  PLAYER_SCALE,
-  COLORS,
-  FONT_FAMILY,
+  DESTINATION,
+  CAMERA_LOOKAHEAD,
+  BALLOON,
 } from '../utils/constants.js';
-import { RESUME_DATA } from '../config/resumeData.js';
 import { Player } from '../entities/Player.js';
 import { Island } from '../entities/Island.js';
 import { ParallaxBackground } from '../effects/ParallaxBackground.js';
-import { Sparkles } from '../effects/Sparkles.js';
-import { BalloonTransition } from '../effects/BalloonTransition.js';
-import { SpeechBubble } from '../ui/SpeechBubble.js';
+import { RainbowDestination } from '../effects/RainbowDestination.js';
+import { SkyCorridor } from '../effects/SkyCorridor.js';
+import { BalloonJourney } from '../effects/BalloonJourney.js';
+
+// Index used for the rainbow island in island-changed events
+export const DESTINATION_INDEX = ISLANDS.length;
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -23,180 +23,153 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
-    // ── World bounds ──
+    // ── World: open at the bottom so falling off can trigger a respawn ──
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+    this.physics.world.setBoundsCollision(true, true, false, false);
 
-    // ── Parallax background ──
-    this.parallaxBg = new ParallaxBackground(this);
+    // ── Background ──
+    this.background = new ParallaxBackground(this);
 
-    // ── Islands ──
-    this.islands = ISLANDS.map((cfg) => new Island(this, cfg));
+    // ── Islands: START → EDUCATION → SKILLS → PROJECTS → ACHIEVEMENTS ──
+    this.islands = ISLANDS.map((cfg, i) => new Island(this, cfg, i));
+    this.destination = new RainbowDestination(this);
+    this.skyCorridor = new SkyCorridor(this);   // clouds & stars along the balloon route
 
-    // Build a static group from each island's invisible collider body
-    this.platformGroup = this.physics.add.staticGroup();
-    this.islands.forEach((island) => {
-      if (island.collider) {
-        this.platformGroup.add(island.collider);
+    // Left wall sits at the START island's edge so she can't walk off the back
+    const startLeft = this.islands[0].collider.body.left + 10;
+    this.physics.world.setBounds(startLeft, 0, WORLD_WIDTH - startLeft, WORLD_HEIGHT);
+
+    this.platforms = this.physics.add.staticGroup();
+    [...this.islands, this.destination.island].forEach((island) => {
+      if (island.collider) this.platforms.add(island.collider);
+    });
+
+    // ── Player on the START island ──
+    const start = ISLANDS[0];
+    this.player = new Player(this, start.x - 40, start.surfaceY);
+    this.currentIsland = 0;
+
+    this.physics.add.collider(this.player, this.platforms, (player, zone) => {
+      if (player.body.touching.down && zone.island && zone.island.index >= 0) {
+        this.setCurrentIsland(zone.island.index);
       }
     });
 
-    // ── Player ──
-    const startIsland = ISLANDS[0];
-    this.player = new Player(this, startIsland.x, startIsland.y - 200);
-
-    // Collider: player vs platforms
-    this.physics.add.collider(this.player, this.platformGroup);
-
-    // ── Camera ──
-    this.cameras.main
-      .setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT)
-      .startFollow(this.player, true, 0.08, 0.08);
-
-    // ── Input ──
-    this.cursors = this.input.keyboard.createCursorKeys();
-
-    // ── Effects ──
-    this.sparkles = new Sparkles(this);
-
-    // ── Speech bubble ──
-    this.speechBubble = new SpeechBubble(this);
-
-    // ── Balloon transition ──
-    this.balloonTransition = new BalloonTransition(this);
-
-    // ── Visited-island tracking ──
-    // Content islands are indices 1-4 (skip 0 = Start)
-    this.visitedSet = new Set();
-    this.currentOverlapIsland = null;
-    this.lastVisitedIslandIndex = 0;
-
-    // ── Overlap zones for island icons ──
-    this.overlapZones = [];
-    this.islands.forEach((island, idx) => {
-      if (!island.dataKey) return; // skip Start island (no data)
-
-      // Create invisible trigger zone around the icon position
-      const zone = this.add.zone(island.x, island.y - 60, 120, 140);
-      this.physics.add.existing(zone, true); // static body
-
-      // Store reference
-      zone._islandIndex = idx;
-      zone._dataKey = island.dataKey;
-      this.overlapZones.push(zone);
-    });
-
-    // Overlap: player vs icon zones
-    this.overlapZones.forEach((zone) => {
-      this.physics.add.overlap(this.player, zone, () => {
-        this._onEnterIslandZone(zone);
-      });
-    });
-
-    // ── Launch UI overlay ──
-    this.scene.launch('UI');
-
-    // Track if balloon transition has been triggered
-    this.balloonTriggered = false;
-  }
-
-  update() {
-    if (!this.player || !this.player.active) return;
-
-    // Player movement
-    this.player.update(this.cursors);
-
-    // Parallax scrolling
+    // ── Camera: fixed zoom, smooth follow, clamped to the world ──
+    // Small vertical deadzone so jumps don't make the view bob;
+    // a horizontal look-ahead shows more of where she's heading.
     const cam = this.cameras.main;
-    this.parallaxBg.update(cam.scrollX, cam.scrollY);
+    cam.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+    cam.setZoom(1);
+    cam.startFollow(this.player, true, 0.1, 0.08, 0, 60);
+    cam.setDeadzone(40, 140);
+    cam.fadeIn(400, 30, 15, 60);
+    this.lookAhead = 0;
 
-    // Check if player left all overlap zones this frame
-    this._checkOverlapExit();
+    // ── Keyboard: arrows + WASD + Space ──
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.wasd = this.input.keyboard.addKeys('W,A,D');
 
-    // Fall-off-world respawn
-    if (this.player.y > WORLD_HEIGHT + 100) {
-      this._respawn();
-    }
+    // ── Balloon journey (starts after ACHIEVEMENTS is completed) ──
+    this.journey = new BalloonJourney(this, this.player, this.destination);
+    this.journeyStarted = false;
+    this.achievementTime = 0;
+    this.restarting = false;
+
+    // ── UI overlay (level indicator, buttons, instructions) ──
+    this.scene.launch('UI');
   }
 
-  // ── Island interaction helpers ──
+  update(time, delta) {
+    if (!this.player?.active) return;
 
-  _onEnterIslandZone(zone) {
-    const idx = zone._islandIndex;
-    const dataKey = zone._dataKey;
+    const cam = this.cameras.main;
+    this.background.update(cam.scrollX, cam.scrollY);
 
-    if (this.currentOverlapIsland === idx) return; // already showing
-
-    this.currentOverlapIsland = idx;
-    this.lastVisitedIslandIndex = idx;
-
-    // Show speech bubble with resume data
-    const data = RESUME_DATA[dataKey];
-    if (data) {
-      const island = this.islands[idx];
-      this.speechBubble.show(island.x, island.y - 160, data);
-
-      // Bounce the icon
-      if (island.iconSprite) {
-        island.showIcon();
-      }
+    // During the journey the flight is fully scripted
+    if (this.journey.active) {
+      this.journey.update(time);
+      return;
     }
 
-    // Mark visited
-    if (!this.visitedSet.has(idx)) {
-      this.visitedSet.add(idx);
-      // Emit level-up event for UI scene
-      this.events.emit('levelUp', this.visitedSet.size);
-
-      // Check if all 4 content islands visited
-      this._checkAllVisited();
+    // While a resume panel is open, she stands still (keys are ignored)
+    const c = this.cursors;
+    const mobile = this.scene.get('UI')?.mobileControls;
+    const input = {
+      left: !!(c.left.isDown || this.wasd.A.isDown || mobile?.left),
+      right: !!(c.right.isDown || this.wasd.D.isDown || mobile?.right),
+      jump: !!(c.up.isDown || c.space.isDown || this.wasd.W.isDown || mobile?.up),
+    };
+    if (this.isPanelOpen()) {
+      this.player.update({ left: false, right: false, jump: false });
+      // A jump key still held when the panel closes must be released and
+      // pressed again — otherwise she'd hop by herself on close
+      this.player.jumpHeld = input.jump;
+    } else {
+      this.player.update(input);
     }
+
+    // Camera look-ahead eases toward the facing direction
+    const target = -this.player.facing * CAMERA_LOOKAHEAD;
+    this.lookAhead = Phaser.Math.Linear(this.lookAhead, target, 0.04);
+    this.cameras.main.followOffset.x = this.lookAhead;
+
+    // Fell below the world → back to the last island stood on
+    if (this.player.y > WORLD_HEIGHT + 150) this.respawn();
+
+    this.checkJourneyTrigger(delta);
   }
 
-  _checkOverlapExit() {
-    if (this.currentOverlapIsland === null) return;
-
-    // See if player still overlaps any zone
-    let stillOverlapping = false;
-    for (const zone of this.overlapZones) {
-      if (Phaser.Geom.Intersects.RectangleToRectangle(
-        this.player.getBounds(),
-        zone.getBounds()
-      )) {
-        stillOverlapping = true;
-        break;
-      }
-    }
-
-    if (!stillOverlapping) {
-      this.currentOverlapIsland = null;
-      this.speechBubble.hide();
-    }
+  // Resume panel or ending card open → game input is paused
+  isPanelOpen() {
+    const ui = this.scene.get('UI');
+    return !!(ui?.panel?.isOpen || ui?.ending?.isOpen);
   }
 
-  _checkAllVisited() {
-    // Content islands are indices 1-4
-    const contentIndices = ISLANDS
-      .map((_, i) => i)
-      .filter((i) => ISLANDS[i].dataKey !== null);
-
-    const allVisited = contentIndices.every((i) => this.visitedSet.has(i));
-
-    if (allVisited && !this.balloonTriggered) {
-      this.balloonTriggered = true;
-      // Small delay so the player can see the last bubble
-      this.time.delayedCall(1500, () => {
-        this.speechBubble.hide();
-        this.balloonTransition.play(this.player, () => {
-          this.scene.stop('UI');
-          this.scene.start('Contact');
-        });
-      });
-    }
+  // "Play again": fade out and start over from the START island
+  restartGame() {
+    if (this.restarting) return;
+    this.restarting = true;
+    const cam = this.cameras.main;
+    cam.fadeOut(600, 30, 15, 60);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.stop('UI');
+      this.scene.restart();
+    });
   }
 
-  _respawn() {
-    const island = ISLANDS[this.lastVisitedIslandIndex] || ISLANDS[0];
-    this.player.setPosition(island.x, island.y - 200);
-    this.player.setVelocity(0, 0);
+  // Level 4 (Achievements) is complete once she has landed on its island
+  // and the achievements panel has been closed
+  checkJourneyTrigger(delta) {
+    if (this.journeyStarted) return;
+    const onAchievements =
+      this.currentIsland === ISLANDS.length - 1 && this.player.onGround && !this.isPanelOpen();
+    this.achievementTime = onAchievements ? this.achievementTime + delta : 0;
+    if (this.achievementTime >= BALLOON.triggerDelayMs) this.startJourney();
+  }
+
+  startJourney() {
+    if (this.journeyStarted) return;
+    this.journeyStarted = true;
+    this.lookAhead = 0;
+    this.events.emit('journey-start');
+    this.journey.start(() => {
+      this.setCurrentIsland(DESTINATION_INDEX);
+      this.events.emit('journey-complete');
+    });
+  }
+
+  setCurrentIsland(index) {
+    if (this.currentIsland === index) return;
+    this.currentIsland = index;
+    this.events.emit('island-changed', index);
+  }
+
+  respawn() {
+    const island = this.currentIsland === DESTINATION_INDEX
+      ? DESTINATION
+      : ISLANDS[this.currentIsland] || ISLANDS[0];
+    this.player.resetTo(island.x, island.surfaceY - 60);
+    this.cameras.main.flash(250, 255, 255, 255, false);
   }
 }

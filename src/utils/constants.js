@@ -1,29 +1,89 @@
-// World dimensions
-export const WORLD_WIDTH = 4200;
-export const WORLD_HEIGHT = 1800;
+import { RESUME_SECTIONS } from '../data/resume.js';
 
-// Player physics
-export const PLAYER_SPEED = 250;
-export const PLAYER_JUMP = -520;
+// ── Game view (fixed resolution, scaled to fit the window) ──
+export const GAME_WIDTH = 1280;
+export const GAME_HEIGHT = 720;
 
-// Player sprite scale
-export const PLAYER_SCALE = 0.55;
+// ── World dimensions ──
+export const WORLD_WIDTH = 2900;
+// Tall world: the climb happens at the bottom, the balloon journey
+// carries her ~1670px straight up to the rainbow island at the top.
+export const WORLD_HEIGHT = 2900;
 
-// Island positions — each { x, y, key, iconKey, dataKey, scale }
+// ── Player physics ──
+export const GRAVITY = 1100;
+export const PLAYER_SCALE = 0.5;
+
+export const PLAYER = {
+  speed: 280,            // max run speed (px/s)
+  groundAccel: 2000,     // px/s² while running on the ground
+  groundDecel: 2600,     // braking when no key is held on the ground
+  airAccel: 1400,        // a little less control in the air
+  airDecel: 700,         // keep some momentum mid-jump
+  jumpVelocity: -640,    // full jump peak ≈ 186px (each step is 110px)
+  jumpCutFactor: 0.45,   // release jump early → shorter hop
+  maxFallSpeed: 900,     // 15px per physics step < platform thickness
+  coyoteMs: 100,         // can still jump just after walking off an edge
+  jumpBufferMs: 120,     // jump pressed just before landing still counts
+  landPoseMs: 110,       // how long the crouch pose shows after landing
+  landPoseMinSpeed: 350, // only crouch after a real drop
+};
+
+// ── Camera ──
+export const CAMERA_LOOKAHEAD = 120; // px shown ahead of her facing direction
+
+// ── Islands ──
+// Stair layout, left → right, each step ~110px higher than the previous.
+//   x         – horizontal centre of the island
+//   surfaceY  – y of the walkable grass (the player's feet rest here)
+//   grassFrac – where the grass line sits inside the image (0 = top, 1 = bottom)
+// Labels, HUD names and icons come from src/data/resume.js
+const fromResume = (id) => ({
+  id,
+  label: RESUME_SECTIONS[id].islandLabel,
+  hudName: RESUME_SECTIONS[id].title,
+  icon: RESUME_SECTIONS[id].icon,
+});
+
 export const ISLANDS = [
-  { x: 450,  y: 1350, key: 'island',        iconKey: null,          dataKey: null,           scale: 1.8, label: 'Start' },
-  { x: 1150, y: 1180, key: 'island_2',      iconKey: 'education',   dataKey: 'education',    scale: 1.6, label: 'Education' },
-  { x: 1850, y: 1020, key: 'island_3',      iconKey: 'skills',      dataKey: 'skills',       scale: 1.6, label: 'Skills' },
-  { x: 2550, y: 860,  key: 'island_4',      iconKey: 'certificate', dataKey: 'projects',     scale: 1.6, label: 'Projects' },
-  { x: 3300, y: 680,  key: 'trophy_island', iconKey: 'trophy',      dataKey: 'certificates', scale: 1.2, label: 'Achievements' },
+  { id: 'start', label: 'START', hudName: 'Start', icon: 'star', x: 240,  surfaceY: 2630, key: 'island',        scale: 1.7,  grassFrac: 0.24 },
+  { ...fromResume('education'),                                   x: 660,  surfaceY: 2520, key: 'island_2',      scale: 2.1,  grassFrac: 0.2  },
+  { ...fromResume('skills'),                                      x: 1080, surfaceY: 2410, key: 'island_3',      scale: 2.5,  grassFrac: 0.2  },
+  { ...fromResume('projects'),                                    x: 1500, surfaceY: 2300, key: 'island_4',      scale: 1.95, grassFrac: 0.13 },
+  { ...fromResume('achievements'),                                x: 1920, surfaceY: 2190, key: 'trophy_island', scale: 1.7,  grassFrac: 0.44 },
 ];
 
-// Balloon transition
-export const BALLOON_START_Y = 680;
-export const BALLOON_END_Y = -200;
-export const BALLOON_DURATION = 4000;
+// ── Final rainbow destination ──
+// ~1670px ABOVE the achievements island and offset to the right.
+// Out of jumping reach — the balloon journey carries her up here.
+export const DESTINATION = {
+  id: 'rainbow',
+  label: 'RAINBOW',
+  icon: 'star',
+  hudName: 'Rainbow Island',
+  x: 2400,
+  surfaceY: 520,
+  key: 'castle_island',
+  scale: 1.25,          // small fantasy castle under a large rainbow
+  grassFrac: 0.53,
+  landingX: 2380,       // where the balloons set her down (the landing platform)
+};
 
-// Colors
+// ── Balloon journey ──
+export const BALLOON = {
+  triggerDelayMs: 500,   // standing on ACHIEVEMENTS this long starts the journey
+  celebrateMs: 1300,     // celebration before the balloons arrive
+  arriveMs: 1700,        // bouquet floats down to her
+  grabMs: 450,           // she grabs the strings
+  flightMs: 9000,        // the flight itself
+  bouquetScale: 0.9,     // big bouquet (assets/objects/balloons.png)
+  floatScale: 0.55,      // float pose (assets/characters/float.png)
+  // Pixel positions inside the images where the strings meet
+  bouquetKnot: { x: 99, y: 192 },  // balloons.png: knot where strings gather
+  floatHand: { x: 130, y: 170 },   // float.png: her fist holding the strings
+};
+
+// ── Colors ──
 export const COLORS = {
   purple: 0x6B3FA0,
   pink: 0xE891B9,
@@ -31,7 +91,10 @@ export const COLORS = {
   lightPurple: 0xC9A0DC,
   gold: 0xFFD700,
   white: 0xFFFFFF,
+  skyTop: 0x1E0F3C,
+  skyMid: 0x4B2A85,
+  skyBottom: 0xB979C9,
 };
 
-// UI
+// ── UI ──
 export const FONT_FAMILY = 'Georgia, serif';
