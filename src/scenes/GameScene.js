@@ -3,13 +3,15 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
   ISLANDS,
-  DESTINATION,
   CAMERA_LOOKAHEAD,
   BALLOON,
+  ROUTE,
 } from '../utils/constants.js';
 import { Player } from '../entities/Player.js';
 import { Island } from '../entities/Island.js';
 import { Bridge } from '../entities/Bridge.js';
+import { Stars } from '../entities/Stars.js';
+import { BalloonRide } from '../entities/BalloonRide.js';
 import { ParallaxBackground } from '../effects/ParallaxBackground.js';
 import { RainbowDestination } from '../effects/RainbowDestination.js';
 import { SkyCorridor } from '../effects/SkyCorridor.js';
@@ -40,17 +42,8 @@ export class GameScene extends Phaser.Scene {
     const startLeft = this.islands[0].collider.body.left + 10;
     this.physics.world.setBounds(startLeft, 0, WORLD_WIDTH - startLeft, WORLD_HEIGHT);
 
-    // ── Wooden bridges between consecutive islands ──
-    // From one island's grass edge to the next one's (level across the
-    // ground row, sloping up to PROJECTS and ACHIEVEMENTS)
-    this.bridges = this.islands.slice(0, -1).map((island, i) => {
-      const next = this.islands[i + 1];
-      return new Bridge(
-        this,
-        { x: island.collider.body.right, y: island.surfaceY },
-        { x: next.collider.body.left, y: next.surfaceY }
-      );
-    });
+    // ── The route between nodes: bridges, stepping-stone rocks, jump gaps ──
+    this.buildRoute();
     this.wasOnBridge = false;
     // Checked after EVERY physics step (a slow frame can run several steps),
     // so she can never move past a deck between two checks
@@ -61,8 +54,23 @@ export class GameScene extends Phaser.Scene {
       this.physics.world?.off(Phaser.Physics.Arcade.Events.WORLD_STEP, this.standOnBridges, this);
     });
 
+    // ── Balloon after PROJECTS (keyboard-controlled ride up to ACHIEVEMENTS) ──
+    // (created after the player below; position is known now)
+
+    // ── Collectible stars along the route (incl. a trail up the balloon ride) ──
+    const L = this.launch;
+    const skyTrail = [];
+    for (let k = 1; k <= 6; k++) {
+      const t = k / 7;
+      skyTrail.push({
+        x: Phaser.Math.Linear(L.x + 40, L.target.collider.body.left - 30, t),
+        y: Phaser.Math.Linear(L.y - 140, L.target.surfaceY - 90, t) - Math.sin(Math.PI * t) * 60,
+      });
+    }
+    this.stars = new Stars(this, this.islands, this.bridges, this.jumpGaps, skyTrail);
+
     this.platforms = this.physics.add.staticGroup();
-    [...this.islands, this.destination.island].forEach((island) => {
+    [...this.islands, ...this.rocks, this.destination.island].forEach((island) => {
       if (island.collider) this.platforms.add(island.collider);
     });
 
@@ -70,11 +78,15 @@ export class GameScene extends Phaser.Scene {
     const start = ISLANDS[0];
     this.player = new Player(this, start.x - 40, start.surfaceY);
     this.currentIsland = 0;
+    // Last platform she stood on (node or rock) — where a fall respawns her
+    this.checkpoint = { x: start.x, y: start.surfaceY };
+
+    this.ride = new BalloonRide(this, this.player, this.launch, this.launch.target);
 
     this.physics.add.collider(this.player, this.platforms, (player, zone) => {
-      if (player.body.touching.down && zone.island && zone.island.index >= 0) {
-        this.setCurrentIsland(zone.island.index);
-      }
+      if (!player.body.touching.down || !zone.island) return;
+      this.checkpoint = { x: zone.island.x, y: zone.island.surfaceY };
+      if (zone.island.index >= 0) this.setCurrentIsland(zone.island.index);
     });
 
     // ── Camera: fixed zoom, smooth follow, clamped to the world ──
@@ -90,7 +102,7 @@ export class GameScene extends Phaser.Scene {
 
     // ── Keyboard: arrows + WASD + Space ──
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.wasd = this.input.keyboard.addKeys('W,A,D');
+    this.wasd = this.input.keyboard.addKeys('W,A,S,D');
 
     // ── Balloon journey (starts after ACHIEVEMENTS is completed) ──
     this.journey = new BalloonJourney(this, this.player, this.destination);
@@ -122,15 +134,27 @@ export class GameScene extends Phaser.Scene {
       left: !!(c.left.isDown || this.wasd.A.isDown || mobile?.left),
       right: !!(c.right.isDown || this.wasd.D.isDown || mobile?.right),
       jump: !!(c.up.isDown || c.space.isDown || this.wasd.W.isDown || mobile?.up),
+      up: !!(c.up.isDown || this.wasd.W.isDown || mobile?.up),
+      down: !!(c.down.isDown || this.wasd.S.isDown),
     };
-    if (this.isPanelOpen()) {
-      this.player.update({ left: false, right: false, jump: false });
+    const paused = this.isPanelOpen();
+    const none = { left: false, right: false, jump: false, up: false, down: false };
+
+    // Holding the balloon: the ride steers her instead of walking/jumping
+    const riding = this.ride.update(paused ? none : input, delta / 1000);
+    if (riding) {
+      this.player.jumpHeld = input.jump;   // no surprise jump when she lets go
+    } else if (paused) {
+      this.player.update(none);
       // A jump key still held when the panel closes must be released and
       // pressed again — otherwise she'd hop by herself on close
       this.player.jumpHeld = input.jump;
     } else {
       this.player.update(input);
     }
+
+    // Collect any star she's touching
+    this.stars.update(this.player.body);
 
     // Camera look-ahead eases toward the facing direction
     const target = -this.player.facing * CAMERA_LOOKAHEAD;
@@ -143,12 +167,55 @@ export class GameScene extends Phaser.Scene {
     this.checkJourneyTrigger(delta);
   }
 
+  /**
+   * Builds each crossing between two nodes:
+   *   [node] ══bridge══ (rock) ~~ jump gap ~~ (rock) ══bridge══ [node]
+   * The rocks sit halfway up any height difference; the bridges take the climb.
+   */
+  buildRoute() {
+    const rockCfg = ROUTE.rock;
+    const rockTex = this.textures.get(rockCfg.key).getSourceImage();
+    const rockW = rockTex.width * rockCfg.scale * 0.78;   // walkable width (matches Island)
+
+    this.rocks = [];
+    this.bridges = [];
+    this.jumpGaps = [];
+    this.islands.slice(0, -1).forEach((a, i) => {
+      const b = this.islands[i + 1];
+      const left = a.collider.body.right;
+      const right = b.collider.body.left;
+
+      // Last crossing (PROJECTS → ACHIEVEMENTS): bridge to a launch rock with
+      // a balloon; ACHIEVEMENTS is far above, reached by riding the balloon
+      if (i === this.islands.length - 2) {
+        const rock = new Island(this, { ...rockCfg, x: left + ROUTE.launchBridge + rockW / 2, surfaceY: a.surfaceY }, -1);
+        this.rocks.push(rock);
+        this.bridges.push(new Bridge(this, { x: left, y: a.surfaceY }, { x: rock.collider.body.left, y: a.surfaceY }));
+        this.launch = { x: rock.x + 18, y: a.surfaceY, rock, target: b };
+        return;
+      }
+
+      const span = (right - left - 2 * rockW - ROUTE.jumpGap) / 2;   // each bridge's length
+      const rockY = (a.surfaceY + b.surfaceY) / 2;
+
+      const r1 = new Island(this, { ...rockCfg, x: left + span + rockW / 2, surfaceY: rockY }, -1);
+      const r2 = new Island(this, { ...rockCfg, x: right - span - rockW / 2, surfaceY: rockY }, -1);
+      this.rocks.push(r1, r2);
+
+      this.bridges.push(
+        new Bridge(this, { x: left, y: a.surfaceY }, { x: r1.collider.body.left, y: rockY }),
+        new Bridge(this, { x: r2.collider.body.right, y: rockY }, { x: right, y: b.surfaceY })
+      );
+      this.jumpGaps.push({ x1: r1.collider.body.right, x2: r2.collider.body.left, y: rockY });
+    });
+  }
+
   // Bridges are line segments (Arcade physics has no slopes): when her feet
   // reach the deck while falling or walking, hold them exactly on it.
   // One-way like the islands — while rising she passes up through it.
   standOnBridges() {
     const body = this.player?.body;
-    if (!body?.enable) return;
+    if (!body?.enable || this.ride?.holding) return;
     const x = body.position.x + body.halfWidth;
     const bridge = this.bridges.find((b) => b.covers(x));
     if (!bridge || body.velocity.y < 0) {
@@ -216,10 +283,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   respawn() {
-    const island = this.currentIsland === DESTINATION_INDEX
-      ? DESTINATION
-      : ISLANDS[this.currentIsland] || ISLANDS[0];
-    this.player.resetTo(island.x, island.surfaceY - 60);
+    this.ride.cancel();
+    // Back on the last platform she stood on (a node or a stepping rock)
+    this.player.resetTo(this.checkpoint.x, this.checkpoint.y - 60);
     this.cameras.main.flash(250, 255, 255, 255, false);
   }
 }

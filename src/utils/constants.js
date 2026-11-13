@@ -5,10 +5,10 @@ export const GAME_WIDTH = 1280;
 export const GAME_HEIGHT = 720;
 
 // ── World dimensions ──
-export const WORLD_WIDTH = 2900;
+export const WORLD_WIDTH = 6000;
 // Tall world: the climb happens at the bottom, the balloon journey
 // carries her ~1670px straight up to the rainbow island at the top.
-export const WORLD_HEIGHT = 2900;
+export const WORLD_HEIGHT = 3600;
 
 // ── Player physics ──
 export const GRAVITY = 1100;
@@ -22,7 +22,7 @@ export const PLAYER = {
   groundDecel: 2600,     // braking when no key is held on the ground
   airAccel: 1400,        // a little less control in the air
   airDecel: 700,         // keep some momentum mid-jump
-  jumpVelocity: -640,    // full jump peak ≈ 186px (each upward step is 120px)
+  jumpVelocity: -640,    // full jump peak ≈ 186px (bridges connect the islands)
   jumpCutFactor: 0.45,   // release jump early → shorter hop
   maxFallSpeed: 900,     // 15px per physics step < platform thickness
   coyoteMs: 100,         // can still jump just after walking off an edge
@@ -48,20 +48,42 @@ const fromResume = (id) => ({
 });
 
 // Layout (surfaceY = grass height; smaller = higher):
-//   Ground row — START, EDUCATION, SKILLS on the same level, 180px gaps
-//   Upper tier — PROJECTS one 120px step up, ACHIEVEMENTS one more step up
-// Her jump reaches 186px high and 326px across on the level (260px when
-// jumping 120px up), so every gap is clearly visible but comfortable.
-const GROUND = 2630;
-const STEP = 120;
+//   Ground row — START, EDUCATION, SKILLS on the same level
+//   Upper tier — PROJECTS one STEP up, ACHIEVEMENTS high above (balloon ride)
+// GAP = distance between the walkable edges of neighbouring nodes. Each
+// crossing is a little journey of its own (built in GameScene.buildRoute):
+//   [node] ══bridge══ (rock) ~~jump~~ (rock) ══bridge══ [node]
+const GROUND = 3330;
+const STEP = 360;
+const GAP = 900;
+// PROJECTS → ACHIEVEMENTS is the balloon section: ACHIEVEMENTS floats this
+// far above PROJECTS — too high for bridges or jumps, so she rides a balloon
+const LIFT = 700;
+
+// Node x positions are chained so each gap is exactly GAP wide
+// (half-widths = half of each island's walkable top)
+const HALF = { start: 142, education: 119, skills: 119, projects: 120, achievements: 120 };
+const X0 = 240;
+const X1 = X0 + HALF.start + GAP + HALF.education;
+const X2 = X1 + HALF.education + GAP + HALF.skills;
+const X3 = X2 + HALF.skills + GAP + HALF.projects;
+const X4 = X3 + HALF.projects + GAP + HALF.achievements;
 
 export const ISLANDS = [
-  { id: 'start', label: 'START', hudName: 'Start', icon: 'star', x: 240,  surfaceY: GROUND,            key: 'island',        scale: 1.7,  grassFrac: 0.24 },
-  { ...fromResume('education'),                                   x: 682,  surfaceY: GROUND,            key: 'island_2',      scale: 2.1,  grassFrac: 0.2  },
-  { ...fromResume('skills'),                                      x: 1100, surfaceY: GROUND,            key: 'island_3',      scale: 2.5,  grassFrac: 0.2  },
-  { ...fromResume('projects'),                                    x: 1509, surfaceY: GROUND - STEP,     key: 'island_4',      scale: 1.95, grassFrac: 0.13 },
-  { ...fromResume('achievements'),                                x: 1919, surfaceY: GROUND - STEP * 2, key: 'trophy_island', scale: 1.7,  grassFrac: 0.44 },
+  { id: 'start', label: 'START', hudName: 'Start', icon: 'star', x: X0, surfaceY: GROUND,            key: 'island',        scale: 1.7,  grassFrac: 0.24 },
+  { ...fromResume('education'),                                   x: X1, surfaceY: GROUND,            key: 'island_2',      scale: 2.1,  grassFrac: 0.2  },
+  { ...fromResume('skills'),                                      x: X2, surfaceY: GROUND,            key: 'island_3',      scale: 2.5,  grassFrac: 0.2  },
+  { ...fromResume('projects'),                                    x: X3, surfaceY: GROUND - STEP,     key: 'island_4',      scale: 1.95, grassFrac: 0.13 },
+  { ...fromResume('achievements'),                                x: X4, surfaceY: GROUND - STEP - LIFT, key: 'trophy_island', scale: 1.7,  grassFrac: 0.44 },
 ];
+
+// Small stepping-stone rocks in the middle of each crossing, with a jump
+// between them (her jump reaches ~326px across on the level)
+export const ROUTE = {
+  rock: { key: 'island_3', scale: 1.0, grassFrac: 0.2 },
+  jumpGap: 200,
+  launchBridge: 255,   // PROJECTS → launch rock (where the balloon is tied)
+};
 
 // ── Final rainbow destination ──
 // ~1670px ABOVE the achievements island and offset to the right.
@@ -71,12 +93,12 @@ export const DESTINATION = {
   label: 'RAINBOW',
   icon: 'star',
   hudName: 'Rainbow Island',
-  x: 2400,
+  x: X4 + 650,
   surfaceY: 520,
   key: 'castle_island',
   scale: 1.25,          // small fantasy castle under a large rainbow
   grassFrac: 0.53,
-  landingX: 2380,       // where the balloons set her down (the landing platform)
+  landingX: X4 + 630,       // where the balloons set her down (the landing platform)
 };
 
 // ── Balloon journey ──
@@ -91,6 +113,17 @@ export const BALLOON = {
   // Pixel positions inside the images where the strings meet
   bouquetKnot: { x: 99, y: 192 },  // balloons.png: knot where strings gather
   floatHand: { x: 130, y: 170 },   // float.png: her fist holding the strings
+};
+
+// ── Balloon ride (PROJECTS → ACHIEVEMENTS), controlled with the keyboard ──
+export const BALLOON_RIDE = {
+  rise: 170,           // px/s while ↑ is held
+  descend: 130,        // px/s while ↓ is held
+  drift: 170,          // px/s sideways with ← →
+  accel: 420,          // px/s² — how gently she speeds up / slows down
+  ceilingAbove: 260,   // she can float this far above ACHIEVEMENTS, no higher
+  grabRange: 42,       // how close to the post she must walk to grab it
+  bouquetScale: PLAYER_SCALE * 1.25,
 };
 
 // ── Colors ──
