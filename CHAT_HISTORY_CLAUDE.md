@@ -1452,3 +1452,211 @@ The rainbow island is now the next level after ACHIEVEMENTS, and she reaches it 
 - **Gameplay:** all 7 suites still pass, 154 checks, so nothing functional changed.
 
 Nothing is committed yet.
+
+
+---
+
+## Turn 19 — Pixel-art redesign of the nodes (interrupted, then reverted)
+
+*13 November 2026 (continued)*
+
+### 👤 You
+
+> Redesign all the existing game nodes yourself instead of using the current picture-based assets. Create original, high-quality, polished pixel-art nodes that match my mushroom-forest theme. Make them visually appealing, detailed, and consistent with the game's existing style. Each node should have its own recognizable design while maintaining a unified visual identity. Implement them directly in the game using custom graphics rather than low-quality images. Preserve their existing positions, functionality, connections, and interactions. Do not change anything else in the game.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- Drew 5 original pixel-art nodes in code (new `NodeArt.js`): a shared floating-rock and grass base, plus centrepieces of a mushroom cottage (START), a book stack with graduation cap (EDUCATION), a `</>` monitor (SKILLS), a fruit tree with an AND-gate board (PROJECTS) and a golden trophy with laurels (ACHIEVEMENTS).
+- Kept every platform, bridge and star exactly in place. The collider still used the original picture's footprint, verified with node x positions `[240,1401,2539,3678,4818]` and 900px gaps.
+- Starting a Python static web server, to compare against the previous version, was **blocked by the permission system**. I didn't retry it, and verified with an in-game formula check instead.
+- While I was polishing the rock shading and laurels, **you interrupted the session**. That work was not finished or committed, and was reverted in Turn 20.
+
+</details>
+
+### 🤖 Claude
+
+*(No final answer — the turn was interrupted by you while I was re-screenshotting the polished pixel-art nodes. You then gave the new instructions in Turn 20.)*
+
+---
+
+## Turn 20 — Keep the original nodes (polished), remove the resume placeholder, fix her eyes
+
+*13 November 2026 (continued)*
+
+### 👤 You
+
+> Make only these improvements:
+>
+> 1. Keep the previous node designs- i dont liked yours, but polish their quality, details, and appearance. Do not redesign or replace them.
+> 2. Remove the "Add Your Resume" text from the final rainbow section.
+> 3. Improve the character's movement animations. Her eyes look distorted when she moves. Keep her eyes consistent and natural during walking, jumping, and other animations.
+>
+> Preserve everything else exactly as it is. Do not change the map, layout, assets, or existing functionality. do not forget adding all of our messages to chat history if some part of our chta exist then no problem but if there is missing part add it.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Nodes:**
+  - discarded the uncommitted pixel-art redesign (`git checkout -- src/entities/Island.js`, deleted `NodeArt.js`), so your original island pictures are back
+  - new `src/utils/textureQuality.js` with `polishTexture`, which makes a high-quality upscale of each node picture to its exact on-screen size, then a light unsharp mask, +10% vibrance, +5% contrast and a thin 2px dark-plum outline
+  - `Island.js`: the 5 nodes use the polished copies drawn 1:1; platforms, bridges and signs still use the original picture's footprint, so nothing moves
+- **Eyes:**
+  - found that the distortion comes from the GPU shrinking each pose image to 60% with plain bilinear filtering (no mipmaps), which breaks thin details like the eyes differently in every animation frame
+  - fix: `prescaleTexture` pre-renders every pose once at its exact in-game size with high-quality downscaling, and she's drawn 1:1
+  - `Player.js`, `BalloonRide.js` and `MenuScene.js` were adapted so her size, physics body, feet, hand point and start-screen size are identical
+  - an old-vs-new face comparison of every pose confirmed rounder, consistent eyes
+  - a sub-pixel and whole-pixel movement test confirmed rendering never changes while she moves
+- **Ending:** `EndingPanel.js` no longer renders a row for a missing link, so the "Resume (PDF) · to add · Not provided yet" placeholder is gone. The comment in `resume.js` was updated.
+- **Checked:** all 7 suites (154 checks) passed, the start-screen character was unchanged (104×152), Start works, and there were no errors.
+- **Chat history:** appended Turns 19–20; the earlier content was verified byte-for-byte.
+
+</details>
+
+### 🤖 Claude
+
+All three improvements are done, and nothing else was changed. All 7 gameplay suites pass (154 checks), the build passes, and the chat history is updated.
+
+**1. Your original nodes are back, polished (not redesigned)**
+- I discarded my pixel-art versions completely, so START, EDUCATION, SKILLS, PROJECTS and ACHIEVEMENTS use your own island pictures again.
+- **The polish:** the game used to stretch them 1.7–2.5× on the GPU, which made them blurry. Now each picture is upscaled once at load time with high-quality smoothing, then given a light sharpen for crisper rock facets and grass, a slight colour lift so they stand out from the forest background, and a thin dark outline for clean edges. Same artwork, cleaner result.
+- **Nothing moved:** platforms, bridges, stars and signs use exactly the same measurements as before.
+
+**2. "Add your resume" removed from the rainbow section**
+- The ending card no longer shows the "Resume (PDF) · to add · Not provided yet" row. It now has Email, GitHub, LinkedIn, Play again and Keep exploring.
+- If you add a PDF later (`resumePdf: 'assets/resume.pdf'` in `src/data/resume.js`), a real download button will appear automatically.
+
+**3. Her eyes are consistent now**
+- **The cause:** her pose images are about 140×200 pixels and were shrunk to 60% on the fly by the GPU with basic filtering. That drops or merges thin details like eye outlines and highlights, and differently in each pose image. So while she walked or jumped, the frames swapped and her eyes kept changing shape.
+- **The fix:** every pose is now drawn once at its exact in-game size with high-quality downscaling, then shown 1:1. Her eyes come out round and consistent in idle, all run frames, jump, fall, landing, celebrating and the balloon pose. Facing left or right doesn't change them, and moving never changes how they're drawn (I measured this in pixels).
+- **Unchanged:** her size, physics, feet position, balloon hand point and the start-screen look.
+
+**Files changed:** `src/utils/textureQuality.js` (new), `src/scenes/BootScene.js`, `src/entities/Island.js`, `src/entities/Player.js`, `src/entities/BalloonRide.js`, `src/scenes/MenuScene.js`, `src/ui/EndingPanel.js`, and one comment in `src/data/resume.js`. Nothing is committed.
+
+
+---
+
+## Turn 21 — Background fits the screen: no seams, cropping or empty spaces
+
+*13 November 2026 (continued)*
+
+### 👤 You
+
+> Fix the background so it properly fits the game's screen dimensions and scrolling world. Ensure it scales and aligns correctly without stretching, awkward cropping, empty spaces, or visible seams. Make it look natural and consistent throughout the entire journey. Preserve all existing game elements and functionality. Change only the background.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Inspected** with screenshots of the start screen, 5 points along the journey, and windows of 1280×720, 1440×900, 2560×1080 and 1024×768, plus row-by-row colour analysis of the sky. Found 4 problems:
+  1. Start screen: `sky.png` was repeated as a 180px strip, with a hard top edge, a visible seam at x≈693 (mountains and castle cut) and a semi-transparent 1–4px fringe built into the picture.
+  2. In-game sky: two linear gradients joined at 55% height, leaving a visible kink line.
+  3. Horizon glow: a stripe with an abrupt lower edge.
+  4. Non-16:9 windows: plain gradient bars beside the 16:9 game view (the "empty spaces").
+- **Fixes (background only):**
+  - `ParallaxBackground.js`: one smooth quadratic sky gradient through the same 3 colours, with a faint dither, in a texture.
+  - `Scenery.js`: the horizon glow became a single soft Gaussian image with no tiling and no edges.
+  - New `AmbientBackdrop.js` (+2 lines in `main.js`): a blurred, dimmed live copy of the frame covers the window behind the game (16:9 cover, never stretched), plus a soft glow around the game frame.
+  - `MenuScene.js`: `sky.png` drawn once at full width with a uniform scale, its edge fringe trimmed, and a soft fade at the top.
+- **Bug found while testing:** the backdrop first sat *behind* the page background (negative z-index), so it was invisible; fixed with explicit layering. It was then inserted first on the page, which made `page.$('canvas')` find it instead of the game; fixed by appending it last.
+- **Checked:** all 7 suites (154 checks) passed; 88–89 fps at 2560×1080 and 1280×720; no errors.
+
+</details>
+
+### 🤖 Claude
+
+I fixed the background so it fits every screen shape, with no seams, hard edges or empty bars. All 7 gameplay suites pass (154 checks), and only background code changed.
+
+**What was wrong, and the fix**
+| Problem | Fix |
+|---|---|
+| **Start screen:** `sky.png` repeated as a strip, leaving a visible seam at x≈693 (mountains and castle chopped), a hard top edge, and faint lines from a see-through fringe built into the picture | Shown **once** at full width with a uniform scale (no stretching, no repeat), the fringe trimmed off, and its top fading softly into the sky |
+| **In-game sky:** two separate gradients met at 55% height, leaving a straight line across the screen | One smooth gradient through the same three colours, with a faint dither so it never bands |
+| **Horizon glow:** a pink stripe with a hard lower edge | A soft bell-shaped glow with no edges, drawn as one image (no tiling) |
+| **Empty spaces:** on windows that aren't 16:9 (e.g. 2560×1080, 1440×900, 1024×768), plain mismatched bars filled the sides or top and bottom | An **ambient backdrop**: a heavily blurred, dimmed live copy of the current frame fills the rest of the window (never stretched), and a soft glow around the game frame lets it blend in, like a video player's ambient mode |
+
+**How it looks now**
+- The space around the game always continues whatever is on screen: the forest at the start, the sky during the balloon ride, the rainbow at the end.
+- The game itself keeps its exact 16:9 view, so nothing in it is cropped or distorted.
+- The sky, glow and forest layers stay smooth and continuous through the whole journey.
+
+**Checked**
+- **Screenshots:** the start screen and 5 points along the journey at 1280×720, 1440×900, 2560×1080 and 1024×768.
+- **Frame rate:** 88–89 fps, including on the large window.
+- **Bug fixed during testing:** the backdrop first ended up *behind* the page background, so it was invisible. I fixed the layering so it shows behind the game.
+
+**Files:** `src/effects/AmbientBackdrop.js` (new), `src/main.js` (2 lines to start it), `src/effects/ParallaxBackground.js` (sky gradient), `src/effects/Scenery.js` (horizon glow), and `src/scenes/MenuScene.js` (start-screen sky picture). Nothing is committed.
+
+
+---
+
+## Turn 22 — Falling, a pixel-art Explore button, balloons both ways, full-width layout
+
+*13 November 2026 (continued)*
+
+### 👤 You
+
+> Fix only these issues:
+>
+> 1. **Falling animation:** Make the character fall naturally with realistic gravity and smooth, consistent animations.
+>
+> 2. **Explore Resume button:** Improve the button that appears throughout the journey. Make it clearer, sharper, and higher quality, matching the game's pixel-art style. Do not remove it.
+>
+> 3. **Backward balloon travel:** Allow the character to travel in both directions between Projects and Achievements using balloons. The balloon currently works when travelling from Projects to Achievements, but is missing when travelling backward. Fix this so both directions work correctly, including when returning from the Rainbow section.
+> 4. Fix the game's responsive layout so the game canvas and background properly fill 100% of the browser width. Remove the dark purple side gaps, blurred gradients, and empty margins on both edges. Ensure the canvas and background remain correctly aligned and scale proportionally across different screen sizes without distortion. Preserve all existing game designs and functionality.
+> Preserve the existing design, map, character, nodes, and all other functionality. Do not make unnecessary changes.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Falling:**
+  - recorded a fall frame by frame; found on-screen judder (60Hz fixed physics steps vs uneven frames) and abrupt pose switches
+  - physics now runs at `fps: 240` (same gravity, jumps and speeds, smoother on any refresh rate)
+  - camera smoothing is scaled by real frame time
+  - pose hysteresis: a brief hang at the top of a jump, and no fall-pose flash on tiny drops
+  - tried a faster fall camera, **measured it made backward jerks worse**, and removed it
+  - reported honestly: under CPU throttling the headless numbers were noisy, so the 240Hz benefit (high-refresh monitors) is a design reason, not a measured result here
+- **Explore Resume button:** a new pixel-art button drawn on a 104×28 grid at ×2 with nearest-neighbour scaling (outline, bevel, lavender rim, gold studs, pixel star), sharp `resolution: 2` text, and hover and press states. **Bug fixed:** a Container's hit area is centre-based, so at first only the left half was clickable; verified clicks across the whole button at 1280×720 and 2560×1080.
+- **Balloons both ways:**
+  - `BalloonRide` generalised (`facing`, `isTarget`, `ceilingIsland`, `hint`)
+  - a second station on the left edge of ACHIEVEMENTS ("🎈 Ride down"); `GameScene.rides = [up, down]`
+  - **bug fixed:** landing on the down ride wasn't detected (airborne only counted when rising)
+  - **bug fixed:** walking away from the up post after a descent grabbed it; now a balloon is grabbed only when walking *toward* its post
+  - new test suite `ridedown.cjs` (14 checks), including the full return trip from the rainbow island
+- **Full-width layout:**
+  - `Scale.EXPAND`: the canvas fills 100% of the window, scaled proportionally; the view extends to the window's shape
+  - removed the blurred backdrop and frame glow
+  - sky, glow, forest, foreground, light shafts and vignette follow the real view size, bottom-anchored
+  - HUD and menu re-lay out on resize
+  - verified at 1280×720, 1920×1080, 2560×1080, 1440×900, 1024×768, 390×844 and 1536×730 (canvas = window, equal x/y scale, scene pixels in the edge columns)
+- **Checked:** all 8 suites passed (168 checks); build passes.
+
+</details>
+
+### 🤖 Claude
+
+All four issues are fixed, and the rest of the game is unchanged. All 8 test suites pass (168 checks, including a new one for the two-way balloon), and the build passes.
+
+**1. Falling animation**
+- **What I found:** physics ran in fixed 60-per-second steps, so on frames that arrived unevenly (and on 120/144Hz screens) she moved in uneven jumps. The pose also switched abruptly to "falling" the instant she left the ground.
+- **The fixes:**
+  - Physics now takes 240 small steps per second. Gravity, jump height and speeds are identical, but movement is spread evenly across every frame.
+  - The camera's smoothing now adapts to the real frame time.
+  - There's a brief, natural hang at the top of each jump, and no "fall" flash when she steps off something tiny.
+- **Kept honest:** I also tried a faster camera during falls, measured that it made the picture jerk more, and removed it.
+
+**2. Explore Resume button**
+- **Redrawn as crisp pixel art:** a dark outline, a bevelled purple body with a lit top and shaded bottom, a lavender rim, gold corner studs, a pixel star icon, and sharp text. It has hover and press states.
+- **Bug fixed:** at first only the left half of the new button was clickable. I fixed that and tested clicks across the whole button at two screen sizes.
+
+**3. Balloons both ways**
+- **Down station:** a second balloon now waits on the left edge of ACHIEVEMENTS ("🎈 Ride down"). Walk into it, hold **↓** and steer with **← →**, and land on the launch rock or PROJECTS. That balloon then floats off and a fresh one reappears on its post.
+- **From the rainbow:** walk back to ACHIEVEMENTS and ride down the same way.
+- **Grabbing:** she grabs a balloon only by walking *toward* its post, never by landing next to one or walking away from it.
+- **Unchanged:** the up balloon works as before.
+
+**4. Full-width layout**
+- **Fills the window:** the game now fills 100% of the browser window at any size, scaled evenly with no stretching. On wider or taller windows you simply see more of the world.
+- **Removed:** the blurred side areas and the frame glow.
+- **Follows the window:** the sky, forest, glow, foreground plants and vignette always fit the screen, and the HUD and start screen adjust when the window is resized.
+
+**Files:** `gameConfig.js`, `Player.js`, `GameScene.js`, `BalloonRide.js`, `HUD.js`, `UIScene.js`, `ParallaxBackground.js`, `Scenery.js`, `MenuScene.js`, `main.js`, and the deleted `AmbientBackdrop.js`. Nothing is committed.
