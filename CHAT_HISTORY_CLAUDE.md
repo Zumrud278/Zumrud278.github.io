@@ -1718,3 +1718,186 @@ All three are done; nothing else changed.
 **3. Education:** about 14% smaller, so its whole node, including the bottom tip, is visible above the controls bar. Its position is the same, and the bridges simply reach a little further to meet it.
 
 All 9 test suites pass (178 checks). Nothing is committed.
+
+
+---
+
+## Turn 24 — The rainbow stays a walking continuation after Achievements
+
+### 👤 You
+
+> The rainbow must remain a natural continuation of the adventure route AFTER the Achievement level. The girl must NOT use balloons to reach the rainbow. Once she completes the Achievement section, she should continue travelling naturally toward the rainbow using the existing path, bridges, and jumping mechanics. Keep the rainbow connected to the level progression. Do not move it to a separate or disconnected area.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Checked the code; no change was needed:**
+  - `GameScene.buildRoute()` connects `[...islands, rainbow island]` in order, so the rainbow is simply the next node after ACHIEVEMENTS.
+  - `constants.js`: the rainbow is `X5 = X4 + 120 + GAP(900) + 136`, one `STEP` (360px) above ACHIEVEMENTS, the same spacing as the other levels.
+  - The crossing is bridge → rock → 200px jump → rock → bridge, with 13 stars.
+  - No balloon is used anywhere after ACHIEVEMENTS. The old `BalloonJourney.js` is gone, and the only balloon on ACHIEVEMENTS is the optional "Ride down" back to PROJECTS.
+- **Tests:** `rainbow.cjs` passed 13/13 locally (GitHub-Pages-style server) and on the live site. She walks and jumps there with real key presses, never holds a balloon, collects stars, the camera follows, and the ending works.
+- **Live site:** serves the new `constants.js` (contains `X5`), and `BalloonJourney.js` returns 404 there. Git is in sync with origin/main.
+
+</details>
+
+### 🤖 Claude
+
+The game already works this way, so I didn't change anything.
+
+- **Connected:** the rainbow island is the next node after ACHIEVEMENTS, the same distance and one step higher, like the other levels.
+- **Walking route:** she gets there over the usual bridge → stepping rock → jump → stepping rock → bridge, collecting stars on the way.
+- **No balloons:** nothing flies her to the rainbow. The only balloon on ACHIEVEMENTS is the optional "Ride down" back to PROJECTS.
+
+I tested it locally and on your live GitHub Pages site: 13/13 checks passed, with her walking and jumping all the way. If you still see the old balloon flight, your browser has an old copy; press **Ctrl+F5** to reload.
+
+
+---
+
+## Turn 25 — A smaller, more compact Skills node
+
+### 👤 You
+
+> Make the Skills node smaller and more compact so its entire bottom section is visible within the game screen. Keep the existing design and style.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Measured with her standing on SKILLS:** the island's bottom tip was at y=676 on a 720px screen, hidden behind the controls bar (Education is at 647 after its shrink).
+- **Change:** in `src/utils/constants.js`, the SKILLS scale went from 2.5 to 2.15 (about 14% smaller). It's the same artwork, polished and drawn 1:1.
+- **Result:** the bottom tip is now at y=644, fully visible. The node is 268×245 instead of 311×284, and its walkable top is 205px wide.
+- **Unchanged:** the node's position. Both bridges simply reach about 17px further to meet it.
+- **Tests:** all 9 suites passed (178 checks). One check in the rainbow test had used the SKILLS→PROJECTS edge gap as its reference; it now compares against the designed 900px gap.
+
+</details>
+
+### 🤖 Claude
+
+I made the Skills node about 14% smaller. Its whole bottom tip now shows above the controls bar, the same way Education does. It uses the same island art and style and sits in the same place; the bridges just reach a little further to meet it. All 9 test suites passed (178 checks). Nothing is committed.
+
+
+---
+
+## Turn 26 — Keep the game separate from the website
+
+### 👤 You
+
+> Your editor had switched to your Zumrud278.github.io website folder, but the game isn't in it. I made the change in the game project, game--for-resume.
+> keep game for resume seperate do not incldue in the github.io...
+
+<details>
+<summary><b>Work done</b></summary>
+
+- Checked the `Zumrud278.github.io` repo: `git status` is clean, so nothing from the game was ever added there.
+- Saved a memory note: the game stays only in `game--for-resume` and is never copied into the website repo.
+
+</details>
+
+### 🤖 Claude
+
+Understood. The game stays only in `game--for-resume`. Your website folder is untouched (`git status` is clean), and I'll never add game files to it, even when your editor has the website open.
+
+
+---
+
+## Turn 27 — Ride-down balloons wait on Achievements only after she arrives
+
+### 👤 You
+
+> Fix the balloon behavior at the Achievements node:
+>
+> - The character's balloons should move with her when she travels.
+> - Keep a separate set of balloons at the Achievements node for the ride-down animation.
+> - The waiting balloons should **only appear after the character reaches Achievements and sits down**.
+> - They must not be visible before she arrives or while she is moving.
+> - Do not remove or break the character's own balloons or the existing ride-down animation.
+>
+> Keep the current design and animations. Only fix the balloon timing and behavior.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Problem:** the ride-down bouquet was always tied to its post on ACHIEVEMENTS, so it was already visible while she was still riding up with her own balloons.
+- **`src/entities/BalloonRide.js`:**
+  - new option `waitForArrival`: the station's bouquet and its "Ride down" sign start hidden and can't be grabbed
+  - `appear()` floats the bouquet down onto the post (0.8s, then the usual sway), and the sign fades in
+  - `stow()` hides it again; if her used balloon is still floating away, it hides once that animation ends
+  - the up balloon has no gating, so it works exactly as before
+- **`src/scenes/GameScene.js`:**
+  - `updateWaitingBalloons()`: the bouquet appears once she has landed on ACHIEVEMENTS and stood still for 0.45s (no keys held, not riding, info panel closed)
+  - it's put away once she has left the island
+  - once it's out it stays while she walks over to grab it
+- **Her own balloons:** unchanged. They stay in her fist the whole ride (measured 0.00px gap) and still float away when she lands.
+- **Tests:**
+  - new suite `waitballoons` passes 9/9:
+    - hidden at start and during the whole ride up
+    - appears only after she has landed and is standing still
+    - put away after riding down
+    - hidden again on a second trip up
+  - all 9 older suites pass (178 checks)
+  - the test helper now pauses on ACHIEVEMENTS when coming back from the rainbow, like a player would
+
+</details>
+
+### 🤖 Claude
+
+**Fixed:** the ride-down balloons now wait on Achievements only after she gets there.
+
+- **Her own balloons:** she holds them for the whole ride up, and they float away when she lands, as before.
+- **Before she arrives:** the Achievements post is bare. There are no balloons and no "Ride down" sign, during the ride up or before.
+- **When she lands and stands still:** after about half a second, a fresh bouquet floats down onto the post and the "Ride down" sign fades in. It stays there while she walks over to grab it.
+- **Riding down:** works as before. Once she has left Achievements, the waiting bouquet is put away until her next visit.
+
+**One change to know about:** coming back from the rainbow, she needs to stop on Achievements for a moment so the balloons can appear. If she just keeps walking, she'll walk off the edge.
+
+All tests pass: the new balloon suite 9/9, and the other 9 suites with 178 checks. Nothing is committed.
+
+
+---
+
+## Turn 28 — She puts her balloons down at Achievements; "Follow the stars" guides
+
+### 👤 You
+
+> When she sits at Achievements, make her place the balloons beside her naturally, as if she is putting them down. The balloons she was holding should disappear from her hands, while a separate set stays waiting at the Achievements node. Do not make the balloons suddenly appear out of nowhere.
+>
+> Show "Follow the stars ↑" when moving from Skills to Achievements and "Follow the stars ↓" when moving back from Achievements to Projects, with glowing star coins guiding the way. Hide the hints when she reaches each destination.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Putting the balloons down (`src/entities/BalloonRide.js`):**
+  - new `placeInto(station)`: when she lands on ACHIEVEMENTS with the up balloon, she turns toward the ride-down post and bends down (her land/crouch pose, 0.48s)
+  - the bouquet leaves her hand and glides in a gentle arc onto the post (0.6–1.3s, depending on distance)
+  - `receive()` then ties it there as the waiting ride-down set: same picture, same spot (handoff gap 0.02px), and its "Ride down" sign fades in
+  - her hands are empty; the up station quietly gets a fresh bouquet on its own post far below, out of view
+  - the ride-down post starts empty and is empty again after she rides it down (she took those balloons with her)
+  - the previous turn's "appear after standing still" fade-in was removed, so nothing pops in
+- **"Follow the stars" guide:**
+  - `GameScene.updateGuide()` shows ↑ while she heads from SKILLS toward ACHIEVEMENTS (including the whole balloon ride up), and hides it when she lands on ACHIEVEMENTS
+  - it shows ↓ while she heads from ACHIEVEMENTS back toward PROJECTS (including the ride down), and hides it on PROJECTS
+  - it also hides if she turns back
+- **Guide coins (new `src/effects/GuideCoins.js`):**
+  - 21 small glowing star coins: low along the walkway from SKILLS to the balloon post, then up the balloon route between the collectible stars
+  - a wave of light runs along them in the direction to go
+  - on the way down only the 10 coins on that part light up
+  - they're guides only, not collectible, and they fade in and out with the hint
+- **HUD (`src/ui/HUD.js`, `UIScene.js`):** a gold-edged, softly glowing "✦ Follow the stars ↑ ✦" pill at the top centre. On narrow screens it sits below the badges.
+- **Tests:**
+  - new suite `place` passes 18/18:
+    - smooth hand-to-post glide with no pop-in, never in two places
+    - hints and coins in both directions, hidden at each destination
+  - all 9 older suites pass (178 checks)
+
+</details>
+
+### 🤖 Claude
+
+**Putting the balloons down:** when she lands on Achievements, she turns toward the post and bends down. Her balloons float from her hand onto the post beside her and stay tied there, ready for the ride down, with the "Ride down" sign fading in. Her hands are now empty. It's the same bouquet, moved from her hand to the post, so nothing appears out of nowhere.
+
+**Follow the stars:**
+- **Going up:** "✦ Follow the stars ↑ ✦" appears at the top of the screen as she heads from Skills toward Achievements, including the balloon ride. It disappears when she reaches Achievements.
+- **Going down:** "✦ Follow the stars ↓ ✦" appears as she heads back from Achievements to Projects. It disappears at Projects.
+- **Guide coins:** small glowing star coins light the path, with a wave of light running in the direction to go. They show only while a hint is up and can't be collected.
+
+All tests pass: the new suite 18/18, and the other 9 suites with 178 checks. Nothing is committed.
