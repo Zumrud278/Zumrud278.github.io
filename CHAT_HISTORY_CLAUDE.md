@@ -2573,3 +2573,182 @@ All tests pass.
 - **Leaves with her:** as soon as she moves off the node onto the bridge, the card disappears from the screen by itself. Jumping around on the node keeps it, and coming back to the node later shows it again.
 
 All tests pass.
+
+
+---
+
+## Turn 45 — The rainbow becomes a moonbow
+
+### 👤 You
+
+> In the final scene with the castle and the text "It's just the beginning," replace the rainbow arch with a moonbow (a pale rainbow made by moonlight) to match my night theme.
+>
+> - Keep the same position and size as the current rainbow.
+> - Use soft, glowing silver, lavender, and icy blue colors with low opacity.
+> - Add a gentle glow and a slow shimmer animation.
+> - Change ONLY this rainbow. Do not touch the castle, character, text, buttons, or any other node.
+> - Keep the old rainbow code commented out so I can switch back.
+>
+> Tell me which files you changed when done.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Only file changed:** `src/effects/RainbowDestination.js`.
+- **Moonbow:**
+  - **Colours:** seven pale bands, outer → inner: silver-lavender, lavender, soft violet-lavender, moonlit silver (the brightest), icy blue, deeper icy blue, lavender, at 36–64% opacity.
+  - **Smooth:** drawn once as a single radial gradient, so the bands blend softly with no seams. A first try that drew each band as a separate stroke showed faint lines between the bands, so it was replaced.
+  - **Same size and place:** same centre, same radius (340) and the same 7 × 17px band width as the rainbow.
+- **Gentle glow:** a soft halo fading out about 24px beyond both edges of the bands, plus a slow breathing of its brightness (0.9 ↔ 0.62 over 3.2s, slower and softer than the rainbow's pulse).
+- **Slow shimmer:** a soft patch of white light glides along the arch from one foot to the other every 7 seconds (a light texture that slowly turns, additive blend). Browsers that can't draw it simply show the moonbow without it.
+- **Reveal:** it still sweeps into view from its left foot as she heads on from ACHIEVEMENTS, just as before (now through a mask).
+- **Old rainbow kept:** its colours, its `this.arc = scene.add.graphics()…` line, its `draw()` and its alpha pulse are all still in the file, commented out, with step-by-step "to switch back" notes at the top.
+- **Untouched:** castle, island, flowers, landing platform, clouds, stars, background glow, character, quote text, contact card, buttons and all other nodes.
+- **Tests:** rainbow (13/13), ending (24/24) and rainbow-island idle (10/10) suites pass.
+
+</details>
+
+### 🤖 Claude
+
+**Done:** the rainbow over the castle is now a moonbow.
+- **Colours:** pale silver, lavender and icy blue bands at low opacity.
+- **Glow:** a soft glow around it that slowly breathes.
+- **Shimmer:** a gentle light that glides along the arch every 7 seconds.
+
+It's in the same place and the same size, and it still sweeps into view as before.
+
+**File changed:** only `src/effects/RainbowDestination.js`. The old rainbow code is still there, commented out, with notes at the top of the file on how to switch back. Nothing else in the scene was touched, and all tests pass.
+
+
+---
+
+## Turn 46 — Aurora ribbons over the castle
+
+### 👤 You
+
+> In the final scene with the castle and the text "It's just the beginning," replace the rainbow arch with soft aurora ribbons to match my night theme.
+>
+> - Keep it in the same area as the current rainbow, curving over the castle like an arch.
+> - Use my purple palette: violet, lavender, soft teal, and a touch of pink, with low opacity so it looks dreamy, not bright.
+> - Make the ribbons wavy and flowing, with a soft glow and blurred edges.
+> - Add a slow wave animation (8-10 seconds) so they gently sway and shimmer.
+> - Keep it behind the castle and the text so the text stays easy to read.
+> - Change ONLY this rainbow. Do not touch the castle, character, text, buttons, or any other node.
+> - Keep the old rainbow code commented out so I can switch back.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Only file changed:** `src/effects/RainbowDestination.js`.
+- **Three aurora ribbons** arching over the castle in the rainbow's area, at radii 290, 345 and 400 around the same centre:
+  - **Colours:** violet, lavender, soft teal and a touch of pink flowing along each ribbon
+  - **Opacity:** low (ribbons 0.3–0.5, breathing down to about 80% of that), drawn additively so they glow softly over the purple sky
+  - **Look:** each ribbon is a soft picture with blurred edges and faint vertical "curtain" rays like a real aurora, fading out at both ends, with a wider, blurrier, fainter copy behind it for the glow
+  - **How it bends:** each ribbon is bent along a curve (a Phaser rope) whose points move every frame
+- **Slow waves:** each ribbon sways in its own slow waves, with full cycles of 9, 10 and 8 seconds, and its light gently breathes, so they flow and shimmer.
+- **Behind everything:** ribbons sit at depth 1, behind the castle island (depth 2) and the clouds at its feet. The quote text is on top in the page and stays easy to read.
+- **Reveal:** the aurora still sweeps into view from the left foot as she heads on from ACHIEVEMENTS, as the rainbow did.
+- **Switching:**
+  - `ARCH_STYLE = 'aurora'` at the top of the file; set it to `'moonbow'` to get the moonbow back (its code is all still there)
+  - the original colourful rainbow is still commented out, with step-by-step "to switch back" notes
+  - if a browser can't use WebGL, the moonbow is shown automatically
+- **Untouched:** castle, island, flowers, landing platform, clouds, stars, background glow, character, quote text, contact card, buttons and all other nodes.
+- **Tests:** rainbow (13/13), ending (24/24) and rainbow-island idle (10/10) suites pass. Screenshots show the ribbons swaying and the quote clearly readable over them.
+
+</details>
+
+### 🤖 Claude
+
+**Done:** the arch over the castle is now soft aurora ribbons.
+- **Look:** three wavy, blurred-edged ribbons in violet, lavender, soft teal and a little pink, at low opacity so they look dreamy.
+- **Movement:** they slowly sway and shimmer on 8–10 second waves.
+- **Readability:** they sit behind the castle and the text, which stays easy to read.
+
+**File changed:** only `src/effects/RainbowDestination.js`.
+- **Moonbow:** set `ARCH_STYLE = 'moonbow'` at the top of that file to bring it back.
+- **Original rainbow:** still there, commented out, with switch-back notes.
+
+All tests pass.
+
+
+---
+
+## Turn 47 — After "Keep exploring": the balloon ride down mirrors the ride up
+
+### 👤 You
+
+> When the we press keep exploring do vise vers for the ballong part when she hold the ballon from the avhievemt part show follo strats and land on projects and do not show ballon in the project level (this is only for the case when keep exploring is clicked)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **"Keep exploring" mode:** `EndingPanel` now reports when "Keep exploring" is chosen (button or Esc), and `GameScene.setExploring()` switches the mode on for the rest of that playthrough. "Play again" starts a fresh game without it.
+- **Holding the ACHIEVEMENTS balloon in that mode (mirror of the ride up):**
+  - top hint: "✦ Follow the stars ↓ · land on PROJECTS ✦" (`HUD.setGuide(mode, landOn)`)
+  - controls bar: "🎈 ↓ Descend ← → Drift ↑ Rise — land on PROJECTS"
+  - a bobbing "⬇ Land here ⬇" sign with a gold ring over the PROJECTS island (`createLandHereMarker` now takes which ride and when)
+  - letting go anywhere other than below ACHIEVEMENTS shows "🎈 Grab the balloon again and land on the PROJECTS island"
+  - all of these go away when she lands
+- **No balloon at the PROJECTS level in that mode:** the balloon by PROJECTS and its "Grab the balloon" sign are put away (`BalloonRide.hide()`), and walking to the post grabs nothing. The balloon she rode down floats away as before, so no balloon is left there.
+- **Unchanged without "Keep exploring":** the balloon by PROJECTS, the normal "Follow the stars ↓" hint and the usual ride down.
+- **Files:** `src/ui/EndingPanel.js`, `src/scenes/UIScene.js`, `src/scenes/GameScene.js`, `src/entities/BalloonRide.js`, `src/ui/HUD.js`.
+- **Tests:**
+  - new suite `explore` passes 12/12: normal game unchanged; "Keep exploring" hides the PROJECTS balloon; holding the balloon down shows the PROJECTS hint, bar and "Land here" sign; after landing they're gone; no balloon or sign at PROJECTS and nothing to grab; warning when letting go elsewhere
+  - ending, ride, ride-down, balloon placing, revisit and rainbow suites all pass
+
+</details>
+
+### 🤖 Claude
+
+**Done:** this only applies after **Keep exploring** is clicked.
+- **Holding the Achievements balloon:** the top hint says "Follow the stars ↓ · land on PROJECTS", the controls bar says "land on PROJECTS", and a bobbing "⬇ Land here ⬇" sign floats over the Projects island. If she lets go anywhere else, a message tells her to grab the balloon again and land on Projects.
+- **Projects level:** the balloon and its "Grab the balloon" sign are gone, so there's no balloon at the Projects level any more.
+
+In a normal game (without "Keep exploring") nothing changed. All tests pass.
+
+
+---
+
+## Turn 48 — Keep exploring: balloons placed on PROJECTS, ending quote cleared
+
+### 👤 You
+
+> after she moving projetc like landing but ballons in that node and if keep exploring pushed delte the worl it is just begging form screen (if you see you are reaching session usage before finishing immdeitaely add chat to the chat claude)
+
+### 🤖 Claude (plan, written first as asked)
+
+Only after "Keep exploring":
+1. When she lands from the balloon ride down, she sets her balloons on the PROJECTS post, as she does at ACHIEVEMENTS, and they stay there.
+2. Clicking "Keep exploring" clears the quote "This is not the end of my journey. / It's just the beginning." from the screen.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Balloons placed on PROJECTS (keep exploring):**
+  - after "Keep exploring", the ride down hands her balloons to the PROJECTS post (`rideDown.handoffTo = ride` in `GameScene.setExploring`)
+  - when she lands she bends down and her balloons glide from her hand onto the PROJECTS post, with the "Grab the balloon" sign, exactly like at ACHIEVEMENTS; the ACHIEVEMENTS post is left empty because she took those balloons
+  - the PROJECTS post is now treated like the ACHIEVEMENTS one (`ride.gated = true`): it only has balloons when she has left them there, so no extra balloon pops up
+  - she can ride them back up, and then they're at ACHIEVEMENTS and the PROJECTS post is empty again
+  - small fix in `BalloonRide.placeInto`: a gated post stays empty after she takes its balloons
+- **Quote cleared:** clicking "Keep exploring" (or Esc) now fades out "This is not the end of my journey. / It's just the beginning." and it stays gone (`end-hide-quote` class in `EndingPanel.js` / `ending.css`). "Play again" starts fresh as before.
+- **Unchanged:** a normal game without "Keep exploring".
+- **Files:** `src/scenes/GameScene.js`, `src/entities/BalloonRide.js`, `src/ui/EndingPanel.js`, `src/ui/ending.css`.
+- **Tests:**
+  - `explore` suite passes 15/15:
+    - quote gone
+    - balloons set on the PROJECTS post, and the ACHIEVEMENTS post left empty
+    - balloons waiting at PROJECTS, and she can ride them back up
+    - the "land on PROJECTS" hints from Turn 47 still pass
+  - ending, ride, ride-down and balloon placing suites pass
+
+</details>
+
+**Done:** after "Keep exploring":
+- **Balloons:** when she lands at Projects she sets her balloons on the Projects post, just like at Achievements. They wait there, and she can ride them back up.
+- **Quote:** "It's just the beginning" disappears from the screen as soon as Keep exploring is clicked.
+
+All tests pass.

@@ -276,7 +276,8 @@ export class BalloonRide {
       },
       onComplete: () => {
         station.receive();                       // the same bouquet, now tied to the post
-        this.resetToPost(true);                  // this one goes back to its own post
+        if (this.gated) this.ready = false;      // a gated post stays empty: she took its balloons
+        this.resetToPost(true);                  // otherwise a fresh one appears on its own post
       },
     });
   }
@@ -292,6 +293,19 @@ export class BalloonRide {
     this.idleSway();
     this.hint.setAlpha(0).setVisible(true);
     this.scene.tweens.add({ targets: this.hint, alpha: 1, duration: 500 });
+  }
+
+  /**
+   * Put this station away: no balloon and no sign on its post, and it can't be
+   * grabbed (used for the PROJECTS balloon after "Keep exploring").
+   */
+  hide() {
+    this.ready = false;
+    this.hint.setVisible(false);
+    if (!this.holding && !this.leaving && !this.returning) {
+      this.scene.tweens.killTweensOf(this.bouquet);
+      this.bouquet.setVisible(false);
+    }
   }
 
   // Respawn / restart: drop the balloon without any animation
