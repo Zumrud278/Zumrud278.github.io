@@ -1901,3 +1901,447 @@ All tests pass: the new balloon suite 9/9, and the other 9 suites with 178 check
 - **Guide coins:** small glowing star coins light the path, with a wave of light running in the direction to go. They show only while a hint is up and can't be collected.
 
 All tests pass: the new suite 18/18, and the other 9 suites with 178 checks. Nothing is committed.
+
+
+---
+
+## Turn 29 — Start screen redesign: "Emerald World" (first version)
+
+### 👤 You
+
+> Redesign the start/title screen to use a centered, layered fantasy RPG composition while keeping only a single "Start" button, incorporating rich emerald accents across the title crest, island details, and subtle lighting.
+>
+> Layout & Visual Structure:
+> 1. Top Center (Title Crest): Add a prominent, ornate gold-trimmed fantasy title logo reading "Emerald World" in the upper third of the screen against the starry purple twilight sky, framed with decorative filigree, small faceted emerald gemstone accents, and subtle glowing star and emerald-light sparkles.
+> 2. Center Foreground (Grounded Character): Instead of having the character sprite floating in mid-air, place a lush, grassy pixel-art floating island with hanging vines, wildflowers, and glowing emerald crystals (alongside soft pastel accents) in the center foreground, casting a gentle emerald glow onto the grass and character sprite. Position the character sprite standing firmly on top of this center island.
+> 3. Midground Framing: Add two smaller mossy floating cliff islands with small emerald-toned moss patches and mineral glints framing the far left and far right edges to create depth, keeping the distant floating castle on the bottom right and the crescent moon on the left visible.
+> 4. Bottom Center (Single Start Button): Keep only the single ornate purple-and-gold "Start" button positioned cleanly over the rocky underside/lower portion of the center floating island. Enhance it with subtle emerald gem or inner-glow accents while matching the crisp pixel-art aesthetic of the character and foreground island, with a subtle hover glow/scale animation and existing click handler preserved.
+>
+> Technical Notes:
+> - Ensure responsive scaling so the title crest, center island, character sprite, and Start button stay vertically aligned and well-spaced across 16:9 desktop viewports without overlapping.
+> - Use `image-rendering: pixelated` for pixel-art elements so sprites and pixel borders stay sharp.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- New `src/effects/pixelArt.js`: pixel-by-pixel generators drawn at low resolution and shown at a whole-number scale with NEAREST filtering:
+  - a one-line "Emerald World" crest on a purple banner
+  - faceted emerald gems, emerald crystal clusters
+  - the centre island: the START island art plus vines, wildflowers and crystals
+  - mossy side cliffs
+- `src/scenes/MenuScene.js` rewritten around that layout:
+  - the character stands on the island's grass (no more floating)
+  - emerald glows and sparkles
+  - the Start button sits over the rocky underside, with hover scale and glow; the click handler is unchanged
+- **Found:** in 16:9 windows the game canvas is always 1280×720 and the browser scales it up. So `image-rendering: pixelated` is set on the canvas while the start screen is showing, and reset when the game starts.
+- This version was replaced mid-work by Turn 30's more detailed brief.
+
+</details>
+
+### 🤖 Claude
+
+(Superseded mid-work by the next message; the final result is described under Turn 30.)
+
+---
+
+## Turn 30 — Start screen: detailed pixel-art "Emerald / World" layout, one Start button
+
+### 👤 You
+
+> add previous chat to chat claude too and
+>
+> Redesign the start/title screen into a 16:9 pixel-art fantasy RPG layout with the title "Emerald World" and ONLY ONE button ("Start" — do NOT include Load Game, Continue, or Settings buttons). Do not use plain CSS boxes, simple borders, or geometric triangles/pebble grids; generate or render detailed pixel-art assets (`image-rendering: pixelated`) so every element matches the crisp pixel-art style of the character sprite and floating island.
+>
+> Exact Layout & Composition:
+> 1. Background & Sky:
+>    - Deep purple-to-lavender twilight sky gradient with twinkling stars, a few small clouds, a white crescent moon on the left-center sky, misty purple mountains/clouds along the bottom horizon, and a soft, distant floating castle in the lower-right clouds.
+>
+> 2. Top-Center Title Emblem ("Emerald World"):
+>    - Centered in the upper third of the screen with no dark rectangular box behind it.
+>    - Two-line bold gold serif pixel-art lettering with dark outlines and subtle gold glow: "Emerald" on top and "World" below (or stacked cleanly inside the crest), surrounded by small four-point star sparkles.
+>    - Enclosed by an intricate, ornate golden filigree frame with curling scrollwork, small side flourishes, and pointed top/bottom accents.
+>
+> 3. Left & Right Framing Islands (Midground):
+>    - Left side: A natural, irregular pixel-art floating cliff island with lush green grass, small trees/bushes, hanging vines, and a smaller grassy ledge below it, framed against the left clouds.
+>    - Right side: A taller, irregular pixel-art floating cliff island with lush green foliage, hanging vines, and mossy rock faces along the right edge, with the distant floating castle visible in the clouds to its lower-left.
+>
+> 4. Center Foreground Island & Character:
+>    - Large, wide, irregular pixel-art floating island centered in the foreground with a lush green grassy top, tiny wildflowers, hanging green vines draping down the front and sides, and a shaded rocky/earthy underside.
+>    - On the left and right edges of the grassy top of this center island, place glowing faceted crystal clusters (pastel/iridescent and emerald-green tones) emitting soft light sparkles and drifting starlight/firefly motes around the island.
+>    - Stand the brown-haired pixel-art girl with a purple hair bow and purple outfit/cape firmly on the grass in the center of this foreground island.
+>
+> 5. Bottom-Center Single "Start" Button:
+>    - Below the center of the foreground island (over its lower rocky area), place ONLY ONE ornate purple-and-gold pill/banner button with decorative side scrollwork/gems and crisp white text reading "Start" (with a small star icon on the left).
+>    - Preserve the existing onClick handler and add a subtle hover glow/scale effect.
+>
+> Asset & Code Requirements:
+> - If dedicated pixel-art sprites/PNGs for the title emblem, side islands, or ornate button do not already exist in the repository, write a generator script or pixel-art canvas/PNG asset pipeline in the project so they render as crisp pixel art (`image-rendering: pixelated`) and scale cleanly across 16:9 viewports without overlapping.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Generator pipeline (`src/effects/pixelArt.js`):** draws every start-screen asset in code at low resolution (hard-edged masks, hand-placed palettes), shown at a whole-number scale with NEAREST filtering.
+  - **Title emblem:**
+    - "Emerald" over "World" in bold gold serif pixel letters with a 4-tone gold gradient, dark outline and drop shadow
+    - no box behind the letters: an open, bevelled gold filigree frame with inward-curved corners, curling scrollwork on all four corners, twin S-curl side flourishes ending in beads, and pointed top and bottom accents with leaf curls
+    - an emerald gem crowning the top, a small one on the bottom point, and four-point sparkles around it
+  - **Side islands (natural, from scratch):**
+    - uneven grassy top with tufts and a drooping lip
+    - round leafy bushes with blossoms, small trees (trunk plus 3-blob canopy), hanging vines
+    - a rocky underside of rounded hanging rock columns in the centre island's violet and peach colours, with wavy light edges, cracks, grain and patchy moss draping down
+    - the left island gets a smaller grassy ledge below it; the right one is taller and mossier
+  - **Centre island:** the START island art plus hanging vines on the front and sides, tiny wildflowers, and two faceted crystal clusters (emerald and pastel iridescent shards) on the left and right edges of the grass.
+  - **White crescent moon** (pixel art). The faint moon in the sky picture is erased so there is only one.
+  - **Start button (pixel art):** purple pill with a gold bevel, side scrollwork and emerald gems, a star icon, and crisp white "Start" text.
+- **Start screen (`src/scenes/MenuScene.js`):**
+  - **Sky:** deep purple to lavender with a soft mid band, about 70 twinkling pixel stars, a few clouds, the moon at left-centre with a soft glow, and misty mountains, clouds and the castle along the bottom (castle lower right, to the lower-left of the right island).
+  - **Title:** the emblem in the upper third with a subtle gold glow, a gem glint and four-point sparkles twinkling around it.
+  - **Centre:** the girl standing on the grass in the centre of the island, with crystal glows, light sparkles rising off the crystals, and firefly and starlight motes drifting around the island.
+  - **Start button:** exactly one, over the rocky underside, with hover scale (1.06) and a brighter glow. The click handler is unchanged.
+  - **Rendering:** `image-rendering: pixelated` on the canvas while the start screen shows, reset when the game starts.
+- **Tests:**
+  - start-screen layout check, 32/32 at 1280×720, 1366×768, 1536×864, 1600×900, 1920×1080 and 2560×1440:
+    - title in the upper third; title, character and button stacked with no overlaps
+    - feet on the grass, button over the underside
+    - exactly one Start button, all generated art NEAREST-filtered
+    - hover and click work
+  - game suites still pass
+
+</details>
+
+### 🤖 Claude
+
+The start screen is redesigned as a pixel-art fantasy title screen with one Start button.
+
+- **Title:** "Emerald" over "World" in gold pixel lettering. It sits inside an open gold filigree frame with curling corners, side flourishes, pointed top and bottom with emerald gems, and twinkling four-point sparkles. There is no dark box behind it.
+- **Sky:** twilight purple to lavender with twinkling stars, a few clouds, a white crescent moon on the left, and misty mountains and the distant castle along the bottom right.
+- **Side islands:** natural floating cliffs with grass, little trees and bushes, hanging vines and mossy rock. The left one has a smaller ledge below it; the right one is taller.
+- **Centre:** she stands on the grass of the big centre island, which has vines, wildflowers and glowing emerald and iridescent crystals on both edges, with sparkles and fireflies drifting around.
+- **Start button:** a single purple-and-gold pixel-art button with scrollwork, gems, a star and white "Start" text. It grows slightly and glows on hover; clicking works as before.
+
+All the art is generated by a new script in the project (`src/effects/pixelArt.js`), so it stays crisp. Everything is checked at six common 16:9 sizes with no overlaps.
+
+
+---
+
+## Turn 31 — Start screen polish: wide cliffs from the clouds, Baroque gold title with a crown
+
+### 👤 You
+
+> Polish the Emerald World start screen:
+>
+> 1. **Side islands:** Replace the thin purple pillars on both sides with wide, natural pixel-art cliffs rising from the bottom clouds. Add green grass, flowers, shrubs, trees, hanging vines, and layered warm brown-purple rocks. Keep the distant castle visible on the right.
+>
+> 2. **Title crest:** Remove the rectangular frame and wire-like decorations around "Emerald World". Replace them with an elegant, transparent golden Baroque-style design with spiral curls, decorative gold details, and a crown-like ornament above the title. Keep the gold pixel-art lettering with a dark shadow so it stands out against the sky.
+>
+> 3. **Keep everything else unchanged:** Do not move or redesign the center island, character, moon, distant castle, or centered Start button.
+>
+> Match the organic, detailed, hand-crafted pixel-art style of the existing center island.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Cliffs (`makeCliff` in `src/effects/pixelArt.js`, replacing the floating side islands):**
+  - **Base:** each cliff stands on the bottom of the screen, its foot hidden in soft clouds.
+  - **Top:** an uneven grass cap that droops over the edge, with tufts, pastel flowers, round leafy shrubs and small trees (trunk, roots, layered canopy).
+  - **Rock:** warm brown-purple layers of varied thickness whose boundaries wander naturally. It's shaded with smooth-noise relief lit from the upper left, plus large light and dark areas, lit lips and shadowed ledges, winding fissures, and moss on the ledges near the face.
+  - **Face:** ragged rather than ruler-straight, with each layer jutting slightly. Vines hang from the lip and from under overhangs.
+  - **Left cliff:** wide, about 260px of visible face.
+  - **Right cliff:** taller, with a broad overhang at the top that sits above the castle. Its lower face stays at x ≥ 1170, so the distant castle stays fully visible to its lower left.
+- **Title (`makeTitleEmblem`):**
+  - removed the rectangular frame and the thin wire-like lines; nothing is filled in behind the lettering
+  - new transparent gold Baroque ornament:
+    - thick, tapered C-scroll volutes curling inward on both sides, with acanthus leaves, pearl beads, and tails that curl under and over the title
+    - a gold crown above "Emerald": five points with pearls, an emerald on the band, curls off both ends
+    - a tapered swash under "World" with a small gem in the middle
+  - the gold is bevelled (bright top edge, dark underside) with a dark outline
+  - the gold pixel lettering keeps its dark outline and deep drop shadow, with four-point sparkles around it
+- **Unchanged:** centre island, character, moon, castle and Start button stay exactly where they were (grass 425, feet 427, button 597). The title's height is kept the same so nothing shifts.
+- **Tests:** start-screen layout check passes 32/32 at six 16:9 sizes (no overlaps, one Start button, crisp pixel art, hover and click work).
+
+</details>
+
+### 🤖 Claude
+
+Both changes are done, and everything else is where it was.
+
+**Side cliffs:** the thin floating pillars are replaced by wide cliffs rising out of the bottom clouds. They have green grass, flowers, shrubs, small trees and hanging vines over layered warm brown-purple rock with natural bumps, ledges and moss. The right cliff overhangs at the top and keeps clear of the distant castle, which stays fully visible.
+
+**Title:** the rectangular frame and thin wire lines are gone. Instead there is a transparent gold Baroque design:
+- thick spiral scrolls on both sides with leaves and pearls
+- a little gold crown with pearls and an emerald above "Emerald"
+- a curling swash with a gem under "World"
+
+The gold lettering keeps its dark shadow, so it still stands out against the sky.
+
+The centre island, character, moon, castle and Start button have not moved. All 32 layout checks pass.
+
+
+---
+
+## Turn 32 — Start screen: the game's own floating islands instead of the cliff walls
+
+### 👤 You
+
+> Replace the brick walls on the left and right edges with the floating island platforms/nodes from the game itself.
+>
+> 1. Use Existing Game Island Nodes: Remove the tall brick/masonry walls on the left and right and use the actual floating island sprites/nodes from the game's level/world assets instead.
+> 2. Position & Scale: Place smaller floating island nodes along the left and right sides as midground/background framing around the main center island, scaled cleanly so they don't block the distant floating castle in the lower-right clouds or the crescent moon on the left.
+> 3. Keep Everything Else As-Is: Keep the "Emerald World" title crest, the character standing on the center floating island, and the single centered "Start" button unchanged.
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Removed:** both generated cliffs and the clouds at their feet. `MenuScene.js` no longer uses `makeCliff`, and the cliff generator code is deleted from `pixelArt.js`.
+- **Added:** six floating islands using the game's own island art, the same images as the level nodes:
+  - left: Projects (`island_4`), Skills (`island_3`) lower down, and a small, hazier Education island (`island_2`) far top-left
+  - right: Achievements (`trophy_island`, the trophy-free version), a small far Skills island above the castle, and a small Education island to the right of the castle
+- **Sizing:** 0.55–1.0× their original size (scaled with the view height) and tinted slightly paler the farther away they are. Each gently bobs, out of step with the others.
+- **Placement:** kept clear of the crescent moon and the distant castle, which are both fully visible.
+- **Unchanged:** title, girl on the centre island, moon, castle and Start button stay exactly where they were (title 47–237, feet 427, button 597).
+- **Tests:** start-screen layout check passes 32/32 at six 16:9 sizes.
+
+</details>
+
+### 🤖 Claude
+
+**Done:** the cliff walls are gone. Six of the game's own floating islands now frame the scene instead: Projects, Skills and a small far Education island on the left, and Achievements, a small far Skills island and a small Education island on the right. They're smaller than the centre island, slightly hazier the farther away they are, and gently bob. None of them cover the moon or the castle.
+
+The title, the girl on the centre island and the Start button have not moved. All 32 layout checks pass.
+
+
+---
+
+## Turn 33 — No emeralds on the start screen; the girl blinks and reacts
+
+### 👤 You
+
+> delte emerald symbols fromstarting point and make girl more inetractive blinking
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Emeralds removed from the start screen (`src/effects/pixelArt.js`, `src/scenes/MenuScene.js`):**
+  - the green and iridescent crystal clusters on the centre island, with their green glows and rising sparkles
+  - the green light pooled on the grass and the green tint cast on the girl
+  - the title's emerald gems: the crown's centre jewel is now a pearl, and the swash's centre gem is a gold diamond bead
+  - the two green gems on the Start button (its gold scrollwork stays)
+  - the firefly motes now drift in gold, pink and white
+  - the gem and crystal drawing code was deleted; a check finds 0 emerald-coloured pixels in the title, button and island art
+- **The girl is interactive (`createGirl` in `MenuScene.js`):**
+  - **Blinks** every 2–5 seconds, sometimes twice, using a closed-eye frame made at her start-screen size (`idle_blink_menu`, built in `BootScene.js`).
+  - **Breathes:** a gentle 1px rise and fall; her feet stay on the grass.
+  - **Looks toward the mouse pointer.** She turns around her torso, so she doesn't jump sideways.
+  - **Hover over her:** a hand cursor and a happy little hop with sparkles.
+  - **Click her:** she cheers (celebrate pose, bigger hop, sparkle burst), then returns to standing. The game does not start.
+  - **Left alone:** every few seconds she glances the other way or does a small hop.
+  - All her frames are pre-drawn at their screen size, so she stays crisp.
+- **Unchanged:** the title, the island, the side islands, the moon, the castle and the Start button are where they were (feet 427, button 597).
+- **Tests:**
+  - new start-screen girl suite passes 10/10:
+    - blinks, breathing, looking at the pointer, hover hop, click cheer and back to idle on the grass
+    - no emeralds; Start still works
+  - layout check passes 32/32
+  - game suites pass (including her idle life on the rainbow island)
+
+</details>
+
+### 🤖 Claude
+
+**Emeralds removed:** there are no green crystals on the island, no green glow, and no green gems on the title or the Start button. The crown now has a pearl, and the swash a small gold bead.
+
+**The girl is livelier:**
+- She blinks every few seconds, sometimes twice, and breathes gently.
+- She turns to look toward your mouse.
+- Hover over her and she does a happy little hop with sparkles.
+- Click her and she cheers with her arms up and a burst of sparkles, then goes back to standing. This doesn't start the game; only the Start button does.
+- Leave her alone and she sometimes glances around or hops on her own.
+
+Everything else is unchanged and all tests pass.
+
+
+---
+
+## Turn 34 — "Zumrud's World", the girl only blinks, the original Start button
+
+### 👤 You
+
+> I dont like the interaction of the charater in the start page so just make her blinking do not move her and change name to the Zumrud's World too chnage the start button use the the prevous version (the version before we made all these changes)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Girl (`createGirl` in `src/scenes/MenuScene.js`):**
+  - removed the hover hop, click cheer, looking toward the mouse, breathing and the moves she made on her own
+  - she now stands completely still in the same spot and only blinks, every 2–5 seconds and sometimes twice, using the closed-eye frame at her start-screen size
+  - no hand cursor over her, and clicking her does nothing
+- **Title:** "Emerald" changed to "Zumrud's", so it reads "Zumrud's" over "World" with the same gold Baroque ornament and crown. `makeEmeraldIsland` is renamed `makeCentreIsland`.
+- **Start button:** restored exactly as it was before the redesign:
+  - `assets/ui/start.png` at 0.85 scale, centred at 82% of the screen height
+  - the gentle pulse (0.85 ↔ 0.9, 800ms)
+  - the hand cursor and the same click handler (fade, then the game starts)
+  - the generated pixel button and its helpers (`makeStartButton`, `goldStroke`, `spiralPath`) were deleted from `pixelArt.js`
+- **Unchanged:** sky, moon, castle, side islands, centre island, and her position (feet 427).
+- **Tests:**
+  - start-screen suite passes 8/8:
+    - she blinks but never moves or turns, through mouse moves, hover and click
+    - the original button pulses at 82% height and starts the game
+  - layout check passes 31/31 at six 16:9 sizes
+
+</details>
+
+### 🤖 Claude
+
+**Done:**
+- **The girl:** stands completely still and only blinks. There are no more hops, turning or reactions, and clicking her does nothing.
+- **The title:** now reads "Zumrud's World", with the same gold ornament and crown.
+- **Start button:** back to the original one, with its gentle pulse, in its original spot. Clicking it starts the game as before.
+
+Everything else is unchanged, and all tests pass.
+
+
+---
+
+## Turn 35 — Start screen: her hands show, no blinking
+
+### 👤 You
+
+> where is the hand of my character it looks like she does not have hands and donot make her blinking too it looks bad
+
+*(Asked how to fix the hands — options: paint hands at her sides / use the cheering pose / use a walking pose. You chose: **Paint hands at her sides**.)*
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Why the hands were missing:** the standing picture (`idle.png`) is drawn with both arms tucked behind the cape, so no hands show. It wasn't a scaling problem, and none of her other standing pictures show hands at her sides.
+- **Blinking removed:** `createGirl` in `MenuScene.js` now just places her standing picture. She doesn't blink, move or react.
+- **Hands painted (`makeIdleWithHands` in `BootScene.js`):**
+  - a copy of the standing picture with two small pixel hands in her own skin tones (light, mid, shadow) and her dark outline colour
+  - near hand: 7×6px just under the white cuff of her near sleeve, resting by her bag
+  - far hand: 5×6px peeking out of the cape beside her skirt
+  - this copy becomes her start-screen picture (`idle_menu`). Her pose and position are unchanged (feet 427), and `idle.png` itself and the in-game character are unchanged.
+- Removed the now-unused start-screen blink and cheer frames.
+- **Tests:**
+  - start-screen suite passes 9/9: no blinking, hands show on both sides, she never moves, title, original Start button
+  - layout check passes 31/31
+  - game suites pass
+
+</details>
+
+### 🤖 Claude
+
+**Hands:** her standing picture was drawn with both arms hidden behind the cape, which is why she looked handless. I painted two small hands in her own skin tone and outline style on a copy of that picture: one by her bag under the sleeve, one peeking out of the cape by her skirt. Your original picture is untouched.
+
+**Blinking:** removed. She now stands completely still.
+
+Nothing else changed, and all tests pass.
+
+
+---
+
+## Turn 36 — Your new character picture on the start screen
+
+### 👤 You
+
+> *(attached a new picture of the character: the girl with long curly brown hair, purple bow with a gold star, purple star cape, white blouse, brown bag, purple skirt, brown boots — hands visible)*
+>
+> use this pictur for the start page adjust her to the page and make her appropriate to the page and node
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Picture prepared** (new file `assets/characters/start-girl.png`, 409×480):
+  - the upload's transparent background had a faint haze of nearly invisible pixels (alpha < 24) and a stray dot; both removed
+  - cropped to her, and padded so her boots sit in the middle of the picture (the cape flows out to the left), so she stands centred on the island
+  - the bottom edge is the soles of her boots
+  - downsized from 1312×1199 to 480px tall (high-quality resample) to keep the game light
+- **Loaded and sized (`BootScene.js`):** loaded as `start_girl` and pre-drawn once at her start-screen height (`START_GIRL_HEIGHT = 162` px at 720p) as `girl_menu`, so she stays crisp. The old "painted hands" copy is gone: this picture has her hands.
+- **Placed (`MenuScene.js`):** she stands in the middle of the centre island with her boots on the grass (the soles sink about 2px into the grass), completely still, with no blinking or reactions.
+  - Her head clears the title (28px gap).
+  - The island, title, side islands, moon, castle and the original Start button are all unchanged; the layout keeps its old reference height, so nothing moves.
+- **Unchanged:** the in-game character (`idle.png` and the other poses).
+- **Tests:**
+  - start-screen suite passes 9/9: new picture used at about 162px, feet on the grass, never moves, Start works
+  - layout check passes 31/31
+  - game suites pass
+
+</details>
+
+### 🤖 Claude
+
+**Done:** your new picture is now the girl on the start screen. I tidied it first: removed the faint background haze and a stray dot, then trimmed and centred her on her boots. She stands in the middle of the centre island with her boots on the grass. Her size fits the island and leaves room under the title.
+
+Everything else on the page is unchanged, and the character inside the game still uses her game poses. All tests pass. Nothing is committed yet; the new picture file needs to be committed and pushed for it to appear on GitHub Pages.
+
+
+---
+
+## Turn 37 — "Follow the stars ↑" appears when she grabs the balloon
+
+### 👤 You
+
+> the word-follow the starts must apperar when she graps ballon to move from project to ahcievemt
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Checked first:** the hint was already on screen during the ride (locally and on the live site). But it appeared much earlier, as soon as she walked right past SKILLS, so by the time she grabbed the balloon it had been showing for a while and was easy to miss.
+- **`GameScene.updateGuide()`:**
+  - "Follow the stars ↑" now appears exactly when she grabs the balloon at PROJECTS
+  - it stays while she rides up, and hides when she lands on ACHIEVEMENTS (or lets go anywhere else)
+  - it no longer shows while she walks from SKILLS
+  - "Follow the stars ↓" for the way back down is unchanged
+- **`HUD.setGuide()`:** the hint pops in with a little bounce (scale 0.6 → 1, Back.easeOut) so it catches the eye.
+- **`GuideCoins`:** for the ride up, only the glowing coins along the balloon route through the sky light up (new `sky` flag on those points). The way down is unchanged.
+- **Tests:**
+  - the balloon/guide suite passes 19/19, including a new check that the hint's first frame is exactly the frame she grabs the balloon, with nothing shown before
+  - ride, ride-down and movement suites pass
+
+</details>
+
+### 🤖 Claude
+
+**Done:** "Follow the stars ↑" now appears the moment she grabs the balloon at Projects. It pops in at the top of the screen with a little bounce, the glowing star coins light up along the balloon's path through the sky, and it all disappears when she lands on Achievements.
+
+It no longer shows while she's walking from Skills. The "↓" hint on the way back down is unchanged, and all tests pass.
+
+
+---
+
+## Turn 38 — Original girl back on the start page; Start button settled into the scene
+
+### 👤 You
+
+> chnage the main girl in the start page and put the previous girl (before we start chnages girl) and adjust start button by making it more appropriate to the game strat page
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Girl (`BootScene.js`, `MenuScene.js`):**
+  - the start screen uses her original standing picture again: `idle.png` drawn once at 0.75, as at the very beginning of the project, with no painted hands and no blinking
+  - she stands still on the centre island in the same spot (feet 427)
+  - `start-girl.png` is no longer loaded; the file stays in the repo, unused
+- **Start button (`MenuScene.js`):**
+  - **Art:** same original image (`assets/ui/start.png`), drawn slightly smaller (0.8 instead of the pulsing 0.85–0.9) at 83% of the screen height, centred on the island's rock below her.
+  - **Settled into the scene:** a soft dark shadow on the rock under it, and a warm gold glow behind it that gently breathes instead of the whole button bouncing.
+  - **Hover:** grows a little (to 0.848) and the glow brightens and widens. Moving away settles it back.
+  - **Click:** a quick press-in, then the same fade-out and start of the game as before.
+- **Unchanged:** title, sky, moon, castle, side islands, centre island.
+- **Tests:**
+  - start-screen suite passes 9/9:
+    - original girl picture (104×152), never moves
+    - one Start button at rest on the rock, grows on hover, starts the game
+  - layout check passes 31/31
+
+</details>
+
+### 🤖 Claude
+
+**Done:**
+- **The girl:** the start page shows her original standing picture again, standing still on the centre island.
+- **Start button:** same original button, now settled into the page:
+  - it's a little smaller and sits on the island's rock with a soft shadow under it
+  - a warm gold glow behind it gently breathes, instead of the whole button bouncing
+  - hovering makes it grow slightly and glow brighter, and clicking gives it a little press before the game starts
+
+Everything else is unchanged, and all tests pass.

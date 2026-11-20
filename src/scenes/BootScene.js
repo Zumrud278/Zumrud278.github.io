@@ -154,8 +154,9 @@ export class BootScene extends Phaser.Scene {
 
     // Character: every pose drawn once at its exact in-game size, so she's
     // rendered 1:1 — her eyes and fine details stay stable while she moves
-    prescaleTexture(this, 'idle', 0.75, 'idle_menu');   // start-screen copy (its own size)
-    // Blink frame for her idle animations on the rainbow island (eyes closed)
+    // Start-screen girl: her original standing picture, drawn once at 0.75 of the art
+    prescaleTexture(this, 'idle', 0.75, 'girl_menu');
+    // Blink frame (eyes closed) for her idle life on the rainbow island
     if (!this.missing.includes('idle')) {
       makeBlinkTexture(this);
       prescaleTexture(this, 'idle_blink', PLAYER_SCALE);
