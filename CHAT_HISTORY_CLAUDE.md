@@ -2449,3 +2449,127 @@ Both also show in the Explore Resume panel. All tests pass. Remember to commit t
 ### 🤖 Claude
 
 **Done:** the Achievements panel now shows just "YONCA – AI-Based Daily Farm Planner", the sentence "My teammate and I built an AI-based daily farm planner for farmers, created for the Yonca app.", and your certificate picture right under it. The extra "Challenge Winner" entry and its words are gone. All tests pass.
+
+
+---
+
+## Turn 42 — Node information as a small card at the top; the game keeps going
+
+### 👤 You
+
+> when i reach each node it open information table but make this tbale small like put it above so it does not hold whole screen and game
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Small card at the top (`src/ui/InfoPanel.js`, `src/ui/infoPanel.css`):**
+  - reaching a node now opens a compact card docked at the top centre, between the level badge and the Explore Resume button
+  - it's at most 460px wide and 38% of the screen tall (about 180px for Education, 270px for Achievements), with smaller text and spacing; a long one scrolls inside
+  - no dark backdrop: the rest of the screen and the girl stay fully visible below it
+  - the certificate shows as a small picture (120px tall) inside the card and still opens full size when clicked
+  - on narrow windows the card sits below the level badge and star counter
+- **The game doesn't stop (`GameScene.isPanelOpen` → `panel.blocksGame`):**
+  - while the card is open she can keep walking and jumping
+  - the card doesn't take keyboard focus, so arrows and Space go to the game
+  - it closes with Enter, Esc, ✕ or Continue, and closes by itself once she walks about 140px past that node's edge (`closeCardWhenAway`)
+- **Explore Resume** is still the large panel over a dimmed backdrop, and the game waits while it's open, since it holds the whole resume.
+- **Follow-up fix (`Player.playReaction` with `locked`):** her short bend-down when she sets the balloons on the ACHIEVEMENTS post now plays to the end even if a key is held. Before, the full-screen panel blocked the keys at that moment; now that the game keeps running, holding → would have skipped it.
+- **Tests:**
+  - new `card` suite passes 9/9:
+    - the card is small at the top centre with no backdrop, and she's visible under it
+    - she can walk while it's open, and Enter closes it
+    - walking away closes it, the certificate is small inside it, and Explore Resume is still the full panel
+  - the panels suite was updated: "she can still walk" replaces "she can't move", and Enter replaces the backdrop click; it passes 27/27
+  - media suite updated for the smaller certificate, 8/8
+  - all other suites pass (movement, bridges, stars, rides up and down, rainbow, ending, idle, balloon placing 19/19, Enter-to-close)
+
+</details>
+
+### 🤖 Claude
+
+**Done:**
+- **Small card:** when she reaches a node, its information now opens as a small card at the top of the screen. It's no longer a big window over everything, so she and the level stay fully visible, and you can keep walking and jumping while it's open.
+- **Closing it:** press Enter, Esc, ✕ or Continue, or just walk away from the node and it closes by itself.
+- **Explore Resume:** still opens the big panel, since that's the whole resume.
+
+All tests pass.
+
+
+---
+
+## Turn 43 — New Projects symbol, info again on return, "land on Achievements" hints
+
+### 👤 You
+
+> chnage the symbol of the projetcs and when the charcter moves back to the node again it does not display adny inof display it
+> 3. put some hint that when she moveswith the ballon she must  sit in the cahievemt node not other
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **1. Projects symbol:**
+  - new pixel-art icon `assets/objects/projects-chip.png`, matching the Logic Gates project: a purple circuit chip with gold pins and a glowing gold AND gate in the middle (32×32 art, saved at 128×128 so it stays sharp)
+  - used on the PROJECTS island sign and in the Projects card (`BootScene.js`, `InfoPanel.js`)
+  - the old `projects.png` is kept
+- **2. Info shows again when she comes back (`GameScene.js`):**
+  - the card only opened when she arrived at a *different* node, so returning to the same node showed nothing
+  - now, once she has gone well away from the node she last stood on (about 140px past its edge, or 300px above or below it), landing on it again shows its information again (`trackLeftNode` and a `leftNode` flag)
+  - just walking around on the node doesn't reopen it
+- **3. Hints to land on ACHIEVEMENTS with the balloon:**
+  - **"Land here" sign:** while she rides the balloon up, a bobbing "⬇ Land here ⬇" sign with a soft gold ring floats over the ACHIEVEMENTS island (`createLandHereMarker`). It goes away when she lets go.
+  - **Messages while riding:** the controls bar reads "🎈 ↑ Rise ← → Drift ↓ Descend — land on ACHIEVEMENTS", and the top hint reads "✦ Follow the stars ↑ · land on ACHIEVEMENTS ✦".
+  - **Landing elsewhere:** if she lets go anywhere else, a message says "🎈 Grab the balloon again and land on the ACHIEVEMENTS island" for about 3 seconds.
+  - The balloon events now say which ride they are ('up' or 'down', `BalloonRide` `name`), so the ride down isn't affected. `HUD.toast` takes an optional duration.
+- **Tests:**
+  - new suite `revisit` passes 11/11:
+    - new icon on the sign and card
+    - info shows again on return, but not while walking around on the node
+    - "Land here" sign, bar text and hint text while riding
+    - message when landing elsewhere; no message when landing on ACHIEVEMENTS
+  - all 13 other suites pass
+
+</details>
+
+### 🤖 Claude
+
+**Done:**
+1. **Projects symbol:** a new pixel-art icon of a circuit chip with a glowing logic gate, to match your Logic Gates project. It's on the Projects sign and in its info card.
+2. **Info when she comes back:** if she walks away from a node and comes back, its information shows again. Just walking around on the node doesn't keep reopening it.
+3. **Balloon hints:** while she rides the balloon up, a bobbing "⬇ Land here ⬇" sign floats over Achievements, and both the top hint and the controls bar say "land on ACHIEVEMENTS". If she lets go anywhere else, a message tells her to grab the balloon again and land on the Achievements island.
+
+All tests pass.
+
+
+---
+
+## Turn 44 — No "Continue" on the node card; it disappears when she moves on
+
+### 👤 You
+
+> do not put continue word when she already moves from that node remove info from screen
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **No Continue button on node cards (`src/ui/infoPanel.css`):**
+  - the small card at the top now has only the ✕ and "Press Enter or Esc to close", so it's a bit shorter too
+  - the big Explore Resume panel keeps its "Back to the game ✦" button
+- **The card leaves with her (`GameScene.closeCardWhenAway`):**
+  - before, it stayed until she was about 140px past the node's edge; now it disappears as soon as she steps off the node onto the bridge (about 30px past where she can stand, so it doesn't flicker when she first arrives at the edge)
+  - it also disappears if she drops below the node, or rises well above it on the balloon
+  - a normal jump on the node (about 186px high) doesn't count, so the card stays while she hops around on it
+- Coming back to the node later still shows its information again (as in Turn 43).
+- **Tests:**
+  - card suite now 11/11: no Continue button; jumping on the node keeps the card; stepping off closes it (measured 3px past the island edge); she can still walk on the node while it's open
+  - panels suite: closes with ✕, Esc and Enter instead of Continue, 27/27
+  - Enter-to-close, revisit, movement, rainbow, balloon placing, ride up and down all pass
+
+</details>
+
+### 🤖 Claude
+
+**Done:**
+- **No Continue button:** the node's information card now just has the ✕ and "Press Enter or Esc to close".
+- **Leaves with her:** as soon as she moves off the node onto the bridge, the card disappears from the screen by itself. Jumping around on the node keeps it, and coming back to the node later shows it again.
+
+All tests pass.
