@@ -19,6 +19,10 @@ import { Scenery } from '../effects/Scenery.js';
 
 // Index used for the rainbow island in island-changed events
 export const DESTINATION_INDEX = ISLANDS.length;
+// Falling this far below the platform she last stood on → she's put back on it
+const FALL_RESPAWN = 360;
+// How much she leans on a sloped bridge (fraction of the bridge's angle)
+const LEAN = 0.4;
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -92,6 +96,7 @@ export class GameScene extends Phaser.Scene {
     this.rideDown = new BalloonRide(this, this.player,
       { x: ach.collider.body.left + 30, y: ach.surfaceY }, null, {                            // down
         name: 'down',
+        lockOnReceive: true,      // the balloons she lands with stay on the post (see setExploring)
         facing: -1,
         hint: '🎈 Ride down',
         waitForArrival: true,     // empty until she arrives and puts her own bouquet down here
@@ -114,8 +119,10 @@ export class GameScene extends Phaser.Scene {
       this.checkpoint = { x: zone.island.x, y: zone.island.surfaceY };
       if (zone.island.index >= 0) {
         this.lastNode = zone.island.index;
+        const back = this.leftNode || zone.island.index !== this.currentIsland;
         if (zone.island.index !== this.currentIsland) this.setCurrentIsland(zone.island.index);
         else if (this.leftNode) this.events.emit('island-changed', zone.island.index);   // back again: show its info again
+        if (back && this.exploring && zone.island.index === DESTINATION_INDEX) this.events.emit('destination-again');
         this.leftNode = false;
       }
       if (zone.island.index === DESTINATION_INDEX) this.arrive();
@@ -204,8 +211,16 @@ export class GameScene extends Phaser.Scene {
     this.lookAhead = Phaser.Math.Linear(this.lookAhead, target, 0.04);
     this.cameras.main.followOffset.x = this.lookAhead;
 
-    // Fell below the world → back to the last island stood on
-    if (this.player.y > WORLD_HEIGHT + 150) this.respawn();
+    // Fell off → back to the last island stood on. As soon as she has dropped
+    // well below it (no long plunge through the forest), with a soft fade
+    const freeFall = !this.player.onGround && !this.rides.some((r) => r.holding);
+    if (!this.respawning && (this.player.y > WORLD_HEIGHT + 150 ||
+        (freeFall && this.player.body.bottom > this.checkpoint.y + FALL_RESPAWN))) {
+      this.fallRespawn();
+    }
+
+    // On a sloped bridge she leans into the slope
+    this.updateLean(delta);
 
     // Heading on from ACHIEVEMENTS: the rainbow sweeps into view ahead of her
     if (!this.destination.revealed && this.player.x > this.islands[this.islands.length - 1].x + 60) {
@@ -267,6 +282,7 @@ export class GameScene extends Phaser.Scene {
     const bridge = this.bridges.find((b) => b.covers(x));
     if (!bridge || body.velocity.y < 0) {
       this.wasOnBridge = false;
+      this.bridgeUnder = null;
       return;
     }
     const below = body.bottom - bridge.yAt(x);      // > 0: feet below the deck
@@ -279,8 +295,10 @@ export class GameScene extends Phaser.Scene {
       body.velocity.y = 0;
       body.blocked.down = true;
       this.wasOnBridge = true;
+      this.bridgeUnder = bridge;
     } else {
       this.wasOnBridge = false;
+      this.bridgeUnder = null;
     }
   }
 
@@ -295,10 +313,13 @@ export class GameScene extends Phaser.Scene {
   // to it shows its information again
   trackLeftNode() {
     if (this.leftNode) return;
-    const isl = this.islands[this.currentIsland];
+    const isl = this.currentIsland === DESTINATION_INDEX ? this.destination.island : this.islands[this.currentIsland];
     if (!isl) return;
     const b = this.player.body;
-    if (Math.abs(b.center.x - isl.x) > isl.width / 2 + 140 || Math.abs(b.bottom - isl.surfaceY) > 300) this.leftNode = true;
+    if (Math.abs(b.center.x - isl.x) > isl.width / 2 + 140 || Math.abs(b.bottom - isl.surfaceY) > 300) {
+      this.leftNode = true;
+      if (this.exploring && this.currentIsland === DESTINATION_INDEX) this.events.emit('destination-left');
+    }
   }
 
   /**
@@ -342,6 +363,10 @@ export class GameScene extends Phaser.Scene {
     // only has balloons when she has left them there
     this.ride.gated = true;
     this.rideDown.handoffTo = this.ride;
+    // The ACHIEVEMENTS balloons are the way back down now; the ones she then
+    // lands with on PROJECTS stay there (she can't take them from PROJECTS)
+    this.rideDown.unlock();
+    this.ride.lockOnReceive = true;
   }
 
   // The small node card goes away as soon as she steps off its node
@@ -420,7 +445,8 @@ export class GameScene extends Phaser.Scene {
     let g = null;
     if (this.rideDown.holding) g = 'down';
     else if (this.ride.holding) g = 'up';
-    else if (this.lastNode === 4 && this.heading < 0 && x < ach.x && (this.guide === 'down' || b.velocity.x < -20)) g = 'down';
+    else if (this.lastNode === 4 && this.heading < 0 && x < ach.x && this.rideDown.ready && !this.rideDown.locked &&
+      (this.guide === 'down' || b.velocity.x < -20)) g = 'down';         // only when the balloons can take her down
 
     // keep exploring: while she holds the balloon down, the hint names PROJECTS
     const landOn = g === 'down' && this.exploring && this.rideDown.holding ? 'PROJECTS' : null;
@@ -455,10 +481,36 @@ export class GameScene extends Phaser.Scene {
     this.events.emit('island-changed', index);
   }
 
+  // Fade out while she falls, put her back, fade in — no long fall, no jump cut
+  fallRespawn() {
+    this.respawning = true;
+    const cam = this.cameras.main;
+    cam.fadeOut(220, 30, 15, 60);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.respawn();
+      cam.fadeIn(320, 30, 15, 60);
+      this.respawning = false;
+    });
+  }
+
   respawn() {
     this.rides.forEach((r) => r.cancel());
     // Back on the last platform she stood on (a node or a stepping rock)
     this.player.resetTo(this.checkpoint.x, this.checkpoint.y - 60);
-    this.cameras.main.flash(250, 255, 255, 255, false);
+    this.player.rotation = 0;
+    this.cameras.main.centerOn(this.player.x, this.player.y - 60);   // camera is already there when the fade lifts
+  }
+
+  /**
+   * Walking up or down a sloped bridge she leans with it (toward the uphill
+   * side, like climbing / bracing), instead of standing bolt upright. Eases
+   * in and out; straight again on flat ground, in the air and on a balloon.
+   */
+  updateLean(delta) {
+    const p = this.player;
+    const br = this.bridgeUnder;
+    const target = br && !this.rides.some((r) => r.holding) ? -Math.atan(br.slope) * LEAN : 0;
+    p.rotation += (target - p.rotation) * Math.min(1, delta / 110);
+    if (target === 0 && Math.abs(p.rotation) < 0.002) p.rotation = 0;
   }
 }

@@ -90,7 +90,7 @@ export const RESUME = {
   },
 
   // Shown when she lands on the rainbow island
-  endingQuote: ["This is not the end of my journey.", "It's just the beginning."],
+  endingQuote: ["This is not the end of my journey.", "It is just the beginning."],
 };
 
 // Quick lookup: RESUME_SECTIONS.education, RESUME_SECTIONS.skills, …

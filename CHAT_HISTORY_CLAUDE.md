@@ -2752,3 +2752,103 @@ Only after "Keep exploring":
 - **Quote:** "It's just the beginning" disappears from the screen as soon as Keep exploring is clicked.
 
 All tests pass.
+
+
+---
+
+## Turn 49 — Balloons she has landed with can't be taken again
+
+### 👤 You
+
+> after she lands on achoevemt do not let the gril to take the ballons again
+> this is also for the backward to when keep exploring pressed and landed on project from achievemt do not let ther to take it from projects
+
+### 🤖 Claude (plan, written first)
+
+- **Normal game:** once she lands on ACHIEVEMENTS and sets her balloons on the post, they stay there as decoration. She can't grab them again, and the "Ride down" sign is hidden.
+- **After "Keep exploring":** the ACHIEVEMENTS balloons become usable again, since they're the way back down (as in Turns 47–48).
+- **Landing on PROJECTS after "Keep exploring":** the balloons she sets on the PROJECTS post are locked too, so she can't take them back from PROJECTS.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Locked balloons (`src/entities/BalloonRide.js`):**
+  - a balloon post can now lock the balloons she lands with: `lockOnReceive`, `locked`, `unlock()`
+  - locked balloons stay on the post as decoration: they can't be grabbed, and their sign is hidden
+- **Rules (`src/scenes/GameScene.js`):**
+  - **Normal game:** the ACHIEVEMENTS post locks the balloons she lands with (`lockOnReceive: true` on the ride-down station). Walking into the post grabs nothing, there's no "Ride down" sign, and the "Follow the stars ↓" hint no longer appears there since there's no way down.
+  - **"Keep exploring":** `setExploring()` unlocks the ACHIEVEMENTS balloons, so the "Ride down" sign comes back and they take her down to PROJECTS as in Turns 47–48. It also makes the PROJECTS post lock the balloons she lands with there, so she can't take them back from PROJECTS.
+  - The ride up from PROJECTS in a normal game is unchanged.
+- **Files:** `src/entities/BalloonRide.js`, `src/scenes/GameScene.js`.
+- **Tests:** updated to the new rules (they used to ride back down in a normal game):
+  - `ridedown` rewritten, 15/15:
+    - normal game: balloons stay at ACHIEVEMENTS and can't be taken, no ↓ hint
+    - "Keep exploring": she rides down and lands smoothly with the balloon in her hand
+    - balloons set on PROJECTS are locked there and can't be taken
+  - `place` 14/14, `explore` 15/15
+  - all other suites pass (ride, rainbow, ending, revisit, idle, panels, card, Enter-to-close, media, movement, bridges, stars)
+
+</details>
+
+**Done:**
+- **Normal game:** once she lands on Achievements and sets her balloons down, she can't take them again. They just stay on the post, with no "Ride down" sign.
+- **After "Keep exploring":** the Achievements balloons can take her back down. Once she lands on Projects and sets them down, she can't take them from Projects either.
+
+All tests pass.
+
+
+---
+
+## Turn 50 — Quote again after exploring, smoother fall, leaning on bridges
+
+### 👤 You
+
+> and after exploring again if she reaches final node display the message it is not the end of ....(please rewrite this message with is not it's)
+> 2. when she fall the node before the final node it  is not smooth and correct falling it looks like it takes to much unnessary falling movement (actuallty fall of the charcter is not smooth)
+> 3. climbing to the bridges is not smooth the chacter is not in climbing mode like her legs stays perpendicualr to the ground rather rhat truning some degree
+
+### 🤖 Claude (plan, written first)
+
+1. After "Keep exploring", whenever she comes back to the castle island the quote shows again, and it fades when she leaves. The second line changes from "It's just the beginning." to "It is just the beginning." ("is", not "it's").
+2. Falling off ACHIEVEMENTS (the node before the castle): shorten the long, unnecessary fall and make it smooth.
+3. Bridges: she leans with the slope while climbing (and going down) instead of standing straight up.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **1. The quote:**
+  - wording (`src/data/resume.js`): "This is not the end of my journey." / "It is just the beginning." (was "It's")
+  - after "Keep exploring", whenever she comes back to the castle island the two lines fade in again one after the other (the contact card doesn't reopen), and they fade away when she leaves the island
+  - how: `GameScene` emits `destination-again` / `destination-left`, which `UIScene` passes to `EndingPanel.showQuote()` / `hideQuote()`; leaving is now also tracked for the castle island
+- **2. Smoother, shorter fall (`GameScene`):**
+  - before, a fall off ACHIEVEMENTS only reset her after she dropped past the bottom of the world, about 1,500px through the forest with the camera trailing, then she reappeared with a white flash
+  - now, once she has dropped 360px below the platform she last stood on (not on a balloon), the screen softly fades out (0.22s), she's put back on that platform with the camera already there, and it fades back in (0.32s): `FALL_RESPAWN`, `fallRespawn()`
+  - measured: about 1.35s and 574px in total, with a smooth camera (largest step 11px outside the fade)
+  - the old bottom-of-the-world reset still works as a backup
+- **3. Leaning on sloped bridges (`GameScene.updateLean`):**
+  - on a sloped bridge she now leans toward the uphill side by 40% of the slope (about 14° on the 34° bridges), like climbing up or bracing on the way down
+  - the lean eases in and out (no snapping, at most about 2° per frame); she stands straight again on islands, flat bridges, in the air and on balloons
+  - the bridge under her is remembered in `standOnBridges` (`bridgeUnder`); she tilts around her feet, so they stay on the deck
+- **Files:** `src/data/resume.js`, `src/scenes/GameScene.js`, `src/scenes/UIScene.js`, `src/ui/EndingPanel.js`.
+- **Tests:**
+  - new suite `t50` passes 13/13: lean angle, smooth and back upright; short fall with fade, back on ACHIEVEMENTS, smooth camera; new wording; quote gone while away, back on return, gone again on leaving
+  - `mech` test teleports now set the island she "stood on", 27/27
+  - `ending` updated for the new wording, 24/24
+  - bridges, stars, rides up and down, balloon placing, explore, rainbow, revisit, idle, panels and card all pass
+
+</details>
+
+**Done:**
+1. After "Keep exploring", every time she comes back to the castle island the message shows again: "This is not the end of my journey. It is just the beginning." It fades away when she leaves.
+2. Falling off Achievements is short now: the screen softly fades and she's back on the island, with no long fall through the forest and no flash.
+3. On sloped bridges she leans into the slope (about 14°) while walking up or down, and straightens again on flat ground.
+
+All tests pass.

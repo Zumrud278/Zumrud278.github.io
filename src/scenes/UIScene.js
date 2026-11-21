@@ -37,6 +37,15 @@ export class UIScene extends Phaser.Scene {
       onRestart: () => gameScene.restartGame(),
       onKeepExploring: () => gameScene.setExploring(),
     });
+    // Keep exploring: the quote shows again each time she comes back to the castle island
+    const onDestAgain = () => this.ending.showQuote();
+    const onDestLeft = () => this.ending.hideQuote();
+    gameScene.events.on('destination-again', onDestAgain);
+    gameScene.events.on('destination-left', onDestLeft);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      gameScene.events.off('destination-again', onDestAgain);
+      gameScene.events.off('destination-left', onDestLeft);
+    });
 
     // Reaching an island: update the level badge and show its resume info
     const onIsland = (index) => {

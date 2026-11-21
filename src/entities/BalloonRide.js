@@ -35,6 +35,10 @@ export class BalloonRide {
     this.holding = false;
     this.mustLeave = false;        // after letting go, step away before grabbing again
     this.gated = !!opts.waitForArrival;
+    // Balloons she has landed with and set on this post stay there (can't be
+    // grabbed again) when lockOnReceive is on; unlock() frees them
+    this.lockOnReceive = !!opts.lockOnReceive;
+    this.locked = false;
     this.ready = !this.gated;      // a gated station is empty until she puts a bouquet on it
 
     // Post on the launch rock, with the bouquet tied to its top
@@ -104,7 +108,7 @@ export class BalloonRide {
     const body = p.body;
 
     if (!this.holding) {
-      if (!this.ready) return false;
+      if (!this.ready || this.locked) return false;
       const near = Math.abs(body.center.x - this.tie.x) < BALLOON_RIDE.grabRange &&
         Math.abs(body.bottom - this.post.y) < 30;
       if (!near) this.mustLeave = false;
@@ -224,7 +228,7 @@ export class BalloonRide {
       ease: 'Sine.easeInOut',
       onComplete: () => {
         this.returning = false;
-        this.hint.setVisible(this.ready);
+        this.hint.setVisible(this.ready && !this.locked);
         this.idleSway();
       },
     });
@@ -241,7 +245,7 @@ export class BalloonRide {
     }
     this.bouquet.setAlpha(fade ? 0 : 1);
     if (fade) this.scene.tweens.add({ targets: this.bouquet, alpha: 1, duration: 600 });
-    this.hint.setVisible(true);
+    this.hint.setVisible(!this.locked);
     this.idleSway();
   }
 
@@ -291,8 +295,19 @@ export class BalloonRide {
     this.scene.tweens.killTweensOf(this.bouquet);
     this.bouquet.setPosition(this.tie.x, this.tie.y).setAngle(0).setAlpha(1).setVisible(true);
     this.idleSway();
-    this.hint.setAlpha(0).setVisible(true);
+    this.locked = this.lockOnReceive;            // she just landed with these: they stay here
+    this.hint.setAlpha(0).setVisible(!this.locked);
     this.scene.tweens.add({ targets: this.hint, alpha: 1, duration: 500 });
+  }
+
+  /** Let her use the balloons on this post again (shows its sign). */
+  unlock() {
+    if (!this.locked) return;
+    this.locked = false;
+    if (this.ready && this.bouquet.visible && !this.holding) {
+      this.hint.setAlpha(0).setVisible(true);
+      this.scene.tweens.add({ targets: this.hint, alpha: 1, duration: 500 });
+    }
   }
 
   /**

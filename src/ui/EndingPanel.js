@@ -126,6 +126,22 @@ export class EndingPanel {
     document.activeElement?.blur?.();
   }
 
+  // Keep exploring: she has come back to the castle island → the quote fades in again
+  showQuote() {
+    if (this.isOpen) return;
+    this.root.classList.remove('end-hide-quote');
+    this.el.q1.classList.remove('end-in');
+    this.el.q2.classList.remove('end-in');
+    this.later(250, () => this.el.q1.classList.add('end-in'));
+    this.later(1300, () => this.el.q2.classList.add('end-in'));
+  }
+
+  // …and she has left it again → the quote fades away
+  hideQuote() {
+    if (this.isOpen) return;
+    this.root.classList.add('end-hide-quote');
+  }
+
   async copyEmail(email) {
     const btn = this.el.copy;
     try {
