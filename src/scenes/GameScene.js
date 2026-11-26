@@ -115,14 +115,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.platforms, (player, zone) => {
       if (!player.body.touching.down || !zone.island) return;
       this.checkpoint = { x: zone.island.x, y: zone.island.surfaceY };
-      if (zone.island.index >= 0) {
-        this.lastNode = zone.island.index;
-        const back = this.leftNode || zone.island.index !== this.currentIsland;
-        if (zone.island.index !== this.currentIsland) this.setCurrentIsland(zone.island.index);
-        else if (this.leftNode) this.events.emit('island-changed', zone.island.index);   // back again: show its info again
-        if (back && this.exploring && zone.island.index === DESTINATION_INDEX) this.events.emit('destination-again');
-        this.leftNode = false;
-      }
+      if (zone.island.index >= 0) this.reachNode(zone.island.index);
       if (zone.island.index === DESTINATION_INDEX) this.arrive();
     });
 
@@ -190,6 +183,7 @@ export class GameScene extends Phaser.Scene {
     this.updateGuide(input, paused);
     this.closeCardWhenAway();
     this.trackLeftNode();
+    this.checkNodeEdge();
     this.guideCoins.update(time);
 
     // On the rainbow island she stays lively while standing still
@@ -309,7 +303,8 @@ export class GameScene extends Phaser.Scene {
     const isl = this.currentIsland === DESTINATION_INDEX ? this.destination.island : this.islands[this.currentIsland];
     if (!isl) return;
     const b = this.player.body;
-    if (Math.abs(b.center.x - isl.x) > isl.width / 2 + 140 || Math.abs(b.bottom - isl.surfaceY) > 300) {
+    // same distance at which the card closes — step back on and it opens again
+    if (Math.abs(b.center.x - isl.x) > isl.width / 2 + 20 || Math.abs(b.bottom - isl.surfaceY) > 300) {
       this.leftNode = true;
       if (this.exploring && this.currentIsland === DESTINATION_INDEX) this.events.emit('destination-left');
     }
@@ -364,15 +359,37 @@ export class GameScene extends Phaser.Scene {
     this.ride.lockOnReceive = false;
   }
 
+  // She has reached a node: show its information (again, if she had left it)
+  reachNode(index) {
+    this.lastNode = index;
+    const back = this.leftNode || index !== this.currentIsland;
+    if (index !== this.currentIsland) this.setCurrentIsland(index);
+    else if (this.leftNode) this.events.emit('island-changed', index);   // back again: show its info again
+    if (back && this.exploring && index === DESTINATION_INDEX) this.events.emit('destination-again');
+    this.leftNode = false;
+  }
+
+  // The moment her feet reach the edge of a node's picture (walking in over
+  // its bridge), the node counts as reached — she doesn't have to walk on to
+  // its narrower walkable platform first, so the info card opens right away
+  checkNodeEdge() {
+    const b = this.player.body;
+    if (!(this.player.onGround || this.wasOnBridge) || this.rides.some((r) => r.holding)) return;
+    this.islands.forEach((isl, i) => {
+      if (i === this.currentIsland && !this.leftNode) return;
+      if (Math.abs(b.center.x - isl.x) <= isl.width / 2 - 4 && Math.abs(b.bottom - isl.surfaceY) < 6) this.reachNode(i);
+    });
+  }
+
   // The small node card goes away as soon as she steps off its node
   closeCardWhenAway() {
     const panel = this.scene.get('UI')?.panel;
     if (!panel?.isOpen || !panel.compact || panel.nodeIndex == null) return;
     const isl = this.islands[panel.nodeIndex];
     if (!isl) return;
-    const b = this.player.body, c = isl.collider.body;
+    const b = this.player.body;
     const dy = b.bottom - isl.surfaceY;          // a normal jump on the node (~186px) doesn't count
-    const off = b.center.x < c.left - 30 || b.center.x > c.right + 30 || dy > 120 || dy < -240;   // 30px onto the bridge = she has moved on
+    const off = Math.abs(b.center.x - isl.x) > isl.width / 2 + 20 || dy > 120 || dy < -240;   // past the edge of the island picture = she has moved on
     if (off) panel.close();
   }
 

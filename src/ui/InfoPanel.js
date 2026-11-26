@@ -13,6 +13,10 @@ const ICON_SRC = {
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Small badges used as skill icons on the Skills chart
+const SKILL_ICON = { python: 'Py', html: '&lt;/&gt;', javascript: 'JS', cpp: 'C++' };
+const toTitle = (t) => t.charAt(0) + t.slice(1).toLowerCase();
+
 // Safe text with **bold** support
 const richText = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 // Only web links and files inside the project are allowed in links / images
@@ -102,13 +106,19 @@ export class InfoPanel {
     this.el.icon.src = ICON_SRC[section.icon] || ICON_SRC.star;
     this.el.level.textContent = `Level ${section.level}`;
     this.el.title.textContent = section.title;
-    this.el.body.innerHTML = this.renderItems(section.items);
+    // Technical Skills: twilight card with a proficiency chart
+    const chart = Array.isArray(section.tiers);
+    this.setTwilight(true);
+    this.setSkillsLook(chart);
+    this.el.body.innerHTML = chart ? this.renderSkillChart(section) : this.renderItems(section.items);
     this.el.cont.textContent = 'Continue ✦';
     this.open();
   }
 
   showAll() {
     this.setCompact(false);
+    this.setTwilight(false);
+    this.setSkillsLook(false);
     this.nodeIndex = null;
     this.el.icon.src = ICON_SRC.star;
     this.el.level.textContent = `${RESUME.name}'s journey`;
@@ -121,7 +131,7 @@ export class InfoPanel {
             <img src="${ICON_SRC[s.icon] || ICON_SRC.star}" alt="" />
             Level ${s.level} – ${escapeHtml(s.title)}
           </h3>
-          ${this.renderItems(s.items)}
+          ${this.renderItems(s.items, s.tiers)}
         </section>`
       )
       .join('');
@@ -129,8 +139,51 @@ export class InfoPanel {
     this.open();
   }
 
-  renderItems(items) {
+  // Node cards: twilight frosted glass + keycap badges in the footer
+  // (the Skills card also gets its chart layout)
+  setSkillsLook(on) {
+    this.root.classList.toggle('rp-skills', on);
+  }
+
+  setTwilight(on) {
+    this.root.classList.toggle('rp-twilight', on);
+    this.root.querySelector('.rp-hint').innerHTML = on
+      ? 'Press <kbd class="rp-key">Enter</kbd> or <kbd class="rp-key">Esc</kbd> to close'
+      : 'Press Enter or Esc to close';
+  }
+
+  // 5-tier proficiency chart: tier names on top, then one row per skill with
+  // an icon, its name and a segmented bar; the girl stands on the active segment
+  renderSkillChart(section) {
+    const tiers = section.tiers;
+    const head = tiers.map((t) => `<span>${escapeHtml(t)}</span>`).join('');
+    const rows = section.items.map((item) => {
+      const lvl = Math.max(1, Math.min(tiers.length, item.level || 1));
+      const tier = toTitle(tiers[lvl - 1]);
+      const segs = tiers.map((_, i) =>
+        `<span class="rp-seg${i < lvl ? ' rp-seg-on' : ''}${i === lvl - 1 ? ' rp-seg-active' : ''}"></span>`).join('');
+      return `<li class="rp-skill" aria-label="${escapeHtml(item.title)}: level ${lvl}, ${tier}">
+          <div class="rp-skill-name">
+            <span class="rp-skill-icon rp-skill-icon--${escapeHtml(item.icon || 'none')}" aria-hidden="true">${SKILL_ICON[item.icon] || ''}</span>
+            <span class="rp-skill-title">${escapeHtml(item.title)}</span>
+          </div>
+          <div class="rp-bar" style="--lvl:${lvl}; --tiers:${tiers.length}">
+            ${segs}
+            <span class="rp-marker" aria-hidden="true"><span class="rp-marker-glow"></span><img src="assets/characters/idle-marker.png" alt="" /></span>
+          </div>
+        </li>`;
+    }).join('');
+    return `<div class="rp-chart">
+        <div class="rp-chart-head"><span></span><div class="rp-tiers">${head}</div></div>
+        <ul class="rp-skill-list">${rows}</ul>
+      </div>`;
+  }
+
+  renderItems(items, tiers = null) {
     const li = items.map((item) => {
+      if (tiers && item.level) {          // a skill in the full resume: name and its tier
+        return `<li class="rp-item"><p class="rp-item-title">${escapeHtml(item.title)} — ${escapeHtml(toTitle(tiers[item.level - 1] || ''))}</p></li>`;
+      }
       if (item.placeholder) {
         return `<li class="rp-item rp-placeholder">${escapeHtml(item.placeholder)}<span class="rp-tag">to add</span></li>`;
       }

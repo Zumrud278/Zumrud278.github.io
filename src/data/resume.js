@@ -15,6 +15,10 @@
  *   placeholder  – shown as a dashed "to add" note instead of real content.
  *                  Replace a placeholder item with real { title, text } when ready.
  *
+ * Skills (a section with `tiers`): each item is { title, level, icon } —
+ *   level 1–5 picks the tier, icon is one of python / html / javascript / cpp.
+ *   The Skills card then shows a proficiency chart instead of a list.
+ *
  * Section fields:
  *   level        – number shown as "Level N"
  *   title        – panel heading and HUD name
@@ -43,11 +47,12 @@ export const RESUME = {
       title: 'Technical Skills',
       islandLabel: 'SKILLS',
       icon: 'skills',
+      tiers: ['BEGINNER', 'ELEMENTARY', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'],
       items: [
-        { title: 'Python basics' },
-        { title: 'HTML basics' },
-        { title: 'JavaScript basics' },
-        { title: 'C++ basics' },
+        { title: 'Python', level: 2, icon: 'python' },
+        { title: 'HTML', level: 2, icon: 'html' },
+        { title: 'JavaScript', level: 1, icon: 'javascript' },
+        { title: 'C++', level: 1, icon: 'cpp' },
       ],
     },
     {
