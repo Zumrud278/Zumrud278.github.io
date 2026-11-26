@@ -2852,3 +2852,124 @@ All tests pass.
 3. On sloped bridges she leans into the slope (about 14°) while walking up or down, and straightens again on flat ground.
 
 All tests pass.
+
+
+---
+
+## Turn 51 — Bridge walking back to before; balloons free again after "Keep exploring"
+
+### 👤 You
+
+> 1.fic the bridge movement and make it like the previous version
+> 2. after clikcling keep exploring and landing on the porject part let the girl to tak eballons again if she wants
+> add everyting to chat hostroy claude too
+
+### 🤖 Claude (plan, written first)
+
+1. Undo the lean on sloped bridges from Turn 50, so she walks up and down bridges upright, exactly as before.
+2. After "Keep exploring", the balloons she sets on the PROJECTS post can be taken again. The ACHIEVEMENTS balloons also stay usable in that mode, so she can ride up and down as often as she likes. The normal game is unchanged: the balloons can't be taken again after landing on ACHIEVEMENTS.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **1. Bridge walking back to the previous version (`src/scenes/GameScene.js`):** removed the lean from Turn 50 (`updateLean`, `LEAN`, `bridgeUnder` and the rotation reset). She walks up and down the sloped bridges upright again, exactly as before; a test measured 0° rotation over the whole crossing. The other Turn 50 changes stay: the quote coming back after "Keep exploring" and the short, faded fall.
+- **2. Balloons free again after "Keep exploring" (`GameScene.setExploring`):**
+  - the balloons she sets on the PROJECTS post are no longer locked (`ride.lockOnReceive = false`), so the "Grab the balloon" sign shows and she can take them if she wants
+  - the ACHIEVEMENTS post doesn't lock them either in this mode (`rideDown.lockOnReceive = false`), so she can ride up and down as often as she likes; the balloons always go with her to the island she lands on
+  - normal game unchanged: after landing on ACHIEVEMENTS the balloons stay there and can't be taken again
+- **Tests:**
+  - `t50` updated: upright on bridges, 12/12
+  - `ridedown` updated: takes them again at PROJECTS, 15/15
+  - `explore` updated, 15/15
+  - new `roundtrip` 5/5: normal game locked; keep exploring down → up → down, free both ways
+  - bridges, movement, balloon placing, ride and stars suites pass
+
+</details>
+
+**Done:**
+1. Walking on the bridges is back to how it was before, upright with no tilting.
+2. After "Keep exploring", when she lands on Projects she can take the balloons again if she wants, and she can ride up and down between Projects and Achievements as often as she likes. In a normal game nothing changed.
+
+All tests pass.
+
+
+---
+
+## Turn 52 — She stays still when you do nothing
+
+### 👤 You
+
+> when i dont do nothing keep the chacter still she is moving riht and left and afete shows happy feeling this is not riht
+
+### 🤖 Claude (plan, written first)
+
+The turning left and right and the happy cheer come from her "idle life" on the castle island (Turn 23). I'll switch it off so she stays completely still when you don't press anything: no turning, no cheering hop, no blinking or breathing.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **`src/scenes/GameScene.js`:** her idle life on the castle island is switched off (`this.idleLife.start()` in `arrive()` is commented out, with a note). When you don't press anything she now stays completely still: no turning left and right, no happy cheer and hop, no blinking or breathing. The `IdleLife` code is still in the project, so it can be switched back on with that one line.
+- She only stood still elsewhere anyway; the idle movements only ever played on the castle island.
+- **Tests:**
+  - `idle` suite rewritten, 4/4: one unchanging pose for 16 s of doing nothing on the castle island (952 frames), no turning, cheering or blinking, and she still walks when you press the keys
+  - ending (24/24) and rainbow (13/13) pass
+
+</details>
+
+**Done:** when you don't press anything she now stays completely still: no turning left and right, no happy cheer, no blinking. She only moves when you move her. All tests pass.
+
+
+---
+
+## Turn 53 — Project clean-up (unused files)
+
+### 👤 You
+
+> Review my entire Game Resume project and identify unnecessary, duplicate, outdated, or unused files. Delete only files that are definitely not needed. Do not modify the website's design or functionality.
+>
+> **Important:** Monitor my weekly usage. As soon as 50% of my weekly limit is reached, STOP all work. Do not use any more credits. Preserve this conversation in my Claude Code chat history so I can continue later.
+>
+> At the end, briefly summarize what you reviewed and deleted.
+
+### 🤖 Claude (plan, written first)
+
+- I can't see the weekly usage meter from inside the session, so I can't stop automatically at 50%. I'll keep the work short, and this entry is written first so it's preserved either way.
+- Plan: list every file in the project, check which ones the game actually loads or imports, and delete only files nothing uses. Everything is in git, so any deletion can be restored.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Reviewed:** every tracked file (code, styles, pictures, config) plus the folders git ignores. Each picture path and each code file name was searched for across `src/` and `index.html`.
+- **Deleted (definitely not needed):**
+  - `src/effects/Sparkles.js`: an old sparkle effect that nothing imports any more
+  - `dist/` (3.9 MB): an old build output. Git ignores it, GitHub Pages doesn't use it, and `npm run build` recreates it.
+- **Kept on purpose, unused but your own artwork or originals; tell me if you want them gone:**
+  - `assets/characters/extra/` (10 poses: sit_*, sleep, climb, back)
+  - `assets/characters/run.png` (the old run sheet; the game uses `frames/run_1–3`)
+  - `assets/characters/start-girl.png` (the portrait you sent, Turn 36)
+  - `assets/islands/trophy-island.png` (the original island with the trophy)
+  - `assets/objects/projects.png` (the old Projects icon)
+  - `assets/ui/speech-bubble.png`
+- **Also kept:**
+  - `CHAT_HISTORY.md` (your earlier chat export)
+  - `Zumrud278.github.io.code-workspace` (a VS Code workspace that opens the game and website together)
+  - `vendor/phaser` (both files are needed: `phaser.js` loads `phaser.esm.min.js`)
+  - `node_modules`, `package*.json` and `vite.config.js` (for `npm run dev` / `build`)
+- **Checked afterwards:** the start screen loads with no errors, and the movement suite passes 27/27. Design and functionality are unchanged.
+- **Weekly usage:** it can't be read from inside the session, so the work was kept short and this entry was saved first.
+
+</details>
+
+**Done:** I deleted only `src/effects/Sparkles.js` (unused code) and the old `dist/` build folder. Several unused pictures are your own artwork, so I kept them and listed them above in case you want them removed. The game works exactly as before.

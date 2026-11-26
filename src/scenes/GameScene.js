@@ -21,8 +21,6 @@ import { Scenery } from '../effects/Scenery.js';
 export const DESTINATION_INDEX = ISLANDS.length;
 // Falling this far below the platform she last stood on → she's put back on it
 const FALL_RESPAWN = 360;
-// How much she leans on a sloped bridge (fraction of the bridge's angle)
-const LEAN = 0.4;
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -219,8 +217,6 @@ export class GameScene extends Phaser.Scene {
       this.fallRespawn();
     }
 
-    // On a sloped bridge she leans into the slope
-    this.updateLean(delta);
 
     // Heading on from ACHIEVEMENTS: the rainbow sweeps into view ahead of her
     if (!this.destination.revealed && this.player.x > this.islands[this.islands.length - 1].x + 60) {
@@ -282,7 +278,6 @@ export class GameScene extends Phaser.Scene {
     const bridge = this.bridges.find((b) => b.covers(x));
     if (!bridge || body.velocity.y < 0) {
       this.wasOnBridge = false;
-      this.bridgeUnder = null;
       return;
     }
     const below = body.bottom - bridge.yAt(x);      // > 0: feet below the deck
@@ -295,10 +290,8 @@ export class GameScene extends Phaser.Scene {
       body.velocity.y = 0;
       body.blocked.down = true;
       this.wasOnBridge = true;
-      this.bridgeUnder = bridge;
     } else {
       this.wasOnBridge = false;
-      this.bridgeUnder = null;
     }
   }
 
@@ -363,10 +356,12 @@ export class GameScene extends Phaser.Scene {
     // only has balloons when she has left them there
     this.ride.gated = true;
     this.rideDown.handoffTo = this.ride;
-    // The ACHIEVEMENTS balloons are the way back down now; the ones she then
-    // lands with on PROJECTS stay there (she can't take them from PROJECTS)
+    // The ACHIEVEMENTS balloons are the way back down now, and from here on
+    // she can take the balloons again wherever she has set them down
+    // (PROJECTS or ACHIEVEMENTS) — up and down as often as she likes
     this.rideDown.unlock();
-    this.ride.lockOnReceive = true;
+    this.rideDown.lockOnReceive = false;
+    this.ride.lockOnReceive = false;
   }
 
   // The small node card goes away as soon as she steps off its node
@@ -465,7 +460,7 @@ export class GameScene extends Phaser.Scene {
     this.arrived = true;
     this.destination.reveal();          // in case she got here very fast
     this.destination.onLanded();
-    this.idleLife.start();
+    // this.idleLife.start();   // idle life (turning, cheering, blinking) switched off: she stays still when you do nothing
     // The ending quote appears where the island's "RAINBOW" sign floats — fade the sign out
     const sign = this.destination.island.label;
     if (sign) {
@@ -497,20 +492,6 @@ export class GameScene extends Phaser.Scene {
     this.rides.forEach((r) => r.cancel());
     // Back on the last platform she stood on (a node or a stepping rock)
     this.player.resetTo(this.checkpoint.x, this.checkpoint.y - 60);
-    this.player.rotation = 0;
     this.cameras.main.centerOn(this.player.x, this.player.y - 60);   // camera is already there when the fade lifts
-  }
-
-  /**
-   * Walking up or down a sloped bridge she leans with it (toward the uphill
-   * side, like climbing / bracing), instead of standing bolt upright. Eases
-   * in and out; straight again on flat ground, in the air and on a balloon.
-   */
-  updateLean(delta) {
-    const p = this.player;
-    const br = this.bridgeUnder;
-    const target = br && !this.rides.some((r) => r.holding) ? -Math.atan(br.slope) * LEAN : 0;
-    p.rotation += (target - p.rotation) * Math.min(1, delta / 110);
-    if (target === 0 && Math.abs(p.rotation) < 0.002) p.rotation = 0;
   }
 }

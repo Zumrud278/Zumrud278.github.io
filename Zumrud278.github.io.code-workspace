@@ -1,0 +1,13 @@
+{
+  "folders": [
+	{
+		"path": "../Zumrud278.github.io"
+	},
+	{
+		"path": "."
+	}
+],
+  "settings": {
+    "liveServer.settings.multiRootWorkspaceName": "game--for-resume"
+  }
+}
