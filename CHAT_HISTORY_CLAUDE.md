@@ -3148,3 +3148,254 @@ Move the Skills card's look into a shared style that every node card uses: frost
 </details>
 
 **Done:** Education, Projects and Achievements now have the same twilight look as the Technical Skills card: frosted twilight glass, glowing lavender-gold border, faint stars, crescent moon, the same header style and the Enter/Esc keycaps. Each keeps its own content and layout (no charts added), and the Explore Resume panel is unchanged. All tests pass.
+
+
+---
+
+## Turn 58 — Explore Resume button removed; celestial top-left HUD
+
+### 👤 You
+
+> delete explore resume button on the riht edge AND
+>
+> Redesign only the top-left HUD elements: the **"Start / Begin the journey" button** and the **"0 / 67" star counter**.
+>
+> Use Template 4's celestial RPG aesthetic — a deep purple twilight sky, dark translucent panels, thin gold/lavender borders, subtle stars, tiny moons, and delicate cosmic details.
+>
+> - **Start card:** Golden glowing star icon on the left, bold "Start" text, and smaller "Begin the journey" subtitle. Add subtle celestial accents without cluttering the text.
+> - **Star counter:** Place a compact badge directly below the Start card, aligned with its left edge. Include a matching golden star icon and the dynamic `0 / 67` counter.
+> - **Style:** Keep the pixel-art aesthetic crisp (`image-rendering: pixelated`), with clean spacing, sharp borders, and a subtle hover glow/lift for the Start button.
+>
+> Keep both elements pinned neatly to the top-left, responsive across screen sizes, and consistent with the existing game UI.
+>
+> **Important:** Only redesign these two HUD elements. Do not change the gameplay, layout, other UI elements, functionality, or existing logic. Avoid excessive decorations and keep everything clean, readable, and polished.
+
+### 🤖 Claude (plan, written first)
+
+1. Remove the Explore Resume button from the top-right corner.
+2. Restyle only the top-left level card ("Start / Begin the journey", which later shows the current level) and the star counter in a celestial look: dark translucent twilight panels, thin gold and lavender borders, a glowing gold star icon, a few tiny stars and a small crescent moon, and a hover glow and lift on the card. Same position, same live text and star count.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Explore Resume button removed (`src/ui/HUD.js`):** the top-right button and its pixel-art textures are gone. The whole-resume panel code is still there but has no button to open it any more; nothing else uses it.
+- **Top-left HUD redesigned (`src/ui/HUD.js`, only these two elements):**
+  - **Level card** ("Start / Begin the journey", later "Level N / 4 · name"): a crisp pixel-art panel (232×52, drawn 1:1 with NEAREST filtering) with
+    - dark translucent twilight glass, lighter at the top, and pixel-stepped corners
+    - a thin gold border with a lavender inner line, a few tiny stars (two with a 4-point twinkle) and a small pixel crescent moon on the right
+    - a golden star icon on the left with a softly pulsing glow; bold white title and a lavender subtitle
+    - on hover it lifts 2px and a soft gold glow appears around it, then settles back; it's not a button, so nothing else happens
+  - **Star counter:** a matching compact badge (116×30) directly below the card (4px gap), on the same left edge, with a glowing gold star and the live "0 / 67" count. When all stars are collected its rim turns brighter gold; it still pops when a star is collected.
+- **Unchanged:** position (20px from the top-left), the live level and star logic, the "Follow the stars" hint, the controls bar, gameplay and everything else.
+- **Tests:**
+  - new `hudtl` suite 17/17 at 1280×720, 1920×1080 and 800×450: button gone; card and badge pinned top-left and aligned; crisp; hover lift and glow; card follows the level and the counter still counts
+  - `panels` updated: there's no button to click any more, 28/28
+  - card, twilight and stars suites pass
+
+</details>
+
+**Done:** the Explore Resume button is gone.
+- **Level card:** the top-left card is now a crisp celestial pixel panel, with dark twilight glass, a thin gold border, a few tiny stars, a little crescent moon and a glowing gold star beside "Start / Begin the journey". It lifts and glows softly on hover.
+- **Star counter:** a matching badge sits directly underneath. It still shows the live star count.
+
+All tests pass.
+
+
+---
+
+## Turn 59 — Richer celestial HUD panels (top-left)
+
+### 👤 You
+
+> Redesign both left-edge HUD panels to closely match **Template 4's celestial RPG style**.
+>
+> - **Top panel:** `Level 1 / 4` with `Education` subtitle.
+> - **Bottom panel:** Dynamic star counter, e.g. `17 / 67`.
+>
+> Use a deep midnight-purple gradient (`#140f2d` → `#221846`), double-layered gold/cream borders, a glowing pixel-gold star icon, and crisp pixel-art rendering.
+>
+> **Important:** Add visible celestial details, especially on the upper-right and right edge of the top panel: tiny crescent moons, orbital arcs, 4-point sparkles, and scattered gold/cream stars. Add small sparkles to the counter badge too. Don't make it plain or overly minimal.
+>
+> Keep text readable, ornaments away from text, responsive sizing, dynamic values, and subtle hover effects.
+>
+> **Only modify these two HUD panels. Keep all existing game logic and other UI unchanged.**
+
+### 🤖 Claude (plan, written first)
+
+Both panels get:
+- the midnight-purple gradient (#140f2d → #221846) and a double gold and cream border
+- a glowing pixel-gold star icon
+
+The top panel gets a visible celestial cluster on its right side: crescent moons, a dotted orbital arc with a little planet, 4-point sparkles and scattered gold and cream stars. The counter badge gets small sparkles. A couple of sparkles twinkle gently, and the hover lift and glow stay. The top card is a little wider so the ornaments never touch the text. Game logic and other UI are unchanged.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **`src/ui/HUD.js` (only the two top-left panels):**
+  - **New `celestialPanel()` pixel-art panel** (drawn 1:1, NEAREST → crisp):
+    - deep midnight-purple gradient **#140f2d → #221846**
+    - double border: a gold outer line with stepped corners, a dark gap, then a cream inner line
+    - small gold corner studs
+  - **Top panel** (280×54; "Level 1 / 4 · Education", "Start", …): a celestial cluster on its upper-right and right edge, all at x ≥ 216, while the longest title, "Rainbow Island ✦", ends at x = 206:
+    - two crescent moons
+    - a dotted orbital arc with a little gold planet and a moonlet
+    - three 4-point sparkles and scattered gold and cream stars
+    - two of the sparkles gently twinkle
+    - the glowing pixel-gold star icon stays on the left; the title and subtitle are crisper with a soft shadow
+  - **Counter badge** (132×32, directly below, same left edge): the same gradient and double border, small sparkles on its right end (one twinkles), a softly pulsing glowing gold star and the live count. The rim turns brighter gold when all stars are collected.
+  - **Hover:** both panels lift slightly (the card also glows gold)
+- **Unchanged:** level and star logic, positions (top-left, 20px margin), the "Follow the stars" hint, the controls bar and gameplay
+- **Tests:** `hudtl` 17/17 at 1280×720, 1920×1080 and 800×450 (pinned and aligned, crisp, hover, live values); a check that every title stays clear of the ornaments
+
+</details>
+
+**Done:** both left HUD panels now have the midnight-purple gradient, double gold and cream borders and a glowing gold star.
+- **Top panel:** moons, an orbit with a little planet, 4-point sparkles and stars on its right side, kept clear of the text.
+- **Star counter:** small twinkling sparkles.
+- **Hover:** both lift subtly.
+
+All game logic is unchanged, and all tests pass.
+
+
+---
+
+## Turn 60 — Pill-shaped HUD panels
+
+### 👤 You
+
+> Make both HUD panels **oval / elongated pill-shaped**, not square or rectangular. Use smoothly rounded capsule edges with elegant gold double borders. Keep the top panel slightly wider to fit the text and the bottom counter as a compact oval pill. Preserve all celestial decorations and pixel-art styling.
+
+### 🤖 Claude (plan, written first)
+
+Redraw both panels as capsules (fully rounded ends) with the double gold and cream border following the curve. The top panel stays a little wider than the compact counter pill. All moons, the orbit, sparkles and stars stay (kept inside the rounded ends), the art stays crisp pixel art, and the hover glow follows the new shape.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **`src/ui/HUD.js` (`celestialPanel`):** both panels are now capsules (pills) with fully rounded ends. Every pixel is placed by its distance to the pill's edge:
+  - an outer gold ring, a one-pixel dark gap, then a cream ring (the elegant double border follows the curve all the way round)
+  - the midnight-purple gradient (#140f2d → #221846) fills the inside
+  - hard edges keep it crisp pixel art (drawn 1:1, NEAREST)
+- **Sizes kept:** the top panel is 280×54 (wide enough for every title) and the counter is a compact 132×32 pill directly below, on the same left edge.
+- **Decorations kept:** crescent moons, the dotted orbit with its planet and moonlet, 4-point sparkles, scattered gold and cream stars, the twinkling sparkles and the glowing gold stars.
+  - ornaments can only draw inside the inner border, so nothing pokes out of the rounded ends
+  - a few near the right end were nudged inward, and a twinkle was moved off the crescent moon
+- **Hover:** the gold glow now traces the capsule outline; both panels still lift slightly.
+- **Tests:** `hudtl` 17/17 at three screen sizes (pinned and aligned, crisp, hover, live level and star count)
+
+</details>
+
+**Done:** both HUD panels are now oval pills with smooth rounded ends and a gold-and-cream double border following the curve. The top one is wider for the text, the counter is a compact pill below it, and all the moons, orbit, sparkles and stars are kept, crisp and pixel-art. All tests pass.
+
+
+---
+
+## Turn 61 — Smaller pills, sized to their words
+
+### 👤 You
+
+> make smaller and approtiate lengt aacording to the length of the word
+
+### 🤖 Claude (plan, written first)
+
+Make both HUD pills smaller (lower height, slightly smaller text and star) and give each one a length that fits its own words plus room for the celestial ornaments. The pills resize themselves whenever the text changes (Start → Level 1 / 4 → … → Rainbow Island ✦, and 0 / 67 → 67 / 67). Same style, decorations, positions and hover.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Smaller (`src/ui/HUD.js`):**
+  - top pill: 54 → **44px** tall, title 17 → 15px, subtitle 12 → 11px, slightly smaller star
+  - counter pill: 32 → **28px** tall, count 16 → 14px
+- **Length follows the words:** each pill's width is now worked out from its text (text + padding + a small zone for the celestial ornaments) and redrawn whenever the text changes (`fitLevelCard()`, `setStars()`); each width's pixel-art picture is drawn once and reused.
+  - top pill: "Start" 198px, "Level 1–4 / 4" 190–192px, "Rainbow Island ✦" 250px (was always 280px)
+  - counter pill: "0 / 67" 110px … "67 / 67" 118px (was always 132px)
+- **Ornaments:** re-placed for the smaller pill and always anchored to its right end (moons, dotted orbit with planet and moonlet, 4-point sparkles, gold and cream stars, twinkles), starting 16px after the text on the top pill and 10px after it on the counter. The hover glow and hit area follow each new length.
+- **Unchanged:** the style (midnight gradient, gold and cream double border, crisp pixel art), the position (top-left, counter directly below on the same left edge), the live level and star values, and the hover lift and glow.
+- **Tests:** `hudtl` 18/18 at three screen sizes, including a new check that both pills are the new heights and their lengths follow the words with the ornaments clear of the text at every level and count
+
+</details>
+
+**Done:** both pills are smaller and only as long as their words: short for "Level 1 / 4" and "0 / 67", longer for "Rainbow Island ✦". They resize automatically as the text changes, keeping all the celestial details just after the text. All tests pass.
+
+
+---
+
+## Turn 62 — Larger, sharper top-left HUD panels
+
+### 👤 You
+
+> Upgrade **ONLY the top-left HUD panels** in the gameplay scene to make them larger, sharper, and more visible at full gameplay scale.
+>
+> - **Size:** Slightly enlarge both panels and improve readability while keeping them non-intrusive.
+> - **Appearance:** Rich dark indigo-plum fill, stronger warm-gold outer border, subtle inner border, and a soft golden radial glow behind the star icon.
+> - **Celestial details:** Add a small crescent moon, delicate curved arcs, `✦` sparkles, and tiny dots on the right side of the main panel. Keep them neatly spaced and away from the text.
+> - **Lower badge:** Add 1–2 small crisp sparkles on the right side of the `0 / 67` badge without crowding the numbers.
+> - **Typography:** Keep `Start` bold and bright cream/gold, `Begin the journey` soft lavender-gray, and `0 / 67` crisp with tabular numbers and a golden star icon on the left.
+>
+> Keep the panels elegant, oval/rounded, with a cosmic RPG look. Make the borders and decorative details clearly visible at normal screen size, not thin or faint.
+>
+> **Do not modify anything else.** Preserve all gameplay, existing functionality, other UI elements, positions, and layout.
+
+### 🤖 Claude (plan, written first)
+
+Only the two top-left pills change:
+- slightly larger (50px and 32px tall), with a rich indigo-plum fill
+- a thicker warm-gold outer border and a subtle cream inner border
+- a stronger golden glow behind each star
+- bigger, brighter crescent moon, curved arcs, ✦ sparkles and dots on the right of the main pill, kept clear of the text; one or two crisp sparkles on the counter
+- "Start" in bold bright cream-gold, the subtitle in soft lavender-gray, and the count in a font with straight, even-width (tabular) digits
+
+The pills stay oval, sized to their words and pinned top-left.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **`src/ui/HUD.js` (only the two top-left pills):**
+  - **Larger:** the main pill is 44 → **50px** tall (Start 220px, Level 1–4 208–212px, Rainbow Island ✦ 274px) and the counter 28 → **32px** (0 / 67 128px, 67 / 67 138px); they're still sized to their words, pinned top-left, with the counter directly below on the same left edge
+  - **Appearance:**
+    - rich dark indigo-plum fill (#1f1442 → #30194a)
+    - a strong 2px warm-gold outer border, lit lighter on its top half
+    - a subtle translucent cream inner border
+    - a bigger, stronger golden radial glow behind each star
+    - still oval capsules and crisp pixel art (1:1, NEAREST)
+  - **Main pill, on the right and clear of the text:**
+    - a bigger crescent moon and a small one
+    - delicate curved arcs (an orbit solid on top and dotted below, plus a smaller inner arc) around a little planet and moonlet
+    - ✦ sparkles in three sizes and tiny gold and cream dots (some 2px)
+    - two of them twinkle; brighter colours so they show at normal size
+  - **Counter:** two small crisp sparkles (one twinkles) and a dot on its right end, away from the numbers
+  - **Typography:**
+    - "Start" (and the level titles) bold bright cream-gold #FFF1C9; subtitle soft lavender-gray #BEB3D6
+    - the count is in Verdana bold, which has crisp tabular lining digits (Georgia's old-style "0" looked like an "o"), in warm gold, with the golden star on the left
+- **Unchanged:** everything else, including gameplay, other UI, positions and logic. The live level and star count and the hover lift and glow still work.
+- **Tests:** `hudtl` 18/18 at three screen sizes (sizes 50 / 32px and fitted to the words, ornaments clear of the text, crisp, hover, live values)
+
+</details>
+
+**Done:** both top-left pills are a little larger and much clearer.
+- **Look:** rich indigo-plum fill, a strong warm-gold border with a soft inner line, and a brighter golden glow behind the star.
+- **Main pill:** a clearly visible crescent moon, curved arcs, ✦ sparkles and dots on the right.
+- **Counter:** a couple of small sparkles, and crisp even-width digits.
+- **Text:** cream-gold "Start" and a lavender-gray subtitle.
+
+Nothing else changed, and all tests pass.
