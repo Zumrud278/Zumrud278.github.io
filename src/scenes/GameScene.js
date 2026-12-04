@@ -21,6 +21,8 @@ import { Scenery } from '../effects/Scenery.js';
 
 // Index used for the rainbow island in island-changed events
 export const DESTINATION_INDEX = ISLANDS.length;
+// How high above the START island she appears when the game opens (she falls onto it)
+const INTRO_DROP = 520;
 // Falling this far below the platform she last stood on → she's put back on it
 const FALL_RESPAWN = 360;
 
@@ -83,7 +85,9 @@ export class GameScene extends Phaser.Scene {
 
     // ── Player on the START island ──
     const start = ISLANDS[0];
-    this.player = new Player(this, start.x - 40, start.surfaceY);
+    // The game opens here: she drops in from the sky onto the START island
+    // (falling pose → landing), with the camera following her down
+    this.player = new Player(this, start.x - 40, start.surfaceY - INTRO_DROP);
     this.currentIsland = 0;
     this.currentNode = this.islands[0];   // the node island she's on (PROJECTS has several)
     this.leftNode = false;      // has she gone away from currentIsland since landing on it?

@@ -15,6 +15,10 @@
  *   placeholder  – shown as a dashed "to add" note instead of real content.
  *                  Replace a placeholder item with real { title, text } when ready.
  *
+ * Education (a section with `degree` / `progress`): the card shows the degree
+ *   (emblem and degree name) and a progress track; each step's
+ *   state is 'done' (gold check), 'current' (glowing star + the girl) or 'locked'.
+ *
  * Skills (a section with `tiers`): each item is { title, level, icon } —
  *   level 1–5 picks the tier, icon is one of python / html / javascript / cpp.
  *   The Skills card then shows a proficiency chart instead of a list.
@@ -36,10 +40,19 @@ export const RESUME = {
       title: 'Education',
       islandLabel: 'EDUCATION',
       icon: 'education',
-      items: [
-        { title: 'I am studying IT at ADA University, where I am in my second year, including the EAPP - foundation year.' },
-        
+      degree: {
+        school: 'ADA University',
+        emblem: 'assets/objects/ada-logo-white.svg',
+        title: 'Bachelor of Science in Information Technologies',
+      },
+      progress: [
+        { label: 'EAPP', state: 'done' },
+        { label: 'Year 1', state: 'current' },
+        { label: 'Year 2', state: 'locked' },
+        { label: 'Year 3', state: 'locked' },
+        { label: 'Year 4', state: 'locked' },
       ],
+      items: [],
     },
     {
       id: 'skills',

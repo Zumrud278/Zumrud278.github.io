@@ -110,8 +110,11 @@ export class InfoPanel {
     const chart = Array.isArray(section.tiers);
     this.setTwilight(true);
     this.setSkillsLook(chart);
+    const edu = !!(section.degree || section.progress);
+    this.root.classList.toggle('rp-edu', edu);
     const items = item != null && section.items[item] ? [section.items[item]] : section.items;   // one project node → its own project
-    this.el.body.innerHTML = chart ? this.renderSkillChart(section) : this.renderItems(items);
+    this.el.body.innerHTML = chart ? this.renderSkillChart(section)
+      : (edu ? this.renderEducation(section) : '') + this.renderItems(items);
     this.el.cont.textContent = 'Continue ✦';
     this.open();
   }
@@ -120,6 +123,7 @@ export class InfoPanel {
     this.setCompact(false);
     this.setTwilight(false);
     this.setSkillsLook(false);
+    this.root.classList.remove('rp-edu');
     this.nodeIndex = null;
     this.el.icon.src = ICON_SRC.star;
     this.el.level.textContent = `${RESUME.name}'s journey`;
@@ -151,6 +155,41 @@ export class InfoPanel {
     this.root.querySelector('.rp-hint').innerHTML = on
       ? 'Press <kbd class="rp-key">Enter</kbd> or <kbd class="rp-key">Esc</kbd> to close'
       : 'Press Enter or Esc to close';
+  }
+
+  // Education: degree row (emblem + degree name) + progress track.
+  // done = gold check, current = glowing gold star with the girl above it,
+  // locked = gray padlock; the line is gold up to the current step.
+  renderEducation(section) {
+    const d = section.degree || {};
+    const steps = section.progress || [];
+    const cur = Math.max(0, steps.findIndex((s) => s.state === 'current'));
+    const pct = steps.length > 1 ? (cur / (steps.length - 1)) * 100 : 0;
+    // pixel icons (crisp SVG squares)
+    const px = (cells, color, size = 12) => {
+      const rects = cells.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1"/>`).join('');
+      return `<svg viewBox="0 0 9 9" width="${size}" height="${size}" shape-rendering="crispEdges" fill="${color}" aria-hidden="true">${rects}</svg>`;
+    };
+    const CHECK = px([[7, 1], [7, 2], [6, 3], [6, 4], [5, 5], [4, 6], [3, 6], [2, 5], [1, 4], [1, 3], [8, 0], [2, 4], [3, 5], [4, 5], [5, 4], [6, 2]], '#1a0f2e', 13);
+    const LOCK = px([[3, 0], [4, 0], [5, 0], [2, 1], [6, 1], [2, 2], [6, 2], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3],
+      [1, 4], [2, 4], [3, 4], [5, 4], [6, 4], [7, 4], [1, 5], [2, 5], [3, 5], [5, 5], [6, 5], [7, 5], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7]], '#9a92ad', 12);
+    const stepHtml = steps.map((s) => {
+      const icon = s.state === 'done' ? CHECK
+        : s.state === 'current' ? '<img class="rp-step-star" src="assets/effects/star.png" alt="" />'
+          : LOCK;
+      const girl = s.state === 'current'
+        ? '<span class="rp-step-girl" aria-hidden="true"><span class="rp-marker-glow"></span><img src="assets/characters/idle-marker.png" alt="" /></span>' : '';
+      const what = s.state === 'done' ? 'completed' : s.state === 'current' ? 'current' : 'locked';
+      return `<li class="rp-step rp-step--${escapeHtml(s.state)}" aria-label="${escapeHtml(s.label)}: ${what}">${girl}<span class="rp-dot">${icon}</span><span class="rp-step-label">${escapeHtml(s.label)}</span></li>`;
+    }).join('');
+    return `<div class="rp-edu-head">
+        ${d.emblem ? `<img class="rp-emblem" src="${safeUrl(d.emblem)}" alt="${escapeHtml(d.school || '')}" />` : ''}
+        <div class="rp-degree">
+          ${d.title ? `<p class="rp-degree-title">${escapeHtml(d.title)}</p>` : ''}
+          ${d.field ? `<p class="rp-degree-field">${escapeHtml(d.field)}</p>` : ''}
+        </div>
+      </div>
+      ${steps.length ? `<ol class="rp-track" style="--done:${pct}%; --n:${steps.length}">${stepHtml}</ol>` : ''}`;
   }
 
   // 5-tier proficiency chart: tier names on top, then one row per skill with

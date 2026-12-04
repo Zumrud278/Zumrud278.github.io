@@ -139,7 +139,6 @@ export class BootScene extends Phaser.Scene {
     this.load.image('cloud_4', 'assets/backgrounds/clouds/cloud_4.png');
 
     // ── UI ──
-    this.load.image('start', 'assets/ui/start.png');
     this.load.image('explore_resume', 'assets/ui/explore-resume.png');
     this.load.image('back', 'assets/ui/back.png');
     this.load.image('dpad', 'assets/ui/dpad.png');
@@ -154,8 +153,6 @@ export class BootScene extends Phaser.Scene {
 
     // Character: every pose drawn once at its exact in-game size, so she's
     // rendered 1:1 — her eyes and fine details stay stable while she moves
-    // Start-screen girl: her original standing picture, drawn once at 0.75 of the art
-    prescaleTexture(this, 'idle', 0.75, 'girl_menu');
     // Blink frame (eyes closed) for her idle life on the rainbow island
     if (!this.missing.includes('idle')) {
       makeBlinkTexture(this);
@@ -168,7 +165,7 @@ export class BootScene extends Phaser.Scene {
     // Level nodes: polished copies of the original island pictures
     ISLANDS.forEach((cfg) => polishTexture(this, cfg.key, cfg.scale, `node_${cfg.id}`));
 
-    this.scene.start('Menu');
+    this.scene.start('Game');   // no start page: straight into the game
   }
 
   // Simple temporary texture for a missing image.

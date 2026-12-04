@@ -3440,3 +3440,148 @@ Nothing else changed, and all tests pass.
 </details>
 
 **Done:** Projects is now three separate nodes along her path: PROJECT 1, PROJECT 2 and PROJECT 3, joined by bridges and well spaced. Each one opens only its own project with its video. They all stay in the Projects section (Level 3 / 4), and the balloon to Achievements now starts after PROJECT 3.
+
+
+---
+
+## Turn 64 — Education card: degree and progress track
+
+### 👤 You
+
+> Update the Education modal to show my actual progress:
+>
+> - **EAPP:** Completed (gold checkmark).
+> - **Year 1:** Current (glowing gold star).
+> - **Year 2, Year 3, Year 4:** Locked (gray padlocks).
+>
+> Place my existing main girl character directly above the **Year 1** node to show that I am currently studying in my first year.
+>
+> Keep the ADA University emblem, laptop with `{ }` and `IT`, and add:
+> - `Bachelor of Science`
+> - `Information Technologies`
+>
+> Preserve the existing purple cosmic RPG design, pixel-art style, layout, and modal functionality. Do not mark Year 1 as completed or Year 2 as active.
+>
+> ada uni link: https://www.ada.edu.az/en for  emblem
+
+### 🤖 Claude (plan, written first)
+
+In the Education card (keeping its twilight style and how it opens and closes):
+- a degree row: the ADA University emblem (from the link you gave), a pixel laptop showing `{ }` and `IT`, "Bachelor of Science" and "Information Technologies"
+- a progress track: EAPP completed (gold check), Year 1 current (glowing gold star, with the girl standing above it), Years 2–4 locked (gray padlocks)
+- your existing sentence stays below; Year 1 is not marked completed and Year 2 is not active
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Emblem:** the official ADA University logo, white version, taken from ada.edu.az (`/assets/img/logo-white.svg`; plain vector shapes, no scripts), saved as `assets/objects/ada-logo-white.svg`. It reads cleanly on the dark card with a faint gold glow.
+- **`src/data/resume.js`:** the Education section now has
+  - `degree`: ADA University, the emblem, Bachelor of Science, Information Technologies
+  - `progress`: EAPP done, Year 1 current, Years 2–4 locked
+  - the format is documented at the top, so a step can be moved later (e.g. Year 2 → current)
+- **`src/ui/InfoPanel.js` (`renderEducation`):** the Education card shows
+  - **degree row:** the ADA emblem, a small pixel laptop whose screen shows `{ }` and **IT**, and "Bachelor of Science" / "Information Technologies"
+  - **progress track:** EAPP with a gold checkmark; **Year 1** with a glowing gold star; Years 2, 3 and 4 with gray padlocks. The path is gold from EAPP to Year 1, then gray.
+  - **the girl:** your main character's crisp pixel sprite stands directly above Year 1 (centred to the pixel), with a soft golden glow at her feet
+  - your existing sentence below; Year 1 is not marked completed and Year 2 is not active
+- **`src/ui/infoPanel.css`:** styles for this card only, in the same twilight cosmic look; the checkmark and padlocks are crisp pixel-art icons. On phones the labels and icons are a little smaller, and it fits without scrolling (460×286px on desktop, 366×304px on a phone).
+- **Unchanged:** the other cards, opening and closing (Enter, Esc, ✕, walking away) and everything else.
+- **Tests:**
+  - new `educard` suite 14/14 at 1280×720 and 390×844: emblem loads; laptop `{ } IT`; degree text; the five steps with the right states and icons; the girl only above Year 1, crisp; sentence kept; fits; Enter closes
+  - panels, card, skillscard and media pass
+  - the test server now serves `.svg` with the right type, as GitHub Pages does
+
+</details>
+
+**Done:** the Education card now shows your real progress.
+- **Degree:** the ADA University emblem, a little laptop with `{ }` and IT, and "Bachelor of Science · Information Technologies".
+- **Track:** EAPP ✓ (gold), Year 1 ★ glowing with your girl standing above it, and Years 2–4 locked.
+
+Same twilight design, and all tests pass.
+
+
+---
+
+## Turn 65 — Education card: degree text fixed, laptop removed
+
+### 👤 You
+
+> Fix the Education modal:
+>
+> - Correct the degree text to **Bachelor of Science in Information Technologies**.
+> - Remove the laptop icon completely.
+> - Remove the text underneath the laptop icon.
+> - Keep the ADA University emblem.
+> - Preserve the existing layout, pixel-art style, and purple cosmic design.
+
+### 🤖 Claude (plan, written first)
+
+Remove the pixel laptop and its `{ }` / IT text, and show the degree as one line, "Bachelor of Science in Information Technologies", next to the ADA University emblem. The progress track, the girl above Year 1, the sentence and the twilight design stay as they are.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **`src/data/resume.js`:** the degree is now one line, `title: 'Bachelor of Science in Information Technologies'`; the separate "Information Technologies" line was removed.
+- **`src/ui/InfoPanel.js`:** the pixel laptop (and its `{ }` / IT text) is no longer drawn.
+- **`src/ui/infoPanel.css`:** the laptop styles were removed.
+- **Kept:** the ADA University emblem, the progress track (EAPP ✓, Year 1 ★ with the girl above it, Years 2–4 locked), your sentence, and the twilight purple pixel-art design and layout.
+- **Tests:** `educard` 14/14 at 1280×720 and 390×844 (emblem kept, no laptop or its text, the degree reads exactly "Bachelor of Science in Information Technologies" with nothing under it, track and girl unchanged, fits, Enter closes); panels 28/28, card 11/11
+
+</details>
+
+**Done:** the Education card now shows the ADA University emblem next to **Bachelor of Science in Information Technologies**. The laptop and its text are gone, and everything else is unchanged. All tests pass.
+
+
+---
+
+## Turn 66 — Education sentence removed; no start page
+
+### 👤 You
+
+> delte title in educaqtoion where it say i am studying....
+> 2.Remove the start page completely. Make the game open directly on the main game screen, where the main character falls from the sky at the beginning. Keep the existing falling animation and all other game functionality unchanged.
+
+### 🤖 Claude (plan, written first)
+
+1. Delete the Education card's sentence "I am studying IT at ADA University, where I am in my second year…". The emblem, degree line and progress track stay.
+2. Remove the start page: after loading, the game goes straight to the main game screen, where she drops in from the sky. Everything else in the game stays the same.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **`src/data/resume.js`:** the Education sentence "I am studying IT at ADA University…" was deleted (`items: []`). The ADA emblem, the "Bachelor of Science in Information Technologies" line and the progress track stay.
+- **Start page removed:**
+  - **`src/scenes/BootScene.js`:** after loading, it now starts the `Game` scene directly. The start-screen image load and the `girl_menu` texture were removed.
+  - **`src/main.js`:** `MenuScene` was removed from the scene list.
+  - **Deleted (start page only):** `src/scenes/MenuScene.js`, `src/effects/pixelArt.js`, `assets/ui/start.png`, `assets/characters/start-girl.png`.
+- **Fall from the sky:**
+  - **`src/scenes/GameScene.js`:** she now appears 520px above the START island (`INTRO_DROP = 520`).
+  - She falls using the game's normal physics, in her existing falling pose, then shows her landing pose and stands idle.
+  - The camera follows her down.
+  - "Play again" after the ending starts the same way.
+- **Unchanged:** all other game functionality (nodes, cards, balloons, explore mode, HUD, ending).
+- **Tests:**
+  - New `intro` test 8/8: only Boot → Game → UI, she starts high in the sky, poses fall → land → idle, lands on START, HUD shown, Play again repeats the fall, no errors or missing files.
+  - `educard` 14/14 (the sentence is gone).
+  - panels 28/28, card 11/11, enterclose 9/9, projects3 11/11, explore 15/15, roundtrip 5/5, hudtl 18/18, skillscard 24/24, idle 4/4.
+  - The tests now begin from the game instead of the start page, and the two start-page-only tests were dropped.
+
+</details>
+
+**Done:**
+- **Education:** the "I am studying IT at ADA University…" sentence is deleted.
+- **No start page:** the game now opens straight onto the main screen. She drops from the sky onto the START island in her usual falling pose, lands and stands ready to play.
+- **Play again** starts the same way, and nothing else in the game changed.
+- **Tests:** all pass.
