@@ -48,10 +48,11 @@ export class UIScene extends Phaser.Scene {
     });
 
     // Reaching an island: update the level badge and show its resume info
-    const onIsland = (index) => {
+    const onIsland = (index, item = null) => {
       this.hud.setLevel(index);
       const section = RESUME_SECTIONS[ISLANDS[index]?.id];
-      if (section) this.panel.showSection(section, index);
+      // PROJECTS: each project node opens only its own project
+      if (section) this.panel.showSection(section, index, section.splitNodes ? (item ?? 0) : null);
     };
     gameScene.events.on('island-changed', onIsland);
 

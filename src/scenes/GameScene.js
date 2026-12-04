@@ -5,6 +5,8 @@ import {
   ISLANDS,
   CAMERA_LOOKAHEAD,
   ROUTE,
+  PROJECT_SUB,
+  PROJECT_NODES,
 } from '../utils/constants.js';
 import { Player } from '../entities/Player.js';
 import { Island } from '../entities/Island.js';
@@ -83,6 +85,7 @@ export class GameScene extends Phaser.Scene {
     const start = ISLANDS[0];
     this.player = new Player(this, start.x - 40, start.surfaceY);
     this.currentIsland = 0;
+    this.currentNode = this.islands[0];   // the node island she's on (PROJECTS has several)
     this.leftNode = false;      // has she gone away from currentIsland since landing on it?
     this.exploring = false;     // "Keep exploring" chosen at the end (see setExploring)
     // Last platform she stood on (node or rock) — where a fall respawns her
@@ -103,7 +106,7 @@ export class GameScene extends Phaser.Scene {
       });
     this.ride.handoffTo = this.rideDown;
     this.createLandHereMarker(ach, 'up');                        // riding up → land on ACHIEVEMENTS
-    this.createLandHereMarker(this.islands[3], 'down', () => this.exploring);   // keep exploring: riding down → land on PROJECTS   // landing on ACHIEVEMENTS: she sets her bouquet on its post
+    this.createLandHereMarker(this.projectNodes[this.projectNodes.length - 1], 'down', () => this.exploring);   // keep exploring: riding down → land on PROJECTS (its last node, nearest the balloon)
     this.rides = [this.ride, this.rideDown];
 
     // "Follow the stars" guide between SKILLS and ACHIEVEMENTS (both ways)
@@ -115,7 +118,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.platforms, (player, zone) => {
       if (!player.body.touching.down || !zone.island) return;
       this.checkpoint = { x: zone.island.x, y: zone.island.surfaceY };
-      if (zone.island.index >= 0) this.reachNode(zone.island.index);
+      if (zone.island.index >= 0) this.reachNode(zone.island.index, zone.island);
       if (zone.island.index === DESTINATION_INDEX) this.arrive();
     });
 
@@ -237,12 +240,30 @@ export class GameScene extends Phaser.Scene {
       const left = a.collider.body.right;
       const right = b.collider.body.left;
 
-      // Last crossing (PROJECTS → ACHIEVEMENTS): bridge to a launch rock with
-      // a balloon; ACHIEVEMENTS is far above, reached by riding the balloon
+      // Last crossing (PROJECTS → ACHIEVEMENTS): first the other project nodes
+      // (PROJECT 2, PROJECT 3 … — same level, one bridge apart), then a bridge
+      // to a launch rock with a balloon; ACHIEVEMENTS is far above
       if (i === this.islands.length - 2) {
-        const rock = new Island(this, { ...rockCfg, x: left + ROUTE.launchBridge + rockW / 2, surfaceY: a.surfaceY }, -1);
+        a.projectItem = 0;
+        this.projectNodes = [a];
+        let from = left;
+        const subTex = this.textures.get(PROJECT_SUB.key).getSourceImage();
+        const subHalf = (subTex.width * PROJECT_SUB.scale * 0.78) / 2;
+        for (let k = 1; k < PROJECT_NODES; k++) {
+          const sub = new Island(this, {
+            key: PROJECT_SUB.key, scale: PROJECT_SUB.scale, grassFrac: PROJECT_SUB.grassFrac,
+            x: from + PROJECT_SUB.bridge + subHalf, surfaceY: a.surfaceY,
+            label: PROJECT_SUB.labels[k] || `PROJECT ${k + 1}`, icon: 'projects',
+          }, a.index);                                   // part of the PROJECTS level
+          sub.projectItem = k;
+          this.bridges.push(new Bridge(this, { x: from, y: a.surfaceY }, { x: sub.collider.body.left, y: a.surfaceY }));
+          this.rocks.push(sub);                          // a platform like the rocks
+          this.projectNodes.push(sub);
+          from = sub.collider.body.right;
+        }
+        const rock = new Island(this, { ...rockCfg, x: from + ROUTE.launchBridge + rockW / 2, surfaceY: a.surfaceY }, -1);
         this.rocks.push(rock);
-        this.bridges.push(new Bridge(this, { x: left, y: a.surfaceY }, { x: rock.collider.body.left, y: a.surfaceY }));
+        this.bridges.push(new Bridge(this, { x: from, y: a.surfaceY }, { x: rock.collider.body.left, y: a.surfaceY }));
         this.launch = { x: rock.x + 18, y: a.surfaceY, rock, target: b };
         return;
       }
@@ -300,7 +321,7 @@ export class GameScene extends Phaser.Scene {
   // to it shows its information again
   trackLeftNode() {
     if (this.leftNode) return;
-    const isl = this.currentIsland === DESTINATION_INDEX ? this.destination.island : this.islands[this.currentIsland];
+    const isl = this.currentNode;
     if (!isl) return;
     const b = this.player.body;
     // same distance at which the card closes — step back on and it opens again
@@ -360,11 +381,15 @@ export class GameScene extends Phaser.Scene {
   }
 
   // She has reached a node: show its information (again, if she had left it)
-  reachNode(index) {
+  reachNode(index, island = null) {
+    const node = island || (index === DESTINATION_INDEX ? this.destination.island : this.islands[index]);
+    const item = node?.projectItem ?? null;              // which project (PROJECTS has one node per project)
+    const back = this.leftNode || index !== this.currentIsland || node !== this.currentNode;
+    const newNode = node !== this.currentNode;
     this.lastNode = index;
-    const back = this.leftNode || index !== this.currentIsland;
-    if (index !== this.currentIsland) this.setCurrentIsland(index);
-    else if (this.leftNode) this.events.emit('island-changed', index);   // back again: show its info again
+    this.currentNode = node;
+    if (index !== this.currentIsland) this.setCurrentIsland(index, item);
+    else if (this.leftNode || newNode) this.events.emit('island-changed', index, item);   // another / the same node again: show its info
     if (back && this.exploring && index === DESTINATION_INDEX) this.events.emit('destination-again');
     this.leftNode = false;
   }
@@ -375,9 +400,10 @@ export class GameScene extends Phaser.Scene {
   checkNodeEdge() {
     const b = this.player.body;
     if (!(this.player.onGround || this.wasOnBridge) || this.rides.some((r) => r.holding)) return;
-    this.islands.forEach((isl, i) => {
-      if (i === this.currentIsland && !this.leftNode) return;
-      if (Math.abs(b.center.x - isl.x) <= isl.width / 2 - 4 && Math.abs(b.bottom - isl.surfaceY) < 6) this.reachNode(i);
+    const nodes = [...this.islands.map((isl, i) => [isl, i]), ...(this.projectNodes || []).slice(1).map((isl) => [isl, isl.index])];
+    nodes.forEach(([isl, i]) => {
+      if (isl === this.currentNode && !this.leftNode) return;
+      if (Math.abs(b.center.x - isl.x) <= isl.width / 2 - 4 && Math.abs(b.bottom - isl.surfaceY) < 6) this.reachNode(i, isl);
     });
   }
 
@@ -385,7 +411,7 @@ export class GameScene extends Phaser.Scene {
   closeCardWhenAway() {
     const panel = this.scene.get('UI')?.panel;
     if (!panel?.isOpen || !panel.compact || panel.nodeIndex == null) return;
-    const isl = this.islands[panel.nodeIndex];
+    const isl = this.currentNode;                 // the node whose card is open
     if (!isl) return;
     const b = this.player.body;
     const dy = b.bottom - isl.surfaceY;          // a normal jump on the node (~186px) doesn't count
@@ -487,10 +513,10 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(700, () => this.events.emit('journey-complete'));
   }
 
-  setCurrentIsland(index) {
+  setCurrentIsland(index, item = null) {
     if (this.currentIsland === index) return;
     this.currentIsland = index;
-    this.events.emit('island-changed', index);
+    this.events.emit('island-changed', index, item);
   }
 
   // Fade out while she falls, put her back, fade in — no long fall, no jump cut

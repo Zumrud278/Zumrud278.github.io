@@ -100,7 +100,7 @@ export class InfoPanel {
     this.root.querySelector('.rp-panel').setAttribute('aria-modal', on ? 'false' : 'true');
   }
 
-  showSection(section, nodeIndex = null) {
+  showSection(section, nodeIndex = null, item = null) {
     this.setCompact(true);
     this.nodeIndex = nodeIndex;
     this.el.icon.src = ICON_SRC[section.icon] || ICON_SRC.star;
@@ -110,7 +110,8 @@ export class InfoPanel {
     const chart = Array.isArray(section.tiers);
     this.setTwilight(true);
     this.setSkillsLook(chart);
-    this.el.body.innerHTML = chart ? this.renderSkillChart(section) : this.renderItems(section.items);
+    const items = item != null && section.items[item] ? [section.items[item]] : section.items;   // one project node → its own project
+    this.el.body.innerHTML = chart ? this.renderSkillChart(section) : this.renderItems(items);
     this.el.cont.textContent = 'Continue ✦';
     this.open();
   }

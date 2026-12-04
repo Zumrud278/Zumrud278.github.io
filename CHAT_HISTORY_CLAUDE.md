@@ -3399,3 +3399,44 @@ The pills stay oval, sized to their words and pinned top-left.
 - **Text:** cream-gold "Start" and a lavender-gray subtitle.
 
 Nothing else changed, and all tests pass.
+
+
+---
+
+## Turn 63 — Three project nodes inside the Projects section
+
+### 👤 You
+
+> Separate Project 1, Project 2, and Project 3 into three individual nodes along the girl's walking path. Keep all three nodes inside the same Projects section. Keep each node own ifno and open its own project details. Ensure proper spacing and no overlapping.
+
+### 🤖 Claude (plan, written first)
+
+- The Projects section (Level 3) becomes three nodes on her path: PROJECT 1 (the existing Projects island) → bridge → PROJECT 2 → bridge → PROJECT 3 → the balloon rock.
+- All three are at the same height and spaced so nothing overlaps; ACHIEVEMENTS, the castle island and the world's right edge shift right to make room. The balloon ride keeps exactly the same distances.
+- Each node has its own sign and opens a card with only its own project (Logic Gates, Hour of Code, Robotics), with its video button.
+- The HUD keeps showing "Level 3 / 4 · Projects" on all three.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **`src/data/resume.js`:** the Projects section has `splitNodes: true` and `nodeLabels: ['PROJECT 1', 'PROJECT 2', 'PROJECT 3']`; there's one node per project item (Logic Gates, Hour of Code, Robotics).
+- **`src/utils/constants.js`:** room for the extra nodes. Each extra project is a 190px bridge plus an island (the same Projects art at 1.6×); ACHIEVEMENTS, the castle island and the world's right edge move right by that amount (`PROJECT_EXTRA`). The PROJECT 1 sign comes from `nodeLabels[0]`.
+- **`src/scenes/GameScene.js`:**
+  - **Path:** `buildRoute` now builds PROJECT 1 → bridge → PROJECT 2 → bridge → PROJECT 3 → bridge → balloon rock, all at the same height. The new bridges get star trails like the others (the star total is now 77).
+  - **Nodes:** the extra nodes belong to the PROJECTS level (index 3), and the game remembers which node island she's on (`currentNode`). Reaching a different project node, or the same one again after leaving it, opens its own card (`reachNode`, `checkNodeEdge`, `trackLeftNode`, `closeCardWhenAway` all use the node island).
+  - **Keep exploring:** the "Land here" sign for the ride down now floats over PROJECT 3, the project node nearest the balloon.
+- **`src/scenes/UIScene.js`, `src/ui/InfoPanel.js`:** a project node opens the Projects card with only its own project and video button. The HUD stays "Level 3 / 4 · Projects" on all three. Explore Resume code still lists all three.
+- **Spacing (measured):** 125px and 135px between the project islands and 214px to the balloon rock; the signs are 238px or more apart; the balloon crossing to ACHIEVEMENTS is still 900px.
+- **Tests:**
+  - new `projects3` suite 11/11: three nodes, same level, signs; no overlaps; each node opens only its own project and video, in order and again when walking back; HUD; the balloon still reaches ACHIEVEMENTS
+  - `panels` (PROJECT 1 shows Project 1) and `explore` (Land-here sign over PROJECT 3) updated
+  - ridedown, place, rainbow, revisit, roundtrip, card, edgeopen, idle, t50, Enter-to-close, media, skillscard and hudtl all pass
+  - note: the older `mech`, `bridges`, `stars`, `ride` and `ending` test files had been removed from the temporary folder by system cleanup, so they could not be re-run
+
+</details>
+
+**Done:** Projects is now three separate nodes along her path: PROJECT 1, PROJECT 2 and PROJECT 3, joined by bridges and well spaced. Each one opens only its own project with its video. They all stay in the Projects section (Level 3 / 4), and the balloon to Achievements now starts after PROJECT 3.

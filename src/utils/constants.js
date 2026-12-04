@@ -5,7 +5,8 @@ export const GAME_WIDTH = 1280;
 export const GAME_HEIGHT = 720;
 
 // ── World dimensions ──
-export const WORLD_WIDTH = 6600;   // room for the rainbow island after ACHIEVEMENTS
+// (more room is added below for the extra project nodes)
+const BASE_WORLD_WIDTH = 6600;      // room for the rainbow island after ACHIEVEMENTS
 // Tall world: the route climbs from the ground row up to the rainbow island
 export const WORLD_HEIGHT = 3600;
 
@@ -41,7 +42,7 @@ export const CAMERA_LOOKAHEAD = 120; // px shown ahead of her facing direction
 // Labels, HUD names and icons come from src/data/resume.js
 const fromResume = (id) => ({
   id,
-  label: RESUME_SECTIONS[id].islandLabel,
+  label: RESUME_SECTIONS[id].nodeLabels?.[0] ?? RESUME_SECTIONS[id].islandLabel,
   hudName: RESUME_SECTIONS[id].title,
   icon: RESUME_SECTIONS[id].icon,
 });
@@ -66,9 +67,17 @@ const X0 = 240;
 const X1 = X0 + HALF.start + GAP + HALF.education;
 const X2 = X1 + HALF.education + GAP + HALF.skills;
 const X3 = X2 + HALF.skills + GAP + HALF.projects;
-const X4 = X3 + HALF.projects + GAP + HALF.achievements;
+// PROJECTS is several nodes in a row (one per project): the extra ones sit
+// after it, each a bridge + an island; ACHIEVEMENTS moves right by that much
+const PROJECT_COUNT = RESUME_SECTIONS.projects.splitNodes ? Math.max(1, RESUME_SECTIONS.projects.items.length) : 1;
+export const PROJECT_SUB = { key: 'island_4', scale: 1.6, grassFrac: 0.13, bridge: 190, labels: RESUME_SECTIONS.projects.nodeLabels || [] };
+const SUB_WALK = 158 * PROJECT_SUB.scale * 0.78;            // walkable width of an extra project island
+const PROJECT_EXTRA = (PROJECT_COUNT - 1) * (PROJECT_SUB.bridge + Math.ceil(SUB_WALK));
+export const PROJECT_NODES = PROJECT_COUNT;
+const X4 = X3 + HALF.projects + PROJECT_EXTRA + GAP + HALF.achievements;
 // The rainbow island is the next node after ACHIEVEMENTS: same GAP, one STEP up
 const X5 = X4 + HALF.achievements + GAP + HALF.rainbow;
+export const WORLD_WIDTH = BASE_WORLD_WIDTH + PROJECT_EXTRA;
 
 export const ISLANDS = [
   { id: 'start', label: 'START', hudName: 'Start', icon: 'star', x: X0, surfaceY: GROUND,            key: 'island',        scale: 1.7,  grassFrac: 0.24 },

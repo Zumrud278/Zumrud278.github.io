@@ -61,11 +61,25 @@ export const RESUME = {
       title: 'Projects',
       islandLabel: 'PROJECTS',
       icon: 'projects',
+      // one node on the path per project (in this order), each opening its own card
+      splitNodes: true,
+      nodeLabels: ['PROJECT 1', 'PROJECT 2', 'PROJECT 3'],
       items: [
         {
           title: 'Project One: Logic Gates',
           text: 'My teammates and I built AND, OR and NOT logic gates on a breadboard. We wired each gate by hand and tested how it works.',
           link: { url: 'https://www.youtube.com/watch?v=x8UsmFHUHb0', label: '▶ Watch the video' },
+        },
+        {
+          title: 'Project Two: Hour of Code',
+          text: 'My teammates and I went to Dashca Village Secondary School, which is located in Gabala, to present the Hour of Code event. It was a very fun and interesting experience because we had the opportunity to teach children about coding.',
+          link: { url: 'https://www.youtube.com/watch?v=5RlGd-yD3Mc', label: '▶ Watch the video' },
+          
+        },
+        {
+          title: 'Project Three: Robotics Project',
+          text: "Together with my teammates, I wrote code that enabled the LEGO MINDSTORMS EV3 robot to follow a black line and tested it on both simple and complex tracks.",
+          link: { url: 'https://youtu.be/kHuikYJ1Z28?si=kSCxcEOKVB-Pi30Y', label: '▶ Watch the video' },
         },
       ],
     },
