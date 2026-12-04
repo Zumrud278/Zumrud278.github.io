@@ -23,6 +23,17 @@ import { decorateNode } from '../effects/NodeDecor.js';
 
 // Index used for the rainbow island in island-changed events
 export const DESTINATION_INDEX = ISLANDS.length;
+// Camera: her feet sit this share of the view height below the screen centre
+// (≈92 world px on a 1280×720 screen; lower on tall phone screens), leaving
+// the top for the node cards. The vertical deadzone is tall in the air
+// (jumps don't bob the view) and small when she stands, so on every island
+// or bridge she settles at the same height
+const CAM_FEET_FRAC = 0.154;
+const CAM_DEADZONE_AIR = 140;
+const CAM_DEADZONE_GROUND = 16;
+// While she's in a jump (not below the height she jumped from) the view stays
+// still: ±210 world px is more than her highest jump (≈186px)
+const CAM_DEADZONE_JUMP = 420;
 // How high above the START island she appears when the game opens (she falls onto it)
 const INTRO_DROP = 520;
 // Falling this far below the platform she last stood on → she's put back on it
@@ -137,8 +148,10 @@ export class GameScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     cam.setZoom(VIEW_ZOOM);   // world shown larger (HUD and cards are separate, not zoomed)
-    cam.startFollow(this.player, true, 0.1, 0.08, 0, 15);   // she sits a little below centre (zoomed view)
-    cam.setDeadzone(40, 140);
+    // She stands in the lower part of the screen, leaving the top for the node cards
+    cam.startFollow(this.player, true, 0.1, 0.08, 0, (cam.height / VIEW_ZOOM) * CAM_FEET_FRAC);
+    cam.setDeadzone(40, CAM_DEADZONE_AIR);
+    this.camDeadzoneH = CAM_DEADZONE_AIR;
     cam.fadeIn(400, 30, 15, 60);
     this.lookAhead = 0;
 
@@ -253,10 +266,30 @@ export class GameScene extends Phaser.Scene {
     const k = Math.min(delta, 100) / (1000 / 60);
     this.cameras.main.setLerp(1 - Math.pow(1 - 0.1, k), 1 - Math.pow(1 - 0.08, k));
 
+    // Standing (island, bridge, or sitting still — e.g. at ACHIEVEMENTS after
+    // the balloon ride): small deadzone → the view eases back to her usual
+    // height; in the air or on a balloon: the tall one
+    const still = Math.abs(this.player.body.velocity.y) < 1;
+    this.stillFor = still ? (this.stillFor || 0) + delta : 0;
+    const standing = !riding && (this.player.onGround || this.wasOnBridge || this.stillFor > 200);
+    if (standing || this.groundFeetY == null) this.groundFeetY = this.player.y;   // height she last stood at
+    // In a jump the screen doesn't move; once she drops below the height she
+    // jumped from (a real fall), or rides a balloon, the camera follows her
+    const falling = this.player.y > this.groundFeetY + 20;
+    const dz = standing ? CAM_DEADZONE_GROUND : (riding || falling) ? CAM_DEADZONE_AIR : CAM_DEADZONE_JUMP;
+    if (dz !== this.camDeadzoneH) {
+      this.camDeadzoneH = dz;
+      // Resize in place: Phaser's setDeadzone() would also snap the view onto
+      // her (a jolt at every take-off / landing); the camera re-centres the
+      // deadzone on itself every frame anyway
+      this.cameras.main.deadzone.setSize(40, dz);
+    }
+
     // Camera look-ahead eases toward the facing direction
     const target = -this.player.facing * CAMERA_LOOKAHEAD;
     this.lookAhead = Phaser.Math.Linear(this.lookAhead, target, 0.04);
     this.cameras.main.followOffset.x = this.lookAhead;
+    this.cameras.main.followOffset.y = (this.cameras.main.height / this.cameras.main.zoom) * CAM_FEET_FRAC;   // follows window resizes
 
     // Fell off → back to the last island stood on. As soon as she has dropped
     // well below it (no long plunge through the forest), with a soft fade

@@ -82,6 +82,16 @@ export const RESUME = {
           title: 'Project One: Logic Gates',
           text: 'My teammates and I built AND, OR and NOT logic gates on a breadboard. We wired each gate by hand and tested how it works.',
           link: { url: 'https://www.youtube.com/watch?v=x8UsmFHUHb0', label: '▶ Watch the video' },
+          // Its node card shows this layout: breadboard picture + team, the gates, the video button
+          showcase: {
+            art: 'breadboard',
+            team: '4-Person Team Project',
+            gates: [
+              { gate: 'and', name: 'AND Gate', status: 'Built & Tested' },
+              { gate: 'or', name: 'OR Gate', status: 'Built & Tested' },
+              { gate: 'not', name: 'NOT Gate', status: 'Built & Tested' },
+            ],
+          },
         },
         {
           title: 'Project Two: Hour of Code',

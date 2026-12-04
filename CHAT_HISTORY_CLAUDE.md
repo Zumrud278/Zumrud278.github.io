@@ -3749,3 +3749,209 @@ Remove the pixel laptop and its `{ }` / IT text, and show the degree as one line
 - **Smaller nodes:** START, EDUCATION, SKILLS and the three PROJECTS islands are smaller, so each one fits comfortably on the screen. The spacing between nodes stays balanced.
 - **Removed:** all the crystals are deleted, and the extras I had added to the Projects islands are gone.
 - **Tests:** all pass.
+
+
+---
+
+## Turn 70 — Project One card redesigned (Logic Gates)
+
+### 👤 You
+
+> Recreate the Project One modal with the same deep-purple cosmic RPG design and golden glowing borders.
+>
+> **Header:**
+> - Top left: Microchip icon, `LEVEL 3`, and `Projects`.
+> - Top right: Crescent moon and close (X) button.
+>
+> **Main panel:**
+>
+> **Title:** `✦ Project One: Logic Gates`
+>
+> **Left side:**
+> - Large illustration of a green breadboard with colorful wires, resistors, and two IC chips.
+> - Below it: Golden team icon and `4-Person Team Project`.
+>
+> **Right side:**
+> Show three logic gates in a vertical list:
+> 1. AND Gate – Built & Tested ✓
+> 2. OR Gate – Built & Tested ✓
+> 3. NOT Gate – Built & Tested ✓
+>
+> Use clear logic gate icons and polished gold checkmarks.
+>
+> **Button:**
+> - Purple rounded button with gold border.
+> - Play icon and `Watch the video`.
+>
+> **Footer:**
+> `Press [Enter] or [Esc] to close`
+>
+> Keep the original modal proportions and layout. Make everything clean, readable, and visually polished. Maintain consistency with the existing RPG theme.
+
+### 🤖 Claude (plan, written first)
+
+Redesign only the PROJECT 1 card, inside the same twilight card frame, size and keycap footer:
+- **Header:** chip icon, "LEVEL 3" and "Projects" on the left; crescent moon and close button on the right.
+- **Title:** "✦ Project One: Logic Gates".
+- **Left column:** a pixel-art green breadboard with colorful wires, resistors and two IC chips, then a gold team icon with "4-Person Team Project".
+- **Right column:** AND, OR and NOT gates, each with its gate symbol, "Built & Tested" and the same gold checkmark used on the EAPP step.
+- **Button:** a purple rounded "Watch the video" button with a gold border and a play icon, opening the same YouTube link.
+
+PROJECT 2 and 3 stay as they are.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **`src/data/resume.js`:** Project One now has a `showcase` entry: `art: 'breadboard'`, `team: '4-Person Team Project'`, and `gates` (AND, OR and NOT, each "Built & Tested"). The title, text and video link are unchanged; the text is still used in the full resume view.
+- **`src/ui/InfoPanel.js`:**
+  - A node card for a single project that has a `showcase` uses the new `renderShowcase()` layout:
+    - the title with a glowing gold ✦
+    - left: the breadboard picture, then the team line
+    - right: the three gate rows
+    - a centered "Watch the video" button below
+  - The header (chip icon, LEVEL 3, Projects, moon, close button) and the keycap footer are the shared twilight ones, so they stay exactly the same.
+  - New drawings in code:
+    - **`breadboardArt()`:** a 64×40 pixel breadboard shown at 3×, with red and blue power rails, hole rows, two black IC chips with silver pins, red, yellow, blue, pink and white jumper wires, two banded resistors and a red LED.
+    - **`gateIcon()`:** smooth gold AND, OR and NOT gate symbols.
+    - **`teamIcon()`:** three gold pixel people with a dark outline.
+    - **Play icon:** gold circle with a triangle.
+  - The EAPP gold checkmark became a shared `goldCheck()`, and each gate row uses it.
+- **`src/ui/infoPanel.css`:**
+  - The card gets a gold glowing border, a slightly taller limit (`min(72vh, 400px)`), the two-column grid, gate rows with dark gold-ringed icon tiles and check circles, the team line and the rounded purple video button with a gold border.
+  - Phones (≤440px wide) get a single column.
+- **Unchanged:** PROJECT 2 and 3, the other cards, the card width and position, and Enter/Esc closing.
+- **Tests:**
+  - projects3 11/11 and panels 28/28. The panels check for Project One now verifies the title, the three gates with checks, the team line and the video link.
+  - card 11/11, media 8/8, enterclose 9/9, revisit 11/11, edgeopen 5/5, educard 14/14, skillscard 24/24.
+  - Checked at 1280×720 and 390×844 with no errors.
+
+</details>
+
+**Done:** the PROJECT 1 card now shows:
+- the chip / LEVEL 3 / Projects header with the moon and close button
+- **✦ Project One: Logic Gates**
+- a pixel-art breadboard with wires, resistors and two IC chips, with a gold team icon and "4-Person Team Project" under it
+- AND, OR and NOT gates, each "Built & Tested" with a gold checkmark
+- a purple, gold-bordered **Watch the video** button with a play icon
+
+It has a gold glowing frame, keeps the same size and twilight style, and still closes with Enter or Esc.
+
+
+---
+
+## Turn 71 — Smaller project cards; realistic breadboard circuit
+
+### 👤 You
+
+> Adjust the project node info panel dimensions. Make the panels slightly smaller and better proportioned to the game screen so they don't cover or block the main character. Keep all content readable and properly spaced.
+>
+> Also, improve the breadboard illustration:
+> - Fix the appearance and placement of the LEDs, resistors, and transistors.
+> - Make each electronic component look realistic and recognizable.
+> - Ensure components are properly connected to the breadboard with correctly placed wires.
+> - Improve the overall details and accuracy of the circuit.
+>
+> Preserve the existing RPG design, colors, functionality, and visual consistency.
+>
+> and consider this in the future too
+
+### 🤖 Claude (plan, written first)
+
+1. **Smaller project cards:** the PROJECT 1, 2 and 3 cards get a little narrower and tighter. In PROJECT 1 the video button moves under the gate list, so the card is shorter. I'll measure every project card's bottom edge against the girl's head on screen so it never covers her.
+2. **Breadboard redrawn as a real circuit:**
+   - power rails with + and − markings
+   - hole strips with the center channel
+   - two 14-pin chips straddling the channel, with VCC and GND wires to the rails
+   - striped resistors with their legs in holes
+   - two domed LEDs with legs and a glow
+   - a TO-92 transistor
+   - jumper wires whose ends sit in the correct holes and columns
+3. **Saved as a standing rule** in memory: cards must never cover the girl, and drawings must look realistic and correctly wired.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Smaller project cards (`src/ui/infoPanel.css`, `src/ui/InfoPanel.js`):**
+  - All three project cards are narrower (460 → 430px) and tighter (13px text, smaller padding).
+  - PROJECT 1 is shorter: the "Watch the video" button moved under the gate list in the right column. The breadboard is 160×112 and the gate rows, icons and checks are slightly smaller.
+  - Heights at 1280×720: PROJECT 1 is 278px, PROJECT 2 is 226px, PROJECT 3 is 208px, with no scrolling.
+- **The real cause of "the card covers her" (`src/scenes/GameScene.js`):**
+  - On the higher PROJECTS level, the camera's tall vertical deadzone let her settle near the top of the screen after climbing the bridge, right under the card.
+  - The camera now keeps her feet about 15% of the view height below the screen center (92 world px at 720p, lower on tall phone screens), and this follows window resizes.
+  - The deadzone is small while she stands on an island or bridge or sits still, so the view always eases back to the same height. It stays tall in the air and on balloons, so jumps still don't bob the view.
+- **Measured (new `clearance` test, 12/12):** standing on PROJECT 1, 2 and 3 at 1280×720, 1366×768, 1920×1080 and 390×844, each card's bottom edge stays above her head and nothing scrolls. For example, at 1280×720 PROJECT 1's card ends at 290px and her head starts at 316px.
+- **Also checked:** the Education, Skills and Achievements cards at 1280×720 and 390×844 all stay clear of her.
+- **Breadboard redrawn as a working circuit (`breadboardArt()`, 80×56 pixel grid at 2×):**
+  - **Board:** two power rails with red + and blue − stripes and holes in groups of five, terminal rows a–e and f–j, and the center channel.
+  - **U1, U2:** 14-pin logic chips straddling the channel, with silver pins in rows e and f, a pin-1 notch and dot, and a printed part number. Each has a red VCC wire to + and a black GND wire to −.
+  - **U1 inputs:** tied HIGH (green wire) and LOW (purple wire).
+  - **Yellow wire:** U1 output to U2 input.
+  - **R1 (orange-orange-brown, 330 Ω):** from U2's output column to the red LED D1. D1's cathode goes to − with a black wire.
+  - **R2:** a brown-black-red resistor across U1's lower pins.
+  - **Q1 (TO-92 transistor):** drawn as the classic "D" shape with three legs (E, B, C). Its base is driven from U2 (blue wire), its emitter goes to −, and its collector switches the green LED D2 (orange wire). D2's anode goes to the bottom + rail.
+  - **LEDs:** domed, with a rim, a highlight and two legs of different lengths.
+  - **Wires:** jumper wires have silver tips in real holes and darker insulation at the ends.
+- **Memory:** saved "cards must never cover the girl; drawings must be realistic and correctly wired" as a standing rule for future work.
+- **Tests (all pass):**
+  - clearance 12/12, intro 8/8, projects3 11/11, explore 15/15, roundtrip 5/5, ridedown 15/15, place 14/14, revisit 11/11, edgeopen 5/5, t50 12/12.
+  - panels 28/28, card 11/11, media 8/8, enterclose 9/9, educard 14/14, skillscard 24/24, hudtl 18/18, idle 4/4.
+
+</details>
+
+**Done:**
+- **Smaller cards:** the project cards are a little smaller, and the camera now always keeps her below the cards on every node, so they no longer cover her. Measured at four screen sizes, including a phone.
+- **Breadboard:** it is now a real, correctly wired circuit: two logic chips with power and ground wires, striped resistors, a red and a green LED, a TO-92 transistor, and jumper wires that go into the right holes.
+- **For the future:** I've saved this as a standing rule.
+
+
+---
+
+## Turn 72 — Stable camera while jumping
+
+### 👤 You
+
+> Fix the camera movement during jumping. Previously, the character's jumping animation worked correctly, but now the entire screen moves unnecessarily when she jumps. Keep the camera stable and prevent unwanted screen scrolling or shaking. Only move the camera when genuinely necessary for following the character's overall progress. Preserve the existing jumping animation and game physics.
+
+### 🤖 Claude (plan, written first)
+
+Last turn's camera change keeps her at a fixed height while she stands, but it left too little room above her, so every jump pulled the screen up and back down. The fix:
+- While she's in the air from a normal jump, the screen stays still vertically.
+- The camera only moves vertically when she lands at a new height (bridges, other levels), falls far, or rides a balloon.
+- The jump itself, the physics and the animation stay exactly the same.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Cause 1:**
+  - Last turn the vertical deadzone became small while she stands and 140 world px (±70) in the air.
+  - Her full jump rises about 186px, so every jump pulled the view up and back down.
+- **Cause 2:**
+  - The deadzone was switched with Phaser's `setDeadzone()`, which also snaps the camera to re-center on her.
+  - That caused a jolt of about 12px at every take-off and landing.
+- **Fix (`src/scenes/GameScene.js`):**
+  - **Jumping:** while she's in a jump and not below the height she jumped from, the deadzone is 420 world px tall (±210, more than her highest jump), so the screen doesn't move vertically at all.
+  - **Falling:** once she drops below the take-off height (a real fall) or rides a balloon, the normal 140px deadzone applies, so the camera follows.
+  - **Landing:** after landing at a new height, the small standing deadzone eases the view to her usual spot.
+  - **No snap:** the deadzone is resized in place (`camera.deadzone.setSize`) instead of with `setDeadzone()`.
+- **Unchanged:** the jump itself (physics, height, controls, poses), horizontal following and look-ahead, falls and respawn, balloon rides, and keeping the cards clear of her.
+- **Tests (all pass):**
+  - New `jumpcam` 10/10 at 1280×720 and 390×844: a full standing jump, three quick hops and a running jump each move the camera **0px** vertically, and after climbing to PROJECTS the view still follows her to her usual height.
+  - intro 8/8, projects3 11/11, explore 15/15, roundtrip 5/5, ridedown 15/15, place 14/14, revisit 11/11, edgeopen 5/5, t50 12/12.
+  - clearance 12/12 and all other node cards clear of her (6/6).
+  - panels 28/28, card 11/11, enterclose 9/9, idle 4/4.
+
+</details>
+
+**Done:** the screen now stays still when she jumps, whether standing, running or hopping. It only moves when she really changes height: climbing to a new level, falling, or riding the balloon. The jump itself is exactly as before.

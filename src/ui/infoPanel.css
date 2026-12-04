@@ -500,3 +500,93 @@
 @media (prefers-reduced-motion: reduce) {
   .rp-overlay, .rp-panel, .rp-close, .rp-continue { transition: none; }
 }
+
+/* ── Project cards: a little narrower and tighter than the other node
+      cards, so they sit above the girl without covering her ── */
+.rp-overlay.rp-compact.rp-projects { width: min(430px, calc(100vw - 24px)); }
+.rp-projects .rp-panel { font-size: 13px; line-height: 1.4; }
+.rp-projects .rp-body { padding: 6px 12px 2px; }
+.rp-projects .rp-item { padding: 5px 9px 5px 26px; margin-bottom: 4px; }
+.rp-projects .rp-item::before { left: 9px; top: 5px; }
+
+/* ── Project One card (showcase): gold glowing frame, breadboard + team on
+      the left, the logic gates and the video button on the right ── */
+.rp-showcase .rp-panel {
+  max-height: min(64vh, 300px);
+  border-color: rgba(255, 215, 106, 0.95);
+  box-shadow:
+    0 0 0 1px rgba(255, 215, 106, 0.45),
+    0 0 14px rgba(255, 215, 106, 0.5),
+    0 0 34px rgba(201, 160, 255, 0.3),
+    0 14px 40px rgba(8, 2, 26, 0.55),
+    inset 0 0 30px rgba(255, 215, 106, 0.08);
+}
+.rp-showcase .rp-header { border-bottom-color: rgba(255, 215, 106, 0.35); }
+.rp-showcase .rp-body { padding: 6px 12px 2px; }
+.rp-show-title { margin: 0 0 6px; font-size: 14.5px; color: #fff4da; letter-spacing: 0.01em; }
+.rp-show-title::before { content: '✦'; color: #ffd76a; text-shadow: 0 0 8px rgba(255, 215, 106, 0.85); margin-right: 6px; }
+.rp-show-grid { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.rp-show-left { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.rp-show-right { display: flex; flex-direction: column; gap: 6px; }
+.rp-board {
+  padding: 4px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.55);
+  border: 1.5px solid rgba(255, 215, 106, 0.7);
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.22), inset 0 0 12px rgba(201, 160, 255, 0.1);
+  line-height: 0;
+}
+.rp-board-art { display: block; width: 160px; height: 112px; }
+.rp-team { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; color: #ffe7a3; }
+.rp-team svg { flex: none; filter: drop-shadow(1px 0 0 #2a1408) drop-shadow(-1px 0 0 #2a1408) drop-shadow(0 1px 0 #2a1408) drop-shadow(0 -1px 0 #2a1408) drop-shadow(0 0 4px rgba(255, 215, 106, 0.55)); }
+.rp-gates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.rp-gate {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.42);
+  border: 1px solid rgba(233, 205, 255, 0.22);
+  box-shadow: inset 0 0 12px rgba(201, 160, 255, 0.07);
+}
+.rp-gate-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 30px;
+  border-radius: 7px;
+  background: #1c1236;
+  border: 1px solid rgba(255, 215, 106, 0.55);
+}
+.rp-gate-icon svg { width: 38px; height: 24px; filter: drop-shadow(0 0 3px rgba(255, 215, 106, 0.55)); }
+.rp-gate-icon .g { fill: rgba(255, 215, 106, 0.14); }
+.rp-gate-text { display: flex; flex-direction: column; line-height: 1.15; }
+.rp-gate-text b { color: #fff; font-size: 12.5px; }
+.rp-gate-text small { color: #c9b6e4; font-size: 10.5px; }
+.rp-gate-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2a1650;
+  border: 2px solid #e3b44a;
+  box-shadow: 0 0 7px rgba(255, 215, 106, 0.5);
+}
+.rp-link.rp-watch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 1px 0 0;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  border-radius: 11px;
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.3);
+}
+@media (max-width: 440px) {
+  .rp-show-grid { grid-template-columns: 1fr; gap: 7px; }
+  .rp-showcase .rp-panel { max-height: min(70vh, 520px); }
+}
