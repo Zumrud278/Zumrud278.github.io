@@ -15,6 +15,10 @@ export const GRAVITY = 1100;
 // Character size: ~118px tall when standing — sized against the islands,
 // flowers, trophy and castle so she reads as the hero without crowding them.
 export const PLAYER_SCALE = 0.6;
+// The game world is shown this much larger (camera zoom). Art that must stay
+// crisp (the girl, the node islands, signs) is drawn at this resolution and
+// shown at 1/VIEW_ZOOM, so on screen it's still 1 texel = 1 pixel.
+export const VIEW_ZOOM = 1.2;
 
 export const PLAYER = {
   speed: 280,            // max run speed (px/s)
@@ -62,7 +66,20 @@ const LIFT = 700;
 
 // Node x positions are chained so each gap is exactly GAP wide
 // (half-widths = half of each island's walkable top)
-const HALF = { start: 142, education: 119, skills: 119, projects: 120, achievements: 120, rainbow: 136 };
+// Island sizes (art scale). START, EDUCATION, SKILLS and PROJECTS were made
+// smaller so they fit the zoomed view; the half-widths follow from them
+// (walkable top = 78% of the art width — see Island).
+const NODE_SCALE = { start: 1.35, education: 1.45, skills: 1.7, projects: 1.55 };
+const ART_W = { island: 215, island_2: 145, island_3: 122, island_4: 158 };
+const walkHalf = (key, scale) => Math.round((ART_W[key] * scale * 0.78) / 2);
+const HALF = {
+  start: walkHalf('island', NODE_SCALE.start),
+  education: walkHalf('island_2', NODE_SCALE.education),
+  skills: walkHalf('island_3', NODE_SCALE.skills),
+  projects: walkHalf('island_4', NODE_SCALE.projects),
+  achievements: 120,
+  rainbow: 136,
+};
 const X0 = 240;
 const X1 = X0 + HALF.start + GAP + HALF.education;
 const X2 = X1 + HALF.education + GAP + HALF.skills;
@@ -70,8 +87,8 @@ const X3 = X2 + HALF.skills + GAP + HALF.projects;
 // PROJECTS is several nodes in a row (one per project): the extra ones sit
 // after it, each a bridge + an island; ACHIEVEMENTS moves right by that much
 const PROJECT_COUNT = RESUME_SECTIONS.projects.splitNodes ? Math.max(1, RESUME_SECTIONS.projects.items.length) : 1;
-export const PROJECT_SUB = { key: 'island_4', scale: 1.6, grassFrac: 0.13, bridge: 190, labels: RESUME_SECTIONS.projects.nodeLabels || [] };
-const SUB_WALK = 158 * PROJECT_SUB.scale * 0.78;            // walkable width of an extra project island
+export const PROJECT_SUB = { key: 'island_4', scale: NODE_SCALE.projects, grassFrac: 0.13, bridge: 235, labels: RESUME_SECTIONS.projects.nodeLabels || [] };
+const SUB_WALK = ART_W.island_4 * PROJECT_SUB.scale * 0.78;            // walkable width of an extra project island
 const PROJECT_EXTRA = (PROJECT_COUNT - 1) * (PROJECT_SUB.bridge + Math.ceil(SUB_WALK));
 export const PROJECT_NODES = PROJECT_COUNT;
 const X4 = X3 + HALF.projects + PROJECT_EXTRA + GAP + HALF.achievements;
@@ -80,10 +97,10 @@ const X5 = X4 + HALF.achievements + GAP + HALF.rainbow;
 export const WORLD_WIDTH = BASE_WORLD_WIDTH + PROJECT_EXTRA;
 
 export const ISLANDS = [
-  { id: 'start', label: 'START', hudName: 'Start', icon: 'star', x: X0, surfaceY: GROUND,            key: 'island',        scale: 1.7,  grassFrac: 0.24 },
-  { ...fromResume('education'),                                   x: X1, surfaceY: GROUND,            key: 'island_2',      scale: 1.8,   grassFrac: 0.2  },
-  { ...fromResume('skills'),                                      x: X2, surfaceY: GROUND,            key: 'island_3',      scale: 2.15, grassFrac: 0.2  },
-  { ...fromResume('projects'),                                    x: X3, surfaceY: GROUND - STEP,     key: 'island_4',      scale: 1.95, grassFrac: 0.13 },
+  { id: 'start', label: 'START', hudName: 'Start', icon: 'star', x: X0, surfaceY: GROUND,            key: 'island',        scale: NODE_SCALE.start,     grassFrac: 0.24 },
+  { ...fromResume('education'),                                   x: X1, surfaceY: GROUND,            key: 'island_2',      scale: NODE_SCALE.education, grassFrac: 0.2  },
+  { ...fromResume('skills'),                                      x: X2, surfaceY: GROUND,            key: 'island_3',      scale: NODE_SCALE.skills,    grassFrac: 0.2  },
+  { ...fromResume('projects'),                                    x: X3, surfaceY: GROUND - STEP,     key: 'island_4',      scale: NODE_SCALE.projects,  grassFrac: 0.13 },
   { ...fromResume('achievements'),                                x: X4, surfaceY: GROUND - STEP - LIFT, key: 'trophy_island', scale: 1.7,  grassFrac: 0.44, labelAbove: 245 },
 ];
 

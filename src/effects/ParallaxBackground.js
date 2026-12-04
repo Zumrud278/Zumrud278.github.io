@@ -151,7 +151,7 @@ export class ParallaxBackground {
   }
 
   update(scrollX, scrollY) {
-    const cam = this.scene.cameras.main;
+    const cam = this.scene.bgCam || this.scene.cameras.main;   // screen-sized background camera
     this.fit(cam.width, cam.height);
     const altitude = 1 - scrollY / this.maxScrollY;
     this.highSky.setAlpha(Phaser.Math.Clamp((altitude - 0.3) / 0.6, 0, 1) * 0.7);

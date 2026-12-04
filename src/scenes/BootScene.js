@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, PLAYER_SCALE, BALLOON, ISLANDS } from '../utils/constants.js';
+import { COLORS, PLAYER_SCALE, BALLOON, ISLANDS, PROJECT_SUB, VIEW_ZOOM } from '../utils/constants.js';
 import { prescaleTexture, polishTexture } from '../utils/textureQuality.js';
 
 const CHARACTER_KEYS = ['idle', 'jump', 'fall', 'land', 'celebrate', 'float', 'run_1', 'run_2', 'run_3'];
@@ -156,14 +156,22 @@ export class BootScene extends Phaser.Scene {
     // Blink frame (eyes closed) for her idle life on the rainbow island
     if (!this.missing.includes('idle')) {
       makeBlinkTexture(this);
-      prescaleTexture(this, 'idle_blink', PLAYER_SCALE);
+      prescaleTexture(this, 'idle_blink', PLAYER_SCALE * VIEW_ZOOM);
     }
     CHARACTER_KEYS.forEach((key) => {
-      prescaleTexture(this, key, key === 'float' ? BALLOON.floatScale : PLAYER_SCALE);
+      prescaleTexture(this, key, (key === 'float' ? BALLOON.floatScale : PLAYER_SCALE) * VIEW_ZOOM);
     });
 
     // Level nodes: polished copies of the original island pictures
-    ISLANDS.forEach((cfg) => polishTexture(this, cfg.key, cfg.scale, `node_${cfg.id}`));
+    // (drawn at the zoomed resolution — see VIEW_ZOOM — and shown at 1/VIEW_ZOOM)
+    ISLANDS.forEach((cfg) => polishTexture(this, cfg.key, cfg.scale * VIEW_ZOOM, `node_${cfg.id}`));
+    // PROJECT 2, 3 …: the same polished treatment as PROJECT 1, at their size
+    polishTexture(this, PROJECT_SUB.key, PROJECT_SUB.scale * VIEW_ZOOM, 'node_project_sub');
+    // Smooth sign icons, drawn once at their sign size (30px) × VIEW_ZOOM
+    ['star', 'education', 'skills', 'projects', 'trophy'].forEach((key) => {
+      if (this.missing.includes(key) || !this.textures.exists(key)) return;
+      prescaleTexture(this, key, (30 * VIEW_ZOOM) / this.textures.get(key).getSourceImage().height, `sign_icon_${key}`);
+    });
 
     this.scene.start('Game');   // no start page: straight into the game
   }

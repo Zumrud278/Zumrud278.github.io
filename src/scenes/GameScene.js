@@ -7,6 +7,7 @@ import {
   ROUTE,
   PROJECT_SUB,
   PROJECT_NODES,
+  VIEW_ZOOM,
 } from '../utils/constants.js';
 import { Player } from '../entities/Player.js';
 import { Island } from '../entities/Island.js';
@@ -18,6 +19,7 @@ import { GuideCoins } from '../effects/GuideCoins.js';
 import { ParallaxBackground } from '../effects/ParallaxBackground.js';
 import { RainbowDestination } from '../effects/RainbowDestination.js';
 import { Scenery } from '../effects/Scenery.js';
+import { decorateNode } from '../effects/NodeDecor.js';
 
 // Index used for the rainbow island in island-changed events
 export const DESTINATION_INDEX = ISLANDS.length;
@@ -49,6 +51,9 @@ export class GameScene extends Phaser.Scene {
 
     // ── The route between nodes: bridges, stepping-stone rocks, jump gaps ──
     this.buildRoute();
+
+    // ── Node details: rim light and light motes (EDUCATION, SKILLS) ──
+    this.islands.forEach((isl) => { if (isl.id === 'education' || isl.id === 'skills') decorateNode(this, isl, isl.id); });
 
     // ── Environment depth & atmosphere (visual only: forest layers, glows, spores) ──
     this.scenery = new Scenery(this, [...this.islands, ...this.rocks, this.destination.island]
@@ -131,8 +136,8 @@ export class GameScene extends Phaser.Scene {
     // a horizontal look-ahead shows more of where she's heading.
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-    cam.setZoom(1);
-    cam.startFollow(this.player, true, 0.1, 0.08, 0, 60);
+    cam.setZoom(VIEW_ZOOM);   // world shown larger (HUD and cards are separate, not zoomed)
+    cam.startFollow(this.player, true, 0.1, 0.08, 0, 15);   // she sits a little below centre (zoomed view)
     cam.setDeadzone(40, 140);
     cam.fadeIn(400, 30, 15, 60);
     this.lookAhead = 0;
@@ -145,16 +150,59 @@ export class GameScene extends Phaser.Scene {
     this.idleLife = new IdleLife(this, this.player);   // blinks, breathing, reactions there
     this.restarting = false;
 
+    this.setupBackgroundCamera();
+
     // ── UI overlay (level indicator, buttons, instructions) ──
     this.scene.launch('UI');
+  }
+
+  /**
+   * The world is zoomed (VIEW_ZOOM) but the sky, the parallax forest strips,
+   * the vignette and the foreground ferns are laid out for the screen at
+   * zoom 1. They are drawn by their own unzoomed camera, behind the world
+   * camera: everything with a scroll factor below 1 goes to it, the rest
+   * (and anything created later) is drawn by the main, zoomed camera.
+   * Camera fades on the main camera still cover the whole screen.
+   */
+  setupBackgroundCamera() {
+    const main = this.cameras.main;
+    const bg = this.cameras.add(0, 0, main.width, main.height, false, 'background');
+    const list = this.cameras.cameras;
+    list.splice(list.indexOf(bg), 1);
+    list.unshift(bg);                        // rendered first, under the world
+    this.bgCam = bg;
+    this.children.list.forEach((o) => {
+      if (o.scrollFactorX < 1 || o.scrollFactorY < 1) main.ignore(o);
+      else bg.ignore(o);
+    });
+    const onAdded = (o) => bg.ignore(o);
+    this.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, onAdded);
+    const onResize = (size) => bg.setSize(size.width, size.height);
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.ADDED_TO_SCENE, onAdded);
+      this.scale.off(Phaser.Scale.Events.RESIZE, onResize);
+    });
+    this.syncBackgroundCamera();
+  }
+
+  // Background camera = the screen-sized view whose left/bottom edges match
+  // the zoomed world view (so at the ground row it's exactly where it was)
+  syncBackgroundCamera() {
+    const cam = this.cameras.main;
+    const bg = this.bgCam;
+    const z = cam.zoom;
+    bg.scrollX = cam.scrollX + (cam.width * (1 - 1 / z)) / 2;
+    bg.scrollY = cam.scrollY + (cam.height * (1 + 1 / z)) / 2 - bg.height;
   }
 
   update(time, delta) {
     if (!this.player?.active) return;
 
-    const cam = this.cameras.main;
-    this.background.update(cam.scrollX, cam.scrollY);
-    this.scenery.update(cam.scrollX, cam.scrollY);
+    this.syncBackgroundCamera();
+    const bgCam = this.bgCam;
+    this.background.update(bgCam.scrollX, bgCam.scrollY);
+    this.scenery.update(bgCam.scrollX, bgCam.scrollY);
 
 
     // While a resume panel is open, she stands still (keys are ignored)
@@ -203,7 +251,7 @@ export class GameScene extends Phaser.Scene {
     // fall) is equally smooth at any frame rate — Phaser applies the lerp
     // once per drawn frame, so a fixed value judders when frames are uneven
     const k = Math.min(delta, 100) / (1000 / 60);
-    cam.setLerp(1 - Math.pow(1 - 0.1, k), 1 - Math.pow(1 - 0.08, k));
+    this.cameras.main.setLerp(1 - Math.pow(1 - 0.1, k), 1 - Math.pow(1 - 0.08, k));
 
     // Camera look-ahead eases toward the facing direction
     const target = -this.player.facing * CAMERA_LOOKAHEAD;
@@ -258,6 +306,7 @@ export class GameScene extends Phaser.Scene {
             key: PROJECT_SUB.key, scale: PROJECT_SUB.scale, grassFrac: PROJECT_SUB.grassFrac,
             x: from + PROJECT_SUB.bridge + subHalf, surfaceY: a.surfaceY,
             label: PROJECT_SUB.labels[k] || `PROJECT ${k + 1}`, icon: 'projects',
+            polished: 'node_project_sub',
           }, a.index);                                   // part of the PROJECTS level
           sub.projectItem = k;
           this.bridges.push(new Bridge(this, { x: from, y: a.surfaceY }, { x: sub.collider.body.left, y: a.surfaceY }));

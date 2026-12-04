@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PLAYER, PLAYER_SCALE, BALLOON } from '../utils/constants.js';
+import { PLAYER, PLAYER_SCALE, BALLOON, VIEW_ZOOM } from '../utils/constants.js';
 
 // Unscaled physics body (the character art is ~140×200).
 // FEET_PAD = transparent rows under the boots in every pose image.
@@ -18,7 +18,9 @@ const FOOT_SINK = 5;
 // made her slide sideways by up to ~14px whenever the pose changed.
 // Pose images are pre-scaled at boot to their in-game size (see BootScene):
 // the float pose by BALLOON.floatScale, every other pose by PLAYER_SCALE
-export const texScale = (key) => (key === 'float' ? BALLOON.floatScale : PLAYER_SCALE);
+// (× VIEW_ZOOM: drawn at the zoomed resolution, shown at scale 1/VIEW_ZOOM)
+export const texScale = (key) => (key === 'float' ? BALLOON.floatScale : PLAYER_SCALE) * VIEW_ZOOM;
+export const PLAYER_SPRITE_SCALE = 1 / VIEW_ZOOM;
 
 export const POSE_ANCHOR_X = {
   idle: 0.645,
@@ -49,7 +51,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // Feet-anchored origin: poses have different heights, so anchoring at
     // the bottom keeps her boots on the grass whenever the pose changes.
     this.setOrigin(0.5, 1);
-    this.setScale(1);   // pose textures are pre-scaled to their in-game size (BootScene)
+    this.setScale(PLAYER_SPRITE_SCALE);   // pose textures are pre-scaled (BootScene) at the zoomed size
     this.setDepth(10);
     this.setCollideWorldBounds(true);
 

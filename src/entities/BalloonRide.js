@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { PLAYER_SPRITE_SCALE } from './Player.js';
 import { BALLOON, BALLOON_RIDE } from '../utils/constants.js';
 
 /**
@@ -161,7 +162,7 @@ export class BalloonRide {
     p.facing = this.facing;
     p.setTexture('float');
     p.pose = 'float';
-    p.setScale(1);   // the float pose texture is pre-scaled to its in-game size
+    p.setScale(PLAYER_SPRITE_SCALE);   // the float pose texture is pre-scaled to its in-game size
     p.alignBody();
 
     // The bouquet comes off the post into her hand
@@ -189,7 +190,7 @@ export class BalloonRide {
 
     p.body.setAllowGravity(true);
     p.body.setVelocity(0, 0);
-    p.setScale(1);
+    p.setScale(PLAYER_SPRITE_SCALE);
     p.pose = null;
     p.setPose('idle');
 
@@ -329,7 +330,7 @@ export class BalloonRide {
     this.holding = false;
     this.attached = false;
     this.player.body.setAllowGravity(true);
-    this.player.setScale(1);
+    this.player.setScale(PLAYER_SPRITE_SCALE);
     this.player.pose = null;
     this.player.setPose('idle');
     this.scene.tweens.killTweensOf(this.bouquet);

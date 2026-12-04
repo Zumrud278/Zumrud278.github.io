@@ -478,7 +478,8 @@
   border: 2px solid rgba(154, 146, 173, 0.55);
   background: #1c1236;
 }
-.rp-step--done .rp-dot { background: linear-gradient(180deg, #ffe08a, #e0a830); border-color: #fff1c4; box-shadow: 0 0 8px rgba(255, 215, 106, 0.55); }
+.rp-step--done .rp-dot { background: #2a1650; border-color: #e3b44a; box-shadow: 0 0 7px rgba(255, 215, 106, 0.5); }
+.rp-check { display: block; filter: drop-shadow(0 0 2px rgba(255, 215, 106, 0.65)); }
 .rp-step--current .rp-dot { border-color: #ffd76a; background: #2a1650; box-shadow: 0 0 10px rgba(255, 215, 106, 0.8), 0 0 18px rgba(255, 215, 106, 0.35); }
 .rp-step-star { width: 18px; height: 18px; filter: drop-shadow(0 0 4px rgba(255, 215, 106, 0.9)); }
 .rp-step--locked .rp-dot { opacity: 0.85; }

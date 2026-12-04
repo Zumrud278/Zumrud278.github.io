@@ -170,7 +170,29 @@ export class InfoPanel {
       const rects = cells.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1"/>`).join('');
       return `<svg viewBox="0 0 9 9" width="${size}" height="${size}" shape-rendering="crispEdges" fill="${color}" aria-hidden="true">${rects}</svg>`;
     };
-    const CHECK = px([[7, 1], [7, 2], [6, 3], [6, 4], [5, 5], [4, 6], [3, 6], [2, 5], [1, 4], [1, 3], [8, 0], [2, 4], [3, 5], [4, 5], [5, 4], [6, 2]], '#1a0f2e', 13);
+    // Gold pixel checkmark on a 9×9 grid (2px cells): a 2-cell-thick stroke,
+    // light gold on top, deeper gold below, wrapped in a dark outline
+    const checkIcon = () => {
+      const top = [[1, 4], [2, 5], [3, 6], [4, 5], [5, 4], [6, 3], [7, 2]];
+      const low = top.map(([x, y]) => [x, y + 1]);
+      const filled = new Set([...top, ...low].map(([x, y]) => `${x},${y}`));
+      const edge = new Set();
+      filled.forEach((k) => {
+        const [x, y] = k.split(',').map(Number);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const n = `${x + dx},${y + dy}`;
+          if (!filled.has(n) && x + dx >= 0 && x + dx <= 8 && y + dy >= 0 && y + dy <= 8) edge.add(n);
+        });
+      });
+      const cells = (list, color) => list.map((k) => { const [x, y] = k.split(','); return `<rect x="${x}" y="${y}" width="1" height="1" fill="${color}"/>`; }).join('');
+      return `<svg class="rp-check" viewBox="0 1 9 8" width="18" height="16" shape-rendering="crispEdges" aria-hidden="true">`
+        + cells([...edge], '#2a1408')
+        + cells(low.map(([x, y]) => `${x},${y}`), '#e3a52c')
+        + cells(top.map(([x, y]) => `${x},${y}`), '#ffe58f')
+        + cells(['7,2'], '#fff7d6')
+        + '</svg>';
+    };
+    const CHECK = checkIcon();
     const LOCK = px([[3, 0], [4, 0], [5, 0], [2, 1], [6, 1], [2, 2], [6, 2], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3],
       [1, 4], [2, 4], [3, 4], [5, 4], [6, 4], [7, 4], [1, 5], [2, 5], [3, 5], [5, 5], [6, 5], [7, 5], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7]], '#9a92ad', 12);
     const stepHtml = steps.map((s) => {

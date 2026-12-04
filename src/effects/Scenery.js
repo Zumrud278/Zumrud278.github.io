@@ -155,7 +155,7 @@ export class Scenery {
 
   /** Called every frame with the camera scroll. */
   update(scrollX, scrollY) {
-    const cam = this.scene.cameras.main;
+    const cam = this.scene.bgCam || this.scene.cameras.main;   // screen-sized background camera
     this.fit(cam.width, cam.height);
     const below = this.viewH - GAME_HEIGHT;            // extra view height below the 720 design
     const climbed = WORLD_HEIGHT - this.viewH - scrollY; // 0 at the ground row, grows as she climbs

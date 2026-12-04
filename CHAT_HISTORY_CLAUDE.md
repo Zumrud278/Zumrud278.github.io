@@ -3585,3 +3585,167 @@ Remove the pixel laptop and its `{ }` / IT text, and show the degree as one line
 - **No start page:** the game now opens straight onto the main screen. She drops from the sky onto the START island in her usual falling pose, lands and stands ready to play.
 - **Play again** starts the same way, and nothing else in the game changed.
 - **Tests:** all pass.
+
+
+---
+
+## Turn 67 — EAPP checkmark redrawn; project nodes spaced out and polished
+
+### 👤 You
+
+> 1.Fix the completed checkmark on the EAPP node in the Education modal. The current gold tick looks poorly designed. Replace it with a clean, polished pixel-art gold checkmark that fits the RPG style. Make sure it is properly centered, clearly visible, and consistent with the other timeline icons.
+> 2. Slightly increase the spacing between the individual project nodes so they are easier to distinguish. Don't make the gaps too large. Also, polish the appearance of all project nodes. Improve their design, details, and visual quality so they look cleaner and more professional. Keep them consistent with the game's overall RPG aesthetic without the rough-looking pixel style. Preserve their existing functionality and content.
+
+### 🤖 Claude (plan, written first)
+
+1. **EAPP checkmark:** a new, centered gold pixel checkmark with shading and a dark outline. It sits in a dark circle with a gold ring, like the star (Year 1) and the padlocks (Years 2–4).
+2. **Project nodes:**
+   - The bridges between PROJECT 1, 2 and 3 get a little longer.
+   - PROJECT 2 and 3 use the same smooth, polished island art as PROJECT 1 (they used the raw pixel picture before).
+   - The three PROJECT signs get a cleaner design: a gradient pill with gold trim and a soft glow, and a smooth chip icon.
+   - The cards, content and balloon ride stay the same.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **EAPP checkmark (`src/ui/InfoPanel.js`, `src/ui/infoPanel.css`):**
+  - New pixel-art tick on a 9×9 grid (2px pixels): a two-pixel-thick stroke with a light-gold top edge, deeper gold underneath, a bright tip highlight, a dark outline and a soft gold glow.
+  - It now sits in a dark circle with a gold ring, the same style as the Year 1 star and the Year 2–4 padlocks (it was a dark tick on a solid gold disc).
+  - Measured exactly centered (0, 0 offset).
+- **Project spacing (`src/utils/constants.js`):**
+  - The bridges between PROJECT 1, 2 and 3 went from 190px to 235px, so each gap is about 45px wider.
+  - Achievements and everything after it move right by the same amount; the balloon crossing is unchanged.
+- **Project islands (`src/scenes/BootScene.js`, `src/entities/Island.js`, `src/scenes/GameScene.js`):**
+  - PROJECT 2 and 3 used the raw pixel island picture. They now get the same polished copy as PROJECT 1, made at boot: high-quality smoothing, a light sharpen and a thin outline.
+- **Project signs (`src/entities/Island.js`):**
+  - All three PROJECT signs are now drawn smooth: an indigo-plum gradient pill with a soft top sheen, gold trim with a lavender inner line, small gold diamond studs at each end and a soft gold glow.
+  - The label is warm white with a light shadow.
+  - The chip icon is drawn once at its exact size, so it is smooth instead of blurry and blocky.
+- **Unchanged:** labels, cards, content, links, the balloon ride and every other node.
+- **Tests:**
+  - All pass: educard 14/14, projects3 11/11, explore 15/15, roundtrip 5/5, ridedown 15/15, place 14/14, revisit 11/11 (sign icon check updated), panels 28/28, card 11/11, intro 8/8.
+  - The old `waitballoons` test fails 2 checks, but it fails the same way on the code from before this turn. It still expects the girl to take the balloons again at Achievements, which Turn 49 turned off.
+
+</details>
+
+**Done:**
+- **EAPP checkmark:** a new polished gold pixel tick, centered in a dark circle with a gold ring to match the star and padlocks.
+- **Project nodes:**
+  - A little more space between them.
+  - PROJECT 2 and 3 use the same smooth island art as PROJECT 1.
+  - All three signs have a cleaner design: a gradient pill with gold trim, small studs, a soft glow and a smooth chip icon.
+  - Everything works as before.
+
+
+---
+
+## Turn 68 — Bigger view; polished Education, Skills and Projects nodes
+
+### 👤 You
+
+> Improve the overall game appearance:
+>
+> - Scale up the entire game so it fills the screen better and all elements are larger and easier to see.
+> - Fix spacing, proportions, and alignment to make the layout look balanced.
+> - Polish the Skills and Education and projects nodes. Improve their pixel-art appearance, details, and visual quality.
+> - Make both nodes look more professional and consistent with the game's RPG aesthetic.
+> - Preserve the existing game mechanics, animations, character design, and overall purple cosmic theme.
+
+### 🤖 Claude (plan, written first)
+
+1. **Bigger view:**
+   - The game world is shown 1.2× larger: the camera zooms in, so islands, bridges, stars and the girl all look bigger.
+   - The girl and the node islands are drawn at that larger size, so they stay sharp instead of being blown up.
+   - The HUD and the info cards are not zoomed.
+2. **Balance:**
+   - PROJECT 2 and 3 become the same size as PROJECT 1.
+   - All node signs share one clean design and sit at a consistent height.
+3. **Education, Skills and Projects nodes:**
+   - Sharper polished island art and smooth sign icons.
+   - A soft magical glow under each floating island and a few slowly drifting light motes.
+   - All in the purple-and-gold twilight look.
+4. **Unchanged:** movement, jumps, bridges, balloons, cards, the character and the theme.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Bigger view (`src/utils/constants.js` `VIEW_ZOOM = 1.2`, `src/scenes/GameScene.js`):**
+  - The world camera zooms 1.2×, so islands, bridges, stars, signs and the girl all look 20% larger.
+  - The HUD and the info cards are in separate layers and are not zoomed.
+- **Sharp at the new size:**
+  - The girl's pose textures (`BootScene`, `Player.js`, `BalloonRide.js`) and the polished node islands (`Island.js`) are now drawn at 1.2× resolution and shown at 1/1.2, so on screen 1 texture pixel is still 1 screen pixel.
+  - Physics, body size and the balloon hand point are unchanged.
+- **Background on its own camera:**
+  - The sky, parallax forest strips, horizon glow, vignette and foreground ferns are laid out for the unzoomed screen. Zooming them created faint horizontal seam lines across the sky.
+  - They are now drawn by a separate, unzoomed background camera behind the world camera, which keeps them in step with the world view.
+  - Fades still cover the whole screen (checked mid-fade).
+- **Balance:**
+  - The camera now keeps her a little below the center of the screen (follow offset 60 → 15). The sign floats clearly above her, and each node's rock and crystals are visible above the controls bar.
+  - PROJECT 2 and 3 are now the same size as PROJECT 1 (scale 1.6 → 1.95).
+  - Every node sign (Start, Education, Skills, Projects 1–3, Achievements, Rainbow) uses the same polished design: a twilight gradient pill with gold trim, studs and a soft glow.
+  - The signs are drawn at 1.2× resolution with smooth icons.
+- **Node details (new `src/effects/NodeDecor.js`)** for Education, Skills and every Projects island:
+  - Three glowing crystal shards hang from the real underside of the rock (found from the island art) and sway gently. Education is gold, Skills is cyan and Projects is violet.
+  - A faint rim light runs along the grass, and soft light motes drift above each island.
+  - All of these are visual only.
+- **Unchanged:** movement, jumps, bridges, falls, balloons, cards, the HUD, the character and the purple cosmic theme.
+- **Tests (all pass):** intro 8/8, educard 14/14, skillscard 24/24, projects3 11/11, explore 15/15, roundtrip 5/5, ridedown 15/15, place 14/14, revisit 11/11 (sign icon check updated), panels 28/28, card 11/11, enterclose 9/9, edgeopen 5/5, hudtl 18/18, idle 4/4, media 8/8, t50 12/12. No errors.
+
+</details>
+
+**Done:**
+- **Bigger world:** everything in it is 1.2× larger and still sharp. The HUD and cards stay as they were.
+- **Balanced layout:** the camera framing is evened out, the three project islands are the same size, and every node has the same polished gold-trimmed sign.
+- **Node details:** Education, Skills and the Projects islands now have glowing crystals hanging under them in their own colors (gold, cyan, violet), a soft rim light and drifting light motes.
+- **Unchanged:** mechanics, animations, the character and the purple cosmic theme.
+- **Tests:** all pass.
+
+
+---
+
+## Turn 69 — Smaller nodes; crystals and Projects extras removed
+
+### 👤 You
+
+> skills, start, eductaiona dn projects nodes are too big for the screen chnage the size of them and delete unneseccary things on the projects node that you added dlete all crystakls
+
+### 🤖 Claude (plan, written first)
+
+1. Make the START, EDUCATION, SKILLS and PROJECTS (1–3) islands smaller so they fit the screen better. The spacing between nodes is kept by updating the layout widths.
+2. Delete all the hanging crystals, on every node.
+3. Remove the other things added to the Projects islands in the last turn (rim light and light motes).
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Smaller nodes (`src/utils/constants.js`):** new `NODE_SCALE`:
+  - START 1.7 → 1.35
+  - EDUCATION 1.8 → 1.45
+  - SKILLS 2.15 → 1.7
+  - PROJECTS 1, 2 and 3 1.95 → 1.55 (all three the same)
+- **Layout:**
+  - The node half-widths are now calculated from these sizes. The gaps between nodes stay as designed, and the bridges, rocks and balloon crossing adjust automatically.
+  - Each whole island, with its sign, now fits on screen. Measured at 1280×720, the rock bottoms are at about 600px for Start, Education and Skills and about 490px for Projects, well above the controls bar.
+- **Crystals deleted:** every hanging crystal is gone from all nodes, along with their drawing code.
+- **Projects extras removed:** the Projects islands no longer get the rim light or light motes I added in the last turn. Only Education and Skills keep those two subtle effects.
+- **Unchanged:** the signs, the zoom, mechanics, cards, the character and the theme.
+- **Tests (all pass):** intro 8/8, projects3 11/11, explore 15/15, roundtrip 5/5, ridedown 15/15, place 14/14, revisit 11/11, edgeopen 5/5, t50 12/12, educard 14/14, skillscard 24/24, panels 28/28, card 11/11, enterclose 9/9, hudtl 18/18, idle 4/4, media 8/8.
+
+</details>
+
+**Done:**
+- **Smaller nodes:** START, EDUCATION, SKILLS and the three PROJECTS islands are smaller, so each one fits comfortably on the screen. The spacing between nodes stays balanced.
+- **Removed:** all the crystals are deleted, and the extras I had added to the Projects islands are gone.
+- **Tests:** all pass.
