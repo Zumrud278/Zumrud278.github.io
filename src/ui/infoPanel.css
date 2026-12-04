@@ -509,8 +509,8 @@
 .rp-projects .rp-item { padding: 5px 9px 5px 26px; margin-bottom: 4px; }
 .rp-projects .rp-item::before { left: 9px; top: 5px; }
 
-/* ── Project One card (showcase): gold glowing frame, breadboard + team on
-      the left, the logic gates and the video button on the right ── */
+/* ── Project One card (showcase): gold glowing frame, team badge, the
+      three logic gates in a row, then the video button ── */
 .rp-showcase .rp-panel {
   max-height: min(64vh, 300px);
   border-color: rgba(255, 215, 106, 0.95);
@@ -525,27 +525,28 @@
 .rp-showcase .rp-body { padding: 6px 12px 2px; }
 .rp-show-title { margin: 0 0 6px; font-size: 14.5px; color: #fff4da; letter-spacing: 0.01em; }
 .rp-show-title::before { content: '✦'; color: #ffd76a; text-shadow: 0 0 8px rgba(255, 215, 106, 0.85); margin-right: 6px; }
-.rp-show-grid { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
-.rp-show-left { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.rp-show-right { display: flex; flex-direction: column; gap: 6px; }
-.rp-board {
-  padding: 4px;
-  border-radius: 9px;
-  background: rgba(16, 8, 40, 0.55);
-  border: 1.5px solid rgba(255, 215, 106, 0.7);
-  box-shadow: 0 0 10px rgba(255, 215, 106, 0.22), inset 0 0 12px rgba(201, 160, 255, 0.1);
-  line-height: 0;
+.rp-show { display: flex; flex-direction: column; gap: 6px; }
+.rp-show-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.rp-show .rp-show-title { margin: 0; }
+.rp-team {
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #ffe7a3;
+  background: rgba(255, 215, 106, 0.12);
+  border: 1px solid rgba(255, 215, 106, 0.55);
 }
-.rp-board-art { display: block; width: 160px; height: 112px; }
-.rp-team { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; color: #ffe7a3; }
-.rp-team svg { flex: none; filter: drop-shadow(1px 0 0 #2a1408) drop-shadow(-1px 0 0 #2a1408) drop-shadow(0 1px 0 #2a1408) drop-shadow(0 -1px 0 #2a1408) drop-shadow(0 0 4px rgba(255, 215, 106, 0.55)); }
-.rp-gates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.rp-gates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .rp-gate {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px 4px 4px;
+  text-align: center;
+  gap: 3px;
+  padding: 5px 4px 4px;
   border-radius: 9px;
   background: rgba(16, 8, 40, 0.42);
   border: 1px solid rgba(233, 205, 255, 0.22);
@@ -555,7 +556,7 @@
   display: grid;
   place-items: center;
   width: 46px;
-  height: 30px;
+  height: 28px;
   border-radius: 7px;
   background: #1c1236;
   border: 1px solid rgba(255, 215, 106, 0.55);
@@ -566,15 +567,19 @@
 .rp-gate-text b { color: #fff; font-size: 12.5px; }
 .rp-gate-text small { color: #c9b6e4; font-size: 10.5px; }
 .rp-gate-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
   background: #2a1650;
   border: 2px solid #e3b44a;
   box-shadow: 0 0 7px rgba(255, 215, 106, 0.5);
 }
+.rp-gate-check .rp-check { width: 12px; height: 11px; }
 .rp-link.rp-watch {
   display: flex;
   align-items: center;
@@ -587,6 +592,123 @@
   box-shadow: 0 0 10px rgba(255, 215, 106, 0.3);
 }
 @media (max-width: 440px) {
-  .rp-show-grid { grid-template-columns: 1fr; gap: 7px; }
+  .rp-show { gap: 5px; }
+  .rp-gates { gap: 4px; }
+  .rp-gate { padding: 4px 3px 3px; }
+  .rp-gate-check { width: 17px; height: 17px; top: 3px; right: 3px; }
+  .rp-gate-icon { height: 26px; }
   .rp-showcase .rp-panel { max-height: min(70vh, 520px); }
 }
+
+/* ── Project Two card (event): school picture with a map pin and
+      the video button on the left; EVENT STATS on the right ── */
+.rp-event-grid { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.rp-event-left { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 148px; }
+.rp-school {
+  position: relative;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.55);
+  border: 1.5px solid rgba(255, 215, 106, 0.7);
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.22);
+  line-height: 0;
+}
+.rp-school-art { display: block; width: 100%; height: auto; border-radius: 6px; image-rendering: pixelated; }
+.rp-pin {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 3px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff4da;
+  background: rgba(28, 18, 54, 0.85);
+  border: 1px solid rgba(255, 215, 106, 0.7);
+}
+.rp-event .rp-link.rp-watch { margin: 0; }
+.rp-event-right { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rp-stats-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd76a;
+  text-shadow: 0 0 6px rgba(255, 215, 106, 0.45);
+}
+.rp-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.rp-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 7px;
+  padding: 1px 7px 1px 1px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.42);
+  border: 1px solid rgba(233, 205, 255, 0.22);
+  box-shadow: inset 0 0 12px rgba(201, 160, 255, 0.07);
+}
+.rp-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 40px;
+  height: 23px;
+  border-radius: 7px;
+  background: #1c1236;
+  border: 1px solid rgba(255, 215, 106, 0.55);
+}
+.rp-stat-icon svg { width: 18px; height: 18px; filter: drop-shadow(0 0 3px rgba(255, 215, 106, 0.55)); }
+.rp-stat-icon.rp-stat-multi svg { width: 12px; height: 12px; }
+.rp-stat-text { color: #fff; font-weight: 700; font-size: 11.5px; line-height: 1.15; }
+.rp-stats-sub { margin: 0; font-size: 11px; font-style: italic; color: #c9b6e4; text-align: center; }
+@media (max-width: 440px) {
+  .rp-event-grid { gap: 7px; }
+  .rp-event-left { width: 132px; gap: 4px; }
+  .rp-event-right { gap: 4px; }
+  .rp-stats { gap: 4px; }
+  .rp-stat { gap: 5px; padding: 2px 5px 2px 2px; }
+  .rp-stat-icon { width: 34px; height: 24px; }
+  .rp-stat-icon svg { width: 16px; height: 16px; }
+  .rp-stat-icon.rp-stat-multi svg { width: 10px; height: 10px; }
+  .rp-stat-text { font-size: 11px; }
+  .rp-pin { font-size: 8.5px; left: 5px; bottom: 5px; }
+  .rp-event .rp-link.rp-watch { padding: 4px 6px; font-size: 11.5px; }
+}
+
+/* ── Project Three card (robot): robot on its track + team badge on the
+      left, three status cards on the right, video button in the footer ── */
+.rp-robot-art { display: block; width: 136px; height: 88px; margin: 0 auto; border-radius: 6px; }   /* exactly 2× the pixel grid: crisp */
+.rp-robot-team { margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.rp-robot-team svg { filter: drop-shadow(0 0 3px rgba(255, 215, 106, 0.55)); }
+.rp-robot-team .rp-team { background: #241444; }
+.rp-status-list { gap: 6px; }
+.rp-status { padding: 4px 8px 4px 4px; }
+.rp-status .rp-stat-icon { height: 30px; }
+.rp-status .rp-stat-icon svg { width: 20px; height: 20px; }
+.rp-status-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.rp-status-text b { color: #ffd76a; font-size: 12.5px; }
+.rp-status-text small { color: #fff; font-size: 11px; }
+.rp-foot-extra:empty { display: none; }
+.rp-foot-has-watch .rp-footer { justify-content: flex-start; gap: 10px; }
+.rp-foot-has-watch .rp-hint { flex: 1; text-align: center; }
+.rp-link.rp-foot-watch { margin: 0; padding: 4px 12px; font-size: 12px; }
+@media (max-width: 440px) {
+  .rp-robot-art { width: 100%; height: auto; }
+  .rp-status-list { gap: 4px; }
+  .rp-status { padding: 3px 5px 3px 3px; }
+  .rp-status .rp-stat-icon { width: 32px; height: 26px; }
+  .rp-status .rp-stat-icon svg { width: 16px; height: 16px; }
+  .rp-status-text b { font-size: 11.5px; }
+  .rp-status-text small { font-size: 10px; }
+  .rp-link.rp-foot-watch { padding: 3px 8px; font-size: 11px; }
+  .rp-foot-has-watch .rp-hint { font-size: 0.72em; }
+}
+/* Project Two: picture + button centred beside the stats (no Location badge) */
+.rp-event:not(.rp-robot) .rp-event-left { align-self: center; }

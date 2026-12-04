@@ -45,127 +45,6 @@ function goldCheck() {
     + '</svg>';
 }
 
-// ── Project One card art (drawn in code) ──
-// A real breadboard circuit, pixel art on an 80×56 grid shown at 2×.
-// Holes sit every 3 units (columns x = 4, 7 … 76). Rows: top power rail
-// (+ y4, − y7), terminal rows a–e (y13…25), the centre channel, rows f–j
-// (y31…43), bottom power rail (− y48, + y51). Each terminal column of five
-// holes is connected, so every part and wire below is placed so the
-// circuit actually works:
-//   U1, U2  14-pin logic chips straddling the channel (pins in rows e / f),
-//           each with a red VCC wire to + and a black GND wire to −
-//   inputs  U1's inputs tied HIGH (green wire to +) and LOW (purple wire to −)
-//   yellow  U1 output → U2 input
-//   R1 + D1 U2 output → 330 Ω resistor → red LED → −
-//   Q1 + D2 U2 output → (blue wire) → transistor base; the transistor
-//           switches the green LED, which is fed from the bottom + rail
-function breadboardArt() {
-  const px = [];
-  const r = (x, y, w, h, c) => px.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
-  const COLS = Array.from({ length: 25 }, (_, k) => 4 + 3 * k);
-
-  // ── board ──
-  r(1, 0, 78, 56, '#24602E');                  // edge
-  r(2, 1, 76, 54, '#3F9E4D');                  // body
-  r(2, 1, 76, 1, '#63C470');                   // top light
-  r(2, 54, 76, 1, '#2F7E3B');
-  r(2, 27, 76, 3, '#2F8040');                  // centre channel
-  r(2, 28, 76, 1, '#24602E');
-  // power rails: + red / − blue stripes, holes in groups of five
-  r(4, 2, 72, 1, '#E0483E'); r(4, 9, 72, 1, '#3E7BE0');
-  r(4, 46, 72, 1, '#3E7BE0'); r(4, 53, 72, 1, '#E0483E');
-  COLS.forEach((x, k) => {
-    if (k % 6 !== 5) [4, 7, 48, 51].forEach((y) => r(x, y, 1, 1, '#1D4A25'));
-    [13, 16, 19, 22, 25, 31, 34, 37, 40, 43].forEach((y) => r(x, y, 1, 1, '#1D4A25'));
-  });
-
-  const metal = '#D3D6E2';
-  // jumper wire along a path of points; both ends sit in holes (silver tips)
-  const wire = (pts, c, dark) => {
-    for (let n = 0; n < pts.length - 1; n++) {
-      const [x1, y1] = pts[n], [x2, y2] = pts[n + 1];
-      r(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1) + 1, Math.abs(y2 - y1) + 1, c);
-    }
-    const [ax, ay] = pts[0], [bx, by] = pts[pts.length - 1];
-    r(ax, ay, 1, 1, metal); r(bx, by, 1, 1, metal);
-    if (dark) {                                 // insulation shading next to the tips
-      const near = (p, q) => [p[0] + Math.sign(q[0] - p[0]), p[1] + Math.sign(q[1] - p[1])];
-      const a2 = near(pts[0], pts[1]), b2 = near(pts[pts.length - 1], pts[pts.length - 2]);
-      r(a2[0], a2[1], 1, 1, dark); r(b2[0], b2[1], 1, 1, dark);
-    }
-  };
-  // 14-pin DIP chip over the channel: pins in rows e (y25) and f (y31)
-  const chip = (k0) => {
-    const x0 = COLS[k0], x1 = COLS[k0 + 6];
-    for (let k = k0; k <= k0 + 6; k++) { r(COLS[k], 25, 1, 2, metal); r(COLS[k], 30, 1, 2, metal); }
-    r(x0 - 1, 26, x1 - x0 + 3, 5, '#1C1B26');
-    r(x0 - 1, 26, x1 - x0 + 3, 1, '#3A3948');   // top edge light
-    r(x0 - 1, 27, 1, 3, '#0E0D15');              // notch (pin-1 end)
-    r(x0 + 1, 29, 1, 1, '#6E6D85');              // pin-1 dot
-    r(x0 + 5, 28, 8, 1, '#4A4960');              // printed part number
-  };
-  // axial resistor between two holes on one row
-  const resistor = (xa, xb, y, bands) => {
-    r(xa, y, xb - xa + 1, 1, metal);
-    const bx = xa + 3, bw = xb - xa - 5;
-    r(bx, y - 1, bw, 3, '#E2C58F');
-    r(bx, y - 1, 1, 1, '#3F9E4D'); r(bx + bw - 1, y - 1, 1, 1, '#3F9E4D');   // rounded ends
-    r(bx, y + 1, 1, 1, '#3F9E4D'); r(bx + bw - 1, y + 1, 1, 1, '#3F9E4D');
-    r(bx + 1, y - 1, bw - 2, 1, '#F2DDB0');                                   // light top
-    bands.forEach(([dx, c]) => r(bx + dx, y - 1, 1, 3, c));
-    r(xa, y, 1, 1, '#A9ACB8'); r(xb, y, 1, 1, '#A9ACB8');                     // leads in the holes
-  };
-  // 5 mm LED seen from above at an angle: dome + rim, two legs into holes
-  const led = (xa, xb, y, body, light) => {
-    const cx = (xa + xb) / 2;
-    r(xa, y - 2, 1, 3, metal); r(xb, y - 3, 1, 4, metal);                    // legs (anode longer)
-    const top = y - 9;
-    r(cx - 1.5, top, 4, 1, body); r(cx - 2.5, top + 1, 6, 4, body);          // dome
-    r(cx - 3, top + 5, 7, 1, body);                                          // rim
-    r(cx - 3, top + 6, 7, 1, 'rgba(0,0,0,0.3)');                             // rim shadow
-    r(cx - 1.5, top + 1, 1, 2, light); r(cx - 0.5, top + 1, 1, 1, '#FFFFFF');   // highlight
-  };
-  // TO-92 transistor seen from above: the classic "D" shape (round back,
-  // flat printed face toward the legs), three legs into one row
-  const transistor = (k0, y) => {
-    const xs = [COLS[k0], COLS[k0 + 1], COLS[k0 + 2]];
-    xs.forEach((x) => r(x, y - 3, 1, 4, metal));
-    const x0 = xs[0] - 1, t = y - 9;           // body: 9 wide, rows t … t+5
-    r(x0 + 2, t, 5, 1, '#1C1B26');
-    r(x0 + 1, t + 1, 7, 1, '#1C1B26');
-    r(x0, t + 2, 9, 3, '#1C1B26');
-    r(x0, t + 5, 9, 1, '#3A3948');              // flat face
-    r(x0 + 3, t + 1, 2, 1, '#4A4960');          // shine on the round back
-    r(x0 + 2, t + 3, 5, 1, '#5A5970');          // printed type number
-  };
-
-  // ── parts ──
-  chip(1);                                      // U1: columns 7…25
-  chip(13);                                     // U2: columns 43…61
-  resistor(13, 25, 37, [[1, '#8B4513'], [2, '#111111'], [3, '#E0483E'], [5, '#D4AF37']]);   // R2 pull-down on U1
-  resistor(58, 70, 13, [[1, '#E67E22'], [2, '#E67E22'], [3, '#8B4513'], [5, '#D4AF37']]);   // R1 330 Ω → D1
-  led(70, 73, 25, '#FF4D5E', '#FFB3BB');   // D1 red: anode col 70, cathode col 73 (row e)
-  transistor(20, 40);                           // Q1: E col 64, B col 67, C col 70
-  led(73, 76, 37, '#3FDC6A', '#B8FFC9');   // D2 green: cathode col 73, anode col 76
-
-  // ── wires (drawn over the parts' columns, ends in holes) ──
-  wire([[25, 4], [25, 13]], '#E8473C', '#A52A22');            // U1 VCC → +
-  wire([[61, 4], [61, 13]], '#E8473C', '#A52A22');            // U2 VCC → +
-  wire([[7, 43], [7, 48]], '#2B2B36', '#14141C');             // U1 GND → −
-  wire([[43, 43], [43, 48]], '#2B2B36', '#14141C');           // U2 GND → −
-  wire([[10, 4], [10, 13]], '#3CCB5A', '#21863A');            // U1 input HIGH
-  wire([[13, 7], [13, 13]], '#A066E8', '#6A3BB0');            // U1 input LOW
-  wire([[16, 19], [16, 11], [46, 11], [46, 19]], '#FFD23F', '#C99A12');   // U1 out → U2 in
-  wire([[73, 13], [73, 7]], '#2B2B36', '#14141C');            // D1 cathode → −
-  wire([[64, 43], [64, 48]], '#2B2B36', '#14141C');           // Q1 emitter → −
-  wire([[55, 40], [55, 45], [67, 45], [67, 43]], '#4FA3FF', '#2C6CC0');   // U2 out → Q1 base
-  wire([[70, 43], [73, 43]], '#FF9F43', '#C46A14');           // Q1 collector → D2 cathode
-  wire([[76, 43], [76, 51]], '#E8473C', '#A52A22');           // D2 anode → bottom +
-
-  return `<svg class="rp-board-art" viewBox="0 0 80 56" width="160" height="112" role="img" aria-label="Breadboard circuit: two logic chips, resistors, LEDs, a transistor and jumper wires">`
-    + `<g shape-rendering="crispEdges">${px.join('')}</g></svg>`;
-}
-
 // Logic gate symbols (smooth gold lines on a dark tile)
 const GATE_PATHS = {
   and: '<path d="M2 9H12M2 19H12M32 14H42"/><path class="g" d="M12 4H21A10 10 0 0 1 21 24H12Z"/>',
@@ -176,23 +55,168 @@ function gateIcon(gate) {
   return `<svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true" fill="none" stroke="#FFD76A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GATE_PATHS[gate] || ''}</svg>`;
 }
 
-// Gold team icon: three people (pixel art on a 21×14 grid, shown at 2×) —
-// the one in the middle a little taller and brighter, each with a dark outline
-function teamIcon() {
-  const fill = [];
-  const r = (x, y, w, h, c) => fill.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
-  const person = (x, y, s, c, hi) => {      // x,y = top-left of the head; s = head size
-    r(x + 1, y, s - 2, 1, c); r(x, y + 1, s, s - 2, c); r(x + 1, y + s - 1, s - 2, 1, c);   // round head
-    r(x + 1, y + 1, 1, 1, hi);
-    const bx = x - 1, bw = s + 2, by = y + s + 1;
-    r(bx + 1, by, bw - 2, 1, c); r(bx, by + 1, bw, 13 - by, c);                          // shoulders + body
-    r(bx + 1, by + 1, 1, 2, hi);
-  };
-  person(1, 4, 4, '#D99A2B', '#F2C25A');
-  person(16, 4, 4, '#D99A2B', '#F2C25A');
-  person(8, 1, 5, '#FFD76A', '#FFF1C4');
-  return `<svg class="rp-team-icon" viewBox="0 0 21 14" width="42" height="28" shape-rendering="crispEdges" aria-hidden="true">${fill.join('')}</svg>`;
+// ── Project Two card art (drawn in code) ──
+// Dashca Village Secondary School in Gabala, pixel art on an 80×48 grid
+// shown at 2×: snow-capped Greater Caucasus peaks, green hills, a
+// two-storey brown school, trees and a path.
+function schoolArt() {
+  const px = [];
+  const r = (x, y, w, h, c) => px.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+  // sky
+  r(0, 0, 80, 6, '#8FCBEE'); r(0, 6, 80, 6, '#A9D8F2'); r(0, 12, 80, 14, '#C6E6F7');
+  r(9, 4, 5, 1, '#FFFFFF'); r(8, 5, 8, 1, '#FFFFFF'); r(62, 7, 6, 1, '#FFFFFF'); r(60, 8, 9, 1, '#FFFFFF');   // clouds
+  // mountains: one column at a time, snow on the high peaks
+  const peaks = [[10, 9], [27, 4], [45, 7], [66, 3], [80, 10]];
+  for (let x = 0; x < 80; x++) {
+    let top = 30, left = false;
+    peaks.forEach(([pxx, py]) => { const t = py + Math.abs(x - pxx); if (t < top) { top = t; left = x < pxx; } });
+    r(x, top, 1, 28 - top, left ? '#8E9DC0' : '#7486AD');
+    if (top < 11) r(x, top, 1, Math.min(3, 11 - top), left ? '#FFFFFF' : '#DCE6F5');
+  }
+  // hills and ground
+  for (let x = 0; x < 80; x++) {
+    const h = 24 + Math.round(2 * Math.sin(x / 7));
+    r(x, h, 1, 48 - h, '#79BC52');
+    const g = 31 + Math.round(1.5 * Math.sin(x / 5 + 1));
+    r(x, g, 1, 48 - g, '#5FA23F');
+  }
+  // path from the door down to the front edge
+  for (let y = 39; y < 48; y++) { const half = 2 + Math.round((y - 39) * 0.8); r(40 - half, y, half * 2, 1, (y % 3) ? '#E2C997' : '#D3B47C'); }
+  // trees
+  const tree = (x, y) => { r(x + 2, y + 5, 1, 3, '#6B4226'); r(x + 1, y, 3, 1, '#3F8A2E'); r(x, y + 1, 5, 4, '#3F8A2E'); r(x + 1, y + 1, 2, 2, '#5DB247'); };
+  tree(6, 27); tree(14, 30); tree(62, 29); tree(70, 26); tree(56, 33);
+  // school: two storeys, brown walls, darker roof, window rows, door
+  const x0 = 24, w = 32;
+  r(x0 - 2, 17, w + 4, 2, '#6E3420'); r(x0 - 1, 16, w + 2, 1, '#86442A');   // roof with eaves
+  r(x0, 19, w, 20, '#A8673C');                                             // walls
+  r(x0, 19, w, 1, '#7F4A2A'); r(x0, 28, w, 1, '#7F4A2A'); r(x0, 38, w, 1, '#6B3D22');   // floor bands
+  r(x0, 19, 1, 20, '#8D5532'); r(x0 + w - 1, 19, 1, 20, '#8D5532');
+  [21, 30].forEach((wy) => {
+    for (let i = 0; i < 6; i++) {
+      const wx = x0 + 2 + i * 5;
+      if (wy === 30 && (i === 2 || i === 3)) continue;                      // door in the middle downstairs
+      r(wx, wy, 3, 4, '#F2E3C6'); r(wx, wy, 3, 3, '#9FD4F2'); r(wx + 1, wy, 1, 3, '#CDEBFA');
+    }
+  });
+  r(36, 30, 8, 2, '#F2E3C6'); r(37, 30, 6, 1, '#7A3E12');                   // sign above the door
+  r(37, 32, 6, 7, '#5A2F17'); r(39, 32, 2, 7, '#4A2512'); r(42, 35, 1, 1, '#E3B44A');   // door
+  return `<svg class="rp-school-art" viewBox="0 0 80 48" width="160" height="96" role="img" aria-label="Pixel-art Dashca Village Secondary School: a two-storey brown school, green hills, a path and the snow-capped Greater Caucasus Mountains">`
+    + `<g shape-rendering="crispEdges">${px.join('')}</g></svg>`;
 }
+
+// ── Project Three card art (drawn in code) ──
+// A LEGO MINDSTORMS EV3 line follower seen from straight above on a
+// light-grey track mat: 68×44 grid drawn at exactly 2× (136×88 px) so every
+// pixel stays crisp. Light from the top-left: soft shadows to the lower
+// right, dark outlines, white parts shaded on their right side.
+//   EV3 brick       white face, dark-grey sides with port slots, input ports
+//                   at the top end, grey-green LCD, back button, button
+//                   cross with the green status light, output ports below
+//   large motors    white, dark-grey rear end, red axle hub, one per side
+//   wheels          black tyres with tread and a grey hub rim
+//   colour sensor   in front on a grey beam, its red light on the line
+//   ball caster     steel ball at the back
+// The black line comes up from the bottom of the mat, straight under the
+// robot, and from the sensor bends in a wide curve to the right and down.
+function robotArt() {
+  const px = [];
+  const r = (x, y, w, h, c) => px.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+  const OUT = '#26272D', DARK = '#474A52', GREY = '#7D818B', GREY_HI = '#A9ADB7', HOLE = '#53565E';
+  const WHITE = '#F4F4F6', WHITE_SH = '#D9DBE1', SHADOW = '#C3C5CC';
+
+  // ── mat ──
+  r(0, 0, 68, 44, '#B3B5BD'); r(1, 1, 66, 42, '#DFE0E5');
+  r(1, 1, 66, 1, '#EAEBEF');
+  for (let g = 9; g < 68; g += 8) r(g, 2, 1, 41, '#D6D7DD');
+  for (let g = 10; g < 44; g += 8) r(1, g, 66, 1, '#D6D7DD');
+
+  // ── black line (3 px wide) ──
+  const C = 26;
+  const dot = (x, y) => r(Math.round(x) - 1, Math.round(y) - 1, 3, 3, '#1A1A1F');
+  const cubic = (t, a, b, c, d) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+  for (let y = 42; y >= 6; y--) dot(C, y);                                                  // up under the robot
+  for (let t = 0; t <= 1; t += 0.005) dot(cubic(t, C, C, 60, 60), cubic(t, 6, 3.6, 3.6, 23));   // the bend
+  for (let y = 23; y <= 42; y++) dot(60, y);                                                // down the mat
+  const line = px.length;                                   // everything after this is the robot (moved 1 px down)
+
+  // ── shadows (offset 1 px to the lower right) ──
+  r(7, 16, 7, 16, SHADOW); r(41, 16, 7, 16, SHADOW);        // wheels
+  r(14, 13, 5, 21, SHADOW); r(36, 13, 5, 21, SHADOW);       // motors
+  r(19, 12, 17, 24, SHADOW);                                // brick
+  r(16, 10, 23, 2, SHADOW); r(24, 4, 7, 5, SHADOW);         // front beam, sensor
+  r(25, 36, 5, 4, SHADOW);                                  // caster
+
+  // ── wheels: rounded black tyres with tread, grey hub rim on the inner side ──
+  const wheel = (x, hubX) => {
+    r(x, 16, 7, 14, '#17171C'); r(x + 1, 15, 5, 16, '#17171C');
+    for (let y = 16; y < 30; y += 2) r(x + 1, y, 5, 1, '#2D2D35');
+    r(x + 1, 16, 1, 14, '#3C3C46');                         // light edge (top-left light)
+    r(hubX, 18, 1, 10, '#6A6D76'); r(hubX, 18, 1, 1, '#9DA1AB');
+  };
+  wheel(6, 11); wheel(40, 41);
+
+  // ── large motors: white, dark rear end, red axle hub ──
+  const motor = (x) => {
+    r(x, 12, 5, 21, OUT);
+    r(x + 1, 13, 3, 19, WHITE); r(x + 3, 13, 1, 19, WHITE_SH); r(x + 1, 13, 3, 1, '#FFFFFF');
+    r(x + 1, 28, 3, 4, DARK); r(x + 1, 28, 3, 1, '#5E616A');
+    r(x + 1, 20, 3, 3, '#3A3C43'); r(x + 2, 21, 1, 1, '#E0442F');
+  };
+  motor(13); motor(35);
+  r(12, 22, 1, 2, GREY); r(40, 22, 1, 2, GREY);             // axles into the wheels
+
+  // ── front beam (liftarm with holes) + sensor beam ──
+  r(15, 9, 23, 2, GREY); r(15, 9, 23, 1, GREY_HI);
+  for (let x = 16; x < 38; x += 2) r(x, 10, 1, 1, HOLE);
+  r(25, 7, 3, 2, GREY); r(25, 7, 1, 2, GREY_HI);
+
+  // ── colour sensor: dark housing, white lens ring, red light ──
+  px.push(`<rect x="${C - 2}" y="0.5" width="5" height="3" fill="#FF4A3D" fill-opacity="0.35"/>`);   // red glow on the line
+  r(23, 3, 7, 5, OUT); r(24, 4, 5, 3, '#3B3D45');
+  r(25, 4, 3, 3, '#D8DAE0'); r(26, 5, 1, 1, '#FF3B30'); r(25, 4, 1, 1, '#FFFFFF');
+
+  // ── EV3 brick ──
+  r(18, 11, 17, 24, OUT);                                   // outline
+  r(19, 12, 15, 22, DARK);                                  // dark-grey sides
+  [14, 18, 22, 26, 30].forEach((y) => { r(19, y, 1, 2, '#7C808A'); r(33, y, 1, 2, '#6A6E78'); });   // side port slots
+  r(21, 12, 11, 22, WHITE); r(31, 12, 1, 22, WHITE_SH); r(21, 12, 11, 1, '#FFFFFF');   // white face
+  r(21, 12, 11, 2, DARK); [22, 25, 28].forEach((x) => r(x, 13, 2, 1, '#9DA1AB'));       // input ports 1–4 end
+  // LCD screen
+  r(22, 15, 9, 7, '#2C2E34'); r(23, 16, 7, 5, '#B9C4A4'); r(23, 16, 7, 1, '#A6B291');
+  r(24, 17, 3, 1, '#56624C'); r(28, 17, 1, 1, '#56624C'); r(24, 19, 5, 1, '#56624C');
+  // back button
+  r(22, 22, 2, 1, '#5C5F68');
+  // button cross with the green status light around it
+  r(24, 23, 5, 8, '#3FCB5B'); r(22, 25, 9, 4, '#3FCB5B');
+  r(25, 24, 3, 6, '#43464E'); r(23, 26, 7, 2, '#43464E');
+  r(25, 26, 3, 2, '#8E929C'); r(25, 26, 1, 1, '#B9BDC6');
+  // output ports A–D at the back end
+  r(21, 32, 11, 2, DARK); [22, 25, 28].forEach((x) => r(x, 32, 2, 1, '#9DA1AB'));
+
+  // ── rear beam + steel ball caster ──
+  r(21, 35, 11, 1, GREY); r(21, 35, 11, 1, GREY_HI);
+  r(24, 35, 5, 4, OUT); r(25, 36, 3, 3, '#C9CCD3'); r(25, 36, 1, 1, '#FFFFFF'); r(27, 38, 1, 1, '#8E929C');
+
+  const robot = px.splice(line);
+  return `<svg class="rp-robot-art" viewBox="0 0 68 44" width="136" height="88" role="img" aria-label="Pixel-art LEGO MINDSTORMS EV3 line-following robot seen from above: white EV3 brick with screen and buttons, two motors, two black wheels, a colour sensor and a ball caster, on a curved black line on a light-grey mat">`
+    + `<g shape-rendering="crispEdges">${px.join('')}<g transform="translate(0 1)">${robot.join('')}</g></g></svg>`;
+}
+
+// Small gold line icons for the Project Two / Three cards
+const STAT_ICON = {
+  team: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-4 2.7-6 6-6s6 2 6 6M10 20c0-4 2.7-6 6-6s6 2 6 6"/>',
+  pin: '<path d="M12 22s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12Z"/><circle cx="12" cy="10" r="2.5"/>',
+  code: '<rect x="2.5" y="3.5" width="19" height="13" rx="1.5"/><path d="M9 21h6M12 16.5V21M10 8l-2.5 2 2.5 2M14 8l2.5 2-2.5 2"/>',
+  heart: '<path d="M12 20s-8-5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15 12 20 12 20Z"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0"/><path d="M9 9.5v.5M15 9.5v.5"/>',
+  code2: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/>',
+  oval: '<rect x="2.5" y="6" width="19" height="12" rx="6"/><rect x="7" y="10" width="10" height="4" rx="2"/>',
+  scurve: '<path d="M3 19.5c4 0 5-3 4.5-5.5S9 9 12 9s4.5-2.5 4-4.5 1-2.5 4.5-2.5"/><circle cx="3" cy="19.5" r="1.3"/><circle cx="20.5" cy="2.5" r="1.3"/>',
+  team3: '<circle cx="5" cy="9" r="2.3"/><circle cx="12" cy="7" r="2.8"/><circle cx="19" cy="9" r="2.3"/><path d="M1 19c0-3 1.8-5 4-5M23 19c0-3-1.8-5-4-5M6.5 20c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z"/>',
+};
+const statIcon = (k, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="#FFD76A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAT_ICON[k]}</svg>`;
+const PIN_ICON = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M12 23s-8-7.5-8-13a8 8 0 0 1 16 0c0 5.5-8 13-8 13Z" fill="#E0342B" stroke="#FFF4DA" stroke-width="1.6"/><circle cx="12" cy="10" r="3" fill="#FFF4DA"/></svg>';
 
 const PLAY_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.2" fill="rgba(255,215,106,0.18)" stroke="#FFD76A" stroke-width="1.3"/><path d="M6.4 4.8L11.2 8L6.4 11.2Z" fill="#FFF4DA"/></svg>';
 
@@ -231,6 +255,7 @@ export class InfoPanel {
         </header>
         <div class="rp-body"></div>
         <footer class="rp-footer">
+          <span class="rp-foot-extra"></span>
           <span class="rp-hint">Press Enter or Esc to close</span>
           <button type="button" class="rp-continue">Continue ✦</button>
         </footer>
@@ -293,6 +318,9 @@ export class InfoPanel {
     this.el.body.innerHTML = chart ? this.renderSkillChart(section)
       : show ? this.renderShowcase(show)
         : (edu ? this.renderEducation(section) : '') + this.renderItems(items);
+    const watch = this.footerWatch(show);
+    this.root.querySelector('.rp-foot-extra').innerHTML = watch;
+    this.root.classList.toggle('rp-foot-has-watch', !!watch);
     this.el.cont.textContent = 'Continue ✦';
     this.open();
   }
@@ -302,7 +330,8 @@ export class InfoPanel {
     this.setTwilight(false);
     this.setSkillsLook(false);
     this.root.classList.remove('rp-edu');
-    this.root.classList.remove('rp-showcase', 'rp-projects');
+    this.root.classList.remove('rp-showcase', 'rp-projects', 'rp-foot-has-watch');
+    this.root.querySelector('.rp-foot-extra').innerHTML = '';   // no card video button in the full resume
     this.nodeIndex = null;
     this.el.icon.src = ICON_SRC.star;
     this.el.level.textContent = `${RESUME.name}'s journey`;
@@ -398,10 +427,13 @@ export class InfoPanel {
       </div>`;
   }
 
-  // Project One card: title, breadboard picture + team on the left, the
-  // gates (icon, name, status, gold check) and the video button on the right
+  // Project One card: title + team badge, the three gates as tiles in one
+  // row (icon, name, status, gold check), then the video button across the
+  // full width. Project Two (kind 'event') has its own layout.
   renderShowcase(item) {
     const sc = item.showcase;
+    if (sc.kind === 'event') return this.renderEvent(item);
+    if (sc.kind === 'robot') return this.renderRobot(item);
     const gates = (sc.gates || []).map((g) => `<li class="rp-gate">
           <span class="rp-gate-icon">${gateIcon(g.gate)}</span>
           <span class="rp-gate-text"><b>${escapeHtml(g.name)}</b><small>${escapeHtml(g.status || '')}</small></span>
@@ -409,15 +441,66 @@ export class InfoPanel {
         </li>`).join('');
     const label = (item.link?.label || 'Watch the video').replace(/^▶\s*/, '');
     return `<div class="rp-show">
+        <div class="rp-show-head">
+          <h3 class="rp-item-title rp-show-title">${escapeHtml(item.title)}</h3>
+          ${sc.team ? `<span class="rp-team">${escapeHtml(sc.team)}</span>` : ''}
+        </div>
+        <ul class="rp-gates">${gates}</ul>
+        ${item.link ? `<a class="rp-link rp-watch" href="${safeUrl(item.link.url)}" target="_blank" rel="noopener">${PLAY_ICON}<span>${escapeHtml(label)}</span></a>` : ''}
+      </div>`;
+  }
+
+  // Project Three card: title; left: the robot on its track mat, then a team
+  // icon + "Team Project" badge; right: three status cards. The video button
+  // goes in the footer, next to the Enter / Esc hint.
+  renderRobot(item) {
+    const sc = item.showcase;
+    const cards = (sc.checks || []).map((c) => `<li class="rp-stat rp-status">
+          <span class="rp-stat-icon">${statIcon(c.icon)}</span>
+          <span class="rp-status-text"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(c.status || '')}</small></span>
+        </li>`).join('');
+    return `<div class="rp-show rp-robot">
         <h3 class="rp-item-title rp-show-title">${escapeHtml(item.title)}</h3>
-        <div class="rp-show-grid">
-          <div class="rp-show-left">
-            ${sc.art === 'breadboard' ? `<div class="rp-board">${breadboardArt()}</div>` : ''}
-            ${sc.team ? `<p class="rp-team">${teamIcon()}<span>${escapeHtml(sc.team)}</span></p>` : ''}
+        <div class="rp-event-grid">
+          <div class="rp-event-left">
+            <div class="rp-school">${robotArt()}</div>
+            ${sc.team ? `<p class="rp-robot-team">${statIcon('team3', 22)}<span class="rp-team">${escapeHtml(sc.team)}</span></p>` : ''}
           </div>
-          <div class="rp-show-right">
-            <ul class="rp-gates">${gates}</ul>
+          <ul class="rp-stats rp-status-list">${cards}</ul>
+        </div>
+      </div>`;
+  }
+
+  // The video button in the footer (Project Three card), or nothing
+  footerWatch(item) {
+    if (!item?.showcase || item.showcase.kind !== 'robot' || !item.link) return '';
+    const label = (item.link.label || 'Watch the video').replace(/^▶\s*/, '');
+    return `<a class="rp-link rp-watch rp-foot-watch" href="${safeUrl(item.link.url)}" target="_blank" rel="noopener">${PLAY_ICON}<span>${escapeHtml(label)}</span></a>`;
+  }
+
+  // Project Two card: title; left: the school picture with a map
+  // pin, the video button; right: EVENT STATS rows and a short subtitle
+  renderEvent(item) {
+    const sc = item.showcase;
+    const stats = (sc.stats || []).map((st) => {
+      const icons = (Array.isArray(st.icon) ? st.icon : [st.icon]);
+      return `<li class="rp-stat">
+          <span class="rp-stat-icon${icons.length > 1 ? ' rp-stat-multi' : ''}">${icons.map((k) => statIcon(k, icons.length > 1 ? 13 : 20)).join('')}</span>
+          <span class="rp-stat-text">${escapeHtml(st.text)}</span>
+        </li>`;
+    }).join('');
+    const label = (item.link?.label || 'Watch the video').replace(/^▶\s*/, '');
+    return `<div class="rp-show rp-event">
+        <h3 class="rp-item-title rp-show-title">${escapeHtml(item.title)}</h3>
+        <div class="rp-event-grid">
+          <div class="rp-event-left">
+            <div class="rp-school">${schoolArt()}${sc.pin ? `<span class="rp-pin">${PIN_ICON}${escapeHtml(sc.pin)}</span>` : ''}</div>
             ${item.link ? `<a class="rp-link rp-watch" href="${safeUrl(item.link.url)}" target="_blank" rel="noopener">${PLAY_ICON}<span>${escapeHtml(label)}</span></a>` : ''}
+          </div>
+          <div class="rp-event-right">
+            <p class="rp-stats-title">${escapeHtml(sc.statsTitle || 'Event Stats')}</p>
+            <ul class="rp-stats">${stats}</ul>
+            ${sc.subtitle ? `<p class="rp-stats-sub">${escapeHtml(sc.subtitle)}</p>` : ''}
           </div>
         </div>
       </div>`;

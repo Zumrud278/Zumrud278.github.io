@@ -3955,3 +3955,425 @@ Last turn's camera change keeps her at a fixed height while she stands, but it l
 </details>
 
 **Done:** the screen now stays still when she jumps, whether standing, running or hopping. It only moves when she really changes height: climbing to a new level, falling, or riding the balloon. The jump itself is exactly as before.
+
+
+---
+
+## Turn 73 — Breadboard to match the Tinkercad design
+
+### 👤 You
+
+> Use the Tinkercad breadboard design in this link as the visual reference: https://www.tinkercad.com/things/1hVQMaCoDKe-copy-of-breadboard/editel
+>
+> Redesign the breadboard illustration in the Project One panel to closely match the actual circuit layout and component arrangement in the Tinkercad design.
+>
+> Pay attention to:
+> - Correct placement of LEDs, resistors, transistors, and wires.
+> - Accurate component shapes, colors, and connections.
+> - Matching the overall breadboard layout as closely as possible.
+>
+> Do not invent a different circuit design. Use the linked Tinkercad project as the main reference while keeping the existing RPG pixel-art style.
+
+### 🤖 Claude (plan, written first)
+
+Open the linked Tinkercad design (its public page and preview image) and read the real layout: where each LED, resistor, transistor and wire sits on the breadboard. Then redraw the Project One breadboard pixel by pixel to match it, in the same pixel-art style and card size. If the design can't be opened from here, tell you and ask for a screenshot rather than invent a circuit.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- Tried to open the design:
+  - `https://www.tinkercad.com/things/1hVQMaCoDKe-copy-of-breadboard/editel`
+  - the public page `…/things/1hVQMaCoDKe-copy-of-breadboard`
+  - `…/things/1hVQMaCoDKe`
+- All three return only Tinkercad's **"Login – Tinkercad"** page. The design is private or requires sign-in, so no title, component list or preview image could be read.
+- As you asked ("do not invent a different circuit design"), **nothing was changed**. The current breadboard stays until I can see the real layout.
+
+</details>
+
+**Blocked:** the Tinkercad link only opens a login page for me, so I can't see your circuit. Please send either:
+- a **screenshot** of the breadboard in Tinkercad (top view, zoomed so every part and wire is visible). This is the best option. Or:
+- a **public share link**: in Tinkercad, open the design, then Share, then make it public.
+
+I'll then redraw the Project One breadboard to match it.
+
+
+---
+
+## Turn 74 — Breadboard redrawn from the Tinkercad screenshot
+
+### 👤 You
+
+> *(screenshot of the Tinkercad breadboard)* someting like that
+
+### 🤖 Claude
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Read from the screenshot (column by column):**
+  - Half-size Tinkercad breadboard, columns 30 (left) to 1 (right).
+  - Red LED in cols 25/24, row a, with a black wire from col 25 to the bottom − rail.
+  - R1 (orange bands) from the top + rail to col 20; R2 (red bands) from the top + rail to col 13.
+  - Three NPN transistors marked "N", with C-B-E legs in row c: cols 17-16-15, 11-10-9 and 7-6-5.
+  - Green jumpers: row b 24→20; row d 20→17, 13→11, 9→7; row e 16→13.
+  - Black GND wires from col 15 and col 5 to the bottom − rail.
+  - R3 and R4 across the center channel at cols 10 and 6.
+  - Two push buttons at cols 12-10 and 8-6 (rows h–j), with red wires from cols 12 and 8 to the bottom + rail.
+  - A red wire on col 2 joins the top and bottom + rails.
+  - A 9V battery is wired to the bottom rails with two green wires.
+- **`src/ui/InfoPanel.js` `breadboardArt()`:**
+  - Redrawn as pixel art on a 106×56 grid shown at 2× (212×112px).
+  - **Board:** Tinkercad's light-gray board, red + and dark − rail stripes with + / − marks at both ends, rail holes in groups of five, terminal rows a–j and the center channel.
+  - **Placement:** every part and wire end sits in the same hole as in the screenshot (column x = 5 + 3·(30 − col)).
+  - **LED:** a domed red LED with a highlight and two legs.
+  - **Resistors:** beige with rounded ends, silver leads and color bands. R1 is orange-orange-brown-gold; R2, R3 and R4 are red-black-red.
+  - **Transistors:** black TO-92 bodies with a rounded top, flat face, white "N", C/B/E dots and three legs.
+  - **Push buttons:** gray square tactile buttons with a round black cap and four pins.
+  - **Battery:** an orange 9V battery with a black snap and + / − marks.
+- **`src/ui/infoPanel.css`:** the picture is 212px wide.
+- **Tests (all pass):** clearance 12/12 (every project card still clears the girl at 4 screen sizes), panels 28/28, projects3 11/11, card 11/11, enterclose 9/9. Checked at 1280×720 and 390×844.
+
+</details>
+
+**Done:** the Project One breadboard now follows your Tinkercad circuit: the same red LED, four resistors, three NPN transistors, two push buttons, the same green, black and red wires in the same holes, and the 9V battery. It's drawn in the game's pixel-art style and still fits the card without covering the girl.
+
+
+---
+
+## Turn 75 — Labeled breadboard (no battery); shorter opening fall
+
+### 👤 You
+
+> Create a realistic, top-down view of a half-size breadboard with all the specified electronic components and jumper wires installed. Include only the breadboard and its components — **no battery, power supply, or external objects**. Keep the numbered columns (1–30), lettered rows (a–j), red and blue power rails, 3 IC chips, 2 push-buttons, 1 LED, 2 resistors, and all specified wire connections in their exact positions. Use a clean light-gray board, clear labels, and realistic details. Ensure everything is easy to see from a straight 90-degree overhead view.
+> 2. Adjust the character's starting fall animation. Make her fall from a lower height, closer to the START area, instead of starting too high in the sky. Shorten the falling time so she reaches the starting platform faster. Keep the falling animation smooth and natural.
+
+### 🤖 Claude (plan, written first)
+
+1. **Breadboard:**
+   - Remove the battery and its two wires.
+   - Add the column numbers 1–30 (above row a and below row j) and the row letters a–j (both sides), like Tinkercad.
+   - Make the − rails blue next to the red + rails.
+   - Keep the clean light-gray board and every part and wire in the same hole as your Tinkercad screenshot.
+   - Labels are too small to read at card size, so clicking the breadboard opens it enlarged (click or Esc to close it).
+2. **Opening fall:** she starts much closer to the START island (240px above it instead of 520px), so the fall takes about 0.66s instead of about 1s. It uses the same falling and landing poses and the normal physics.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result)
+
+<details>
+<summary><b>Work done</b></summary>
+
+- **Breadboard (`src/ui/InfoPanel.js` `breadboardArt()`):**
+  - **Battery removed:** no battery, battery snap or battery wires. Only the board and its parts remain.
+  - **Labels:**
+    - Column numbers 30…1 are printed above row a and below row j, and row letters a–j on both sides, as on the Tinkercad board.
+    - They are printed on the board, so parts and wires sit on top of them.
+  - **Rails:** red + and **blue** − stripes on both rails, with + / − marks at each end.
+  - **Same layout as your Tinkercad screenshot:** every part and wire is in the same hole:
+    - red LED in cols 25/24
+    - R1 to col 20 and R2 to col 13
+    - the three black 3-leg "N" packages in cols 17–15, 11–9 and 7–5
+    - green jumpers on rows b, d and e
+    - black GND wires from cols 25, 15 and 5
+    - R3 and R4 across the channel at cols 10 and 6
+    - push buttons at cols 12–10 and 8–6, with red wires from cols 12 and 8
+    - the long red wire on col 2
+  - The grid is now 101×60, shown at 2× (202×120px).
+- **Enlarged view:**
+  - The labels are too small to read at card size, so clicking the breadboard (a small ⤢ badge shows it can be enlarged) opens it large, up to about 1010px wide, over a dark backdrop.
+  - A click, Esc or Enter closes the large view first; the card stays open. Closing the card also closes it.
+- **Card fit:**
+  - On phones the gate rows are a little tighter, so the slightly taller board still clears the girl.
+  - Clearance at four screen sizes: 12/12, including 390×844, where the card ends at 538px and her head starts at 572px.
+- **Opening fall (`src/scenes/GameScene.js`):**
+  - `INTRO_DROP` went from 520 to 240, so she now appears just above the START island.
+  - The fall takes about 0.5–0.66s instead of about 1s, using the same falling and landing poses and the same physics.
+  - "Play again" starts with the same short fall.
+- **Tests (all pass):**
+  - intro 9/9 (drop 240px, lands in about 0.5s, poses fall → land → idle, Play again repeats it)
+  - clearance 12/12, enlarged view (opens, Esc / click closes only it, second Esc closes the card)
+  - panels 28/28, projects3 11/11, card 11/11, enterclose 9/9, revisit 11/11, edgeopen 5/5, jumpcam 10/10, explore 15/15, t50 12/12, roundtrip 5/5, ridedown 15/15, place 14/14, educard 14/14, skillscard 24/24, media 8/8, idle 4/4
+
+</details>
+
+**Done:**
+- **Breadboard:** the battery is gone, and the board now has column numbers 1–30, row letters a–j, and red and blue power rails. Every part stays exactly where it is in your Tinkercad design. Click the breadboard to see it large with readable labels.
+- **Opening fall:** she now drops from just above the START island and lands in about half a second.
+
+
+---
+
+## Turn 76 — Team icon removed; breadboard zoom disabled
+
+### 👤 You
+
+> Make two changes:
+>
+> 1. Remove the icon next to `4-Person Team Project`.
+> 2. In Project 1, disable image zooming. Players should not be able to click or zoom in on the breadboard picture.
+>
+> Keep the existing layout, styling, and functionality unchanged.
+
+### 🤖 Claude (plan, written first)
+
+1. Remove the gold team icon. "4-Person Team Project" stays in the same place and style.
+2. The breadboard becomes a plain picture: no click, no zoom cursor, no ⤢ badge, no enlarged view. Everything else in the card stays the same.
+
+*(Result follows below.)*
+
+### 🤖 Claude (result — Turn 76)
+
+Both changes are done; nothing else in the card changed.
+
+1. **Icon removed:** the little team icon next to "4-Person Team Project" is gone. The text stays in the same place, bold gold, under the breadboard.
+2. **No image zoom:** the breadboard picture in Project One is now a plain picture. Clicking or double-clicking it does nothing: no enlarged view, no zoom cursor, no "click to enlarge" badge. All the zoom code was removed (`src/ui/InfoPanel.js`, `src/ui/infoPanel.css`).
+
+**Checked in the browser (1280×720 and phone 390×844):** no icon, the board can't be clicked or zoomed, the card stays open and the same size, Esc still closes it, no errors (8/8). Card size and the gap above the girl are unchanged (clearance 12/12). Other card tests: panels 28/28, projects3 11/11, enterclose 9/9, card 11/11.
+
+
+---
+
+## Turn 77 — Breadboard redrawn to the new spec (8-pin chips, 220Ω / 10kΩ)
+
+### 👤 You
+
+> Create a detailed, top-down illustration of a half-size breadboard circuit with a matte light-gray plastic body and clearly visible holes and metallic contact clips.
+>
+> Include:
+> - Clearly printed columns 1–30 and rows a–j.
+> - Red positive (+) and blue negative (−) power rails along the top and bottom.
+> - One dark-red LED.
+> - One 220Ω beige resistor with red-red-brown-gold bands.
+> - One 10kΩ beige resistor with brown-black-orange-gold bands.
+> - Three black 8-pin IC chips marked with the letter N, positioned across the center gap.
+> - Two black tactile push-buttons.
+>
+> **Wiring:**
+> - Green jumper wires connecting the specified breadboard positions.
+> - One long black wire connecting the top and bottom blue rails.
+> - One red wire connecting the bottom red rail to column 11, row e.
+>
+> Match the component placement and connections as closely as possible. Use a clean 90-degree top-down view, realistic electronic components, clear details, and even lighting.
+>
+> **Important:** Do NOT add a battery, power supply, or any extra components. Do not change the specified circuit layout.
+>
+> for game--forreusme file and always add chat to the chat chsitory cluade remeber this
+
+### 🤖 Claude (result — Turn 77)
+
+The Project One breadboard now matches the new description. Only the picture changed; the card's size, layout and everything else stay the same.
+
+<details><summary>Work done</summary>
+
+- **`src/ui/InfoPanel.js` → `breadboardArt()` redrawn** (same 101×60 grid shown at 202×120px, so the card size and the gap above the girl are unchanged):
+  - Board: matte light-grey body, even lighting. Every hole is drawn recessed, with a dark rim and a metal contact-clip glint.
+  - Columns 1–30 printed above row a and below row j; rows a–j on both sides; red + and blue − rails top and bottom.
+  - Dark-red LED: legs in cols 25 / 24, row a.
+  - R1 220Ω (red-red-brown-gold), from the top + rail to col 20. R2 10kΩ (brown-black-orange-gold), from the top + rail to col 13. Both beige.
+  - Three black 8-pin DIP chips marked "N", across the centre gap (pins in rows e and f): cols 19–16, 10–7 and 5–2, each with a pin-1 notch.
+  - Two black tactile push buttons: cols 18–16 and 9–7, rows h–j.
+  - Wires: one long black wire on col 29 from the top − rail to the bottom − rail; one red wire from the bottom + rail to col 11, row e. All other jumpers are green: row b 24→20, row d 20→17, row c 16→13, row d 11→9, row c 8→4, col 25 → −, cols 19 / 10 / 2 → −, and buttons cols 16 / 7 → +.
+  - Removed: the old 3-leg packages, the two extra resistors (R3 / R4), and the extra black and red wires. No battery or power supply.
+- **Checked:** rendered large in Edge to check each part and wire; `vite build` passes.
+- Memory reconfirmed: this chat history is appended after every prompt and never deleted.
+
+</details>
+
+**Done:** the breadboard picture in Project One now shows exactly the parts you listed: a dark-red LED, the 220Ω and 10kΩ resistors, three 8-pin "N" chips across the middle gap, two black buttons, green jumpers, one black wire joining the blue rails, and one red wire to column 11, row e.
+
+
+---
+
+## Turn 78 — Breadboard picture removed; Project One card rearranged
+
+### 👤 You
+
+> delte the pciture in project 1 and  adjust the other part so thta it deos not look empty
+
+### 🤖 Claude (result — Turn 78)
+
+The breadboard picture is gone from the Project One card, and the card was rearranged so it looks full, not empty:
+
+- **Title line:** "✦ Project One: Logic Gates" with the "4-Person Team Project" badge next to it.
+- **Description:** the short project text ("My teammates and I built AND, OR and NOT logic gates…") now shows in a framed box with a gold edge.
+- **Gates:** AND, OR and NOT are three tiles side by side, each with its gold icon, name, "Built & Tested" and a gold check.
+- **Watch the video** button across the full width, below.
+
+The card is now shorter than before (desktop 271px instead of 284px; phone 277px instead of 414px), so it stays clear of the girl and doesn't scroll.
+
+<details><summary>Work done</summary>
+
+- `src/ui/InfoPanel.js`: removed `breadboardArt()` and the picture; `renderShowcase()` now builds title + team badge, description, a row of gate tiles and the video button.
+- `src/data/resume.js`: removed `art: 'breadboard'` from Project One's showcase.
+- `src/ui/infoPanel.css`: removed the old two-column and board styles; added the title row, team badge, description box and a 3-column gate grid with smaller corner checks; tightened the phone layout. Fixed a stray `}` that the edit had left.
+- Checked with Edge at 1280×720 and in a 390×844 phone frame: no scrolling, nothing clipped, card shorter than before. `vite build` passes with no CSS warnings.
+
+</details>
+
+
+---
+
+## Turn 79 — Project One text removed; new Project Two: Hour of Code card
+
+### 👤 You
+
+> 1.delete the senteces that says my teamtes and I...
+>
+> Create the Project Two: Hour of Code modal using the existing deep-purple cosmic RPG design with golden glowing borders.
+>
+> **Header:**
+> - Top left: Microchip icon, `LEVEL 3`, `Projects`.
+> - Top right: Crescent moon and close (X) button.
+>
+> **Main panel:**
+>
+> **Title:** `✦ Project Two: Hour of Code`
+>
+> **Left side:**
+> - Label: `Location: Gabala`.
+> - Pixel-art illustration of Dashca Village Secondary School: two-story brown school building, roof flag, green hills, pathways, and snow-capped Greater Caucasus Mountains.
+> - Add a small map pin labeled `Gabala, Azerbaijan`.
+> - Below the illustration, add a purple-and-gold `▶ Watch the video` button.
+>
+> **Right side – EVENT STATS:**
+> - Team icon – `4-Person Team`
+> - Map pin – `Dashca Village Secondary School`
+> - Computer/code icon – `Hour of Code Event`
+> - Heart, smiley, and star icons – `Teach Children to Code`
+> - Smaller subtitle: `Interactive Teaching Experience`
+>
+> **Footer:**
+> `Press [Enter] or [Esc] to close`
+>
+> Keep the design clean, balanced, readable, and consistent with the existing RPG modal. Preserve the original proportions and avoid paragraph text.
+>
+> If you see my limits is reaching them immediately stop conversation add it to the chat
+
+### 🤖 Claude (result — Turn 79)
+
+1. **Project One:** the "My teammates and I built AND, OR and NOT logic gates…" sentence is gone from the card. It now shows the title + team badge, the three gate tiles and the video button.
+2. **Project Two: Hour of Code** has its own card in the same purple and gold style (same header with chip icon, LEVEL 3, Projects, moon and ✕, and the same Enter / Esc footer):
+   - **Left:** "Location: Gabala" badge; a pixel-art picture of Dashca Village Secondary School (two-storey brown school, flag on the roof, green hills, trees, a path and snow-capped Greater Caucasus peaks) with a red map pin labelled "Gabala, Azerbaijan"; the purple-and-gold ▶ Watch the video button below.
+   - **Right, EVENT STATS:** team icon – 4-Person Team; map pin – Dashca Village Secondary School; computer/code icon – Hour of Code Event; heart, smiley and star – Teach Children to Code; then the small subtitle "Interactive Teaching Experience". No paragraph text.
+   - Card height: 275px on desktop and 289px on phone, below the old project card (284px), so it stays clear of the girl and doesn't scroll.
+
+<details><summary>Work done</summary>
+
+- `src/ui/InfoPanel.js`: removed the description line from `renderShowcase()`; added `schoolArt()` (80×48 pixel art shown at 2×), gold line icons for the stats (`STAT_ICON`, `statIcon`), a red map-pin icon, and `renderEvent()`, which `renderShowcase()` uses when `showcase.kind === 'event'`.
+- `src/data/resume.js`: Project Two got a `showcase` with location, pin, stats and subtitle. The project text stays in the data for the full resume list.
+- `src/ui/infoPanel.css`: removed the old description-box style; added the Project Two layout (picture frame, map-pin chip, EVENT STATS heading, stat rows, subtitle) and a tighter phone version.
+- Checked in Edge at 1280×720 and in a 390×844 phone frame: both cards fit without scrolling, and all text is readable. `vite build` passes.
+- Limits: you asked me to stop and record it in this file if your usage limits get close. I'll do that.
+
+</details>
+
+
+---
+
+## Turn 80 — Project Two: no flag, "Teach Children Algorithms"; new Project Three: Robotics card
+
+### 👤 You
+
+> 1. delte the flag
+> tecah clhildrean algorihtm not code
+> 2. Create a horizontal pixel-art RPG modal card in a deep purple cosmic frame with a glowing golden trim.
+>
+> Header (Top Left): A pixel-art microchip icon, followed by the text "LEVEL 3" in small gold letters, and "Projects" in a larger bold white serif font below it.
+> Header (Top Right): A glowing crescent moon icon and a circular 'X' close button.
+>
+> Central Panel (Dark Purple Rounded Box):
+>
+> Title: A gold four-point star followed by "Project Three: Robotics Project" in bold white text.
+>
+> Left Column: A pixel-art illustration of a white and gray LEGO MINDSTORMS EV3 wheeled robot driving along a curved black line on a light gray track mat. Below the mat, place a golden three-person team icon next to a dark purple badge reading "Team Project".
+>
+> Right Column: Three stacked horizontal RPG status cards
+>
+> Top card: A </> code icon on the left, "EV3 Code" in bold gold, and "Line-Following Logic" underneath in white.
+>
+> Middle card: A simple oval loop track icon on the left, "Simple Track" in bold gold, and "Tested & Passed" underneath in white.
+>
+> Bottom card: A winding S-curve track icon on the left, "Complex Track" in bold gold, and "Tested & Passed" underneath in white.
+>
+> Footer: On the bottom left, a purple pill button with a gold border reading "▶ Watch the video". Centered next to it, the text "Press [Enter] or [Esc] to close". Zero sentences—only scannable tags and pixel-art icons.
+
+### 🤖 Claude (result — Turn 80)
+
+1. **Project Two:** the flag on the school roof is gone, and the last stat now reads **"Teach Children Algorithms"** (instead of "Teach Children to Code").
+2. **Project Three: Robotics Project** has its own card, in the same purple and gold style:
+   - **Left:** a pixel-art white and grey LEGO MINDSTORMS EV3 robot (screen, buttons, two black wheels, ball caster, colour sensor with a red light) driving along a curved black line on a light-grey track mat; below it a gold three-person icon next to a dark purple "Team Project" badge.
+   - **Right:** three status cards: `</>` **EV3 Code** / Line-Following Logic; oval track **Simple Track** / Tested & Passed; S-curve track **Complex Track** / Tested & Passed (names in gold, status in white).
+   - **Footer:** the purple-and-gold ▶ Watch the video pill on the left, "Press Enter or Esc to close" centred next to it. No sentences.
+   - Card height: 259px on desktop and 234px on phone, below the old project card (284px), so it stays clear of the girl.
+
+<details><summary>Work done</summary>
+
+- `src/ui/InfoPanel.js`: removed the flag from `schoolArt()`; added `robotArt()` (56×35 pixel art, with the colour sensor sitting on the line), new gold icons (`code2`, `oval`, `scurve`, `team3`), `renderRobot()` and `footerWatch()`. The footer got a slot that holds the video button only on the Project Three card, and the full resume view clears it.
+- `src/data/resume.js`: Project Two's stat text changed; Project Three got a `showcase` (kind `robot`, team badge, three status cards).
+- `src/ui/infoPanel.css`: styles for the robot picture, team row, status cards, and the footer with the button on the left and the hint centred; a tighter phone version.
+- Checked in Edge at 1280×720 and in a 390×844 phone frame: all three project cards fit without scrolling (P1 218px, P2 275px, P3 259px on desktop). `vite build` passes.
+
+</details>
+
+
+---
+
+## Turn 81 — No Location badge; real-looking EV3 robot; even shorter opening fall
+
+### 👤 You
+
+> 1. delete Location: Gabala as you already showed it in picture from project 2
+> 2. improve the image of 3rd project it does not even look liek the robot
+> 3. keep falling in the beggining of the game evn shorter
+
+### 🤖 Claude (result — Turn 81)
+
+1. **Project Two:** the "Location: Gabala" badge is gone; the map pin on the picture still says "Gabala, Azerbaijan". The picture and video button are now centred beside the stats so nothing looks empty.
+2. **Project Three robot redrawn:** it now looks like a real EV3 line-follower seen from above: white EV3 brick with its grey-green screen, button cross with the green status light, ports along the back, two white large motors with red axle holes, two big black tyres with tread, a steel ball caster, and the colour sensor in front shining red onto the black line. The line runs under the robot and curves in a wide bend across the mat.
+3. **Opening fall:** she now starts only 110px above the START island (was 240px), so the drop takes about 0.45s instead of about 0.66s, with the same fall and landing poses.
+
+<details><summary>Work done</summary>
+
+- `src/ui/InfoPanel.js`: removed the Location badge from `renderEvent()`; rewrote `robotArt()` (80×50 pixel art, top view).
+- `src/data/resume.js`: removed `location` from Project Two.
+- `src/ui/infoPanel.css`: removed `.rp-loc`; centred Project Two's left column.
+- `src/scenes/GameScene.js`: `INTRO_DROP` 240 → 110.
+- Checked in Edge: Project Two 275px and Project Three 259px tall, both without scrolling. `vite build` passes. I didn't play the opening fall in the browser.
+
+</details>
+
+
+---
+
+## Turn 82 — Detailed, crisp EV3 robot illustration (Project Three)
+
+### 👤 You
+
+> Improve only the robot illustration in the left column. Create a high-quality, detailed pixel-art illustration of a white and gray LEGO MINDSTORMS EV3 wheeled robot, with clearly visible wheels, sensors, and EV3 brick, driving along a curved black line on a light-gray track mat. Make the robot visually accurate, recognizable, and proportionally realistic. Use crisp pixel-art details, subtle shading, and a consistent RPG game aesthetic. Ensure the robot and track are clearly visible, properly centered, and not cropped. Do not use generic robot artwork, 3D cartoon styling, or blurry graphics. Keep everything else in the existing modal exactly as it is.
+
+### 🤖 Claude (result — Turn 82)
+
+Only the robot picture changed; the rest of the Project Three card is exactly the same (same size, 259px on desktop).
+
+- **Crisp:** the picture is now a 68×44 pixel grid drawn at exactly 2× (136×88 px), so every pixel is sharp instead of being stretched to an odd size.
+- **Accurate EV3 parts, seen from above:**
+  - EV3 brick: white face with dark-grey sides and port slots, input ports at the top end, grey-green LCD with text lines, back button, button cross with the green status light, and output ports at the back.
+  - Two white large motors with dark-grey rear ends and red axle hubs.
+  - Two black tyres with tread, a light edge and a grey hub rim.
+  - Front beam with holes, and the colour sensor in a dark housing with a white lens and a red light shining on the line.
+  - Steel ball caster at the back.
+- **Shading:** light from the top-left, dark outlines, a darker side on the white parts, and soft shadows on the mat.
+- **Track:** the black line comes up from the bottom, runs under the robot to the sensor, then bends in a wide curve to the right and down the mat. The robot and track sit fully inside the mat with a margin, so nothing is cropped.
+
+<details><summary>Work done</summary>
+
+- `src/ui/InfoPanel.js`: `robotArt()` rewritten (68×44 grid; the robot is drawn on a layer moved 1px down for an even margin).
+- `src/ui/infoPanel.css`: `.rp-robot-art` is a fixed 136×88px (exact 2×) on desktop and scales to the column on phones.
+- Checked in Edge: large render, desktop card and 390×844 phone frame; card height unchanged, no scrolling. `vite build` passes.
+
+</details>

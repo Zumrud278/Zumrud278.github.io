@@ -35,7 +35,7 @@ const CAM_DEADZONE_GROUND = 16;
 // still: ±210 world px is more than her highest jump (≈186px)
 const CAM_DEADZONE_JUMP = 420;
 // How high above the START island she appears when the game opens (she falls onto it)
-const INTRO_DROP = 520;
+const INTRO_DROP = 110;   // just above START: a very short drop (~0.45 s)
 // Falling this far below the platform she last stood on → she's put back on it
 const FALL_RESPAWN = 360;
 
