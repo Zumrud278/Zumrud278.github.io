@@ -126,26 +126,19 @@ export class BootScene extends Phaser.Scene {
     this.load.image('trophy', 'assets/objects/trophy.png');
 
     // ── Effects ──
-    this.load.image('sparkles', 'assets/effects/sparkles.png');
     this.load.image('star', 'assets/effects/star.png');
     this.load.image('star_small', 'assets/effects/star_small.png');
 
     // ── Backgrounds ──
     this.load.image('sky', 'assets/backgrounds/sky.png');
-    this.load.image('clouds', 'assets/backgrounds/clouds.png');
     this.load.image('cloud_1', 'assets/backgrounds/clouds/cloud_1.png');
     this.load.image('cloud_2', 'assets/backgrounds/clouds/cloud_2.png');
     this.load.image('cloud_3', 'assets/backgrounds/clouds/cloud_3.png');
     this.load.image('cloud_4', 'assets/backgrounds/clouds/cloud_4.png');
 
     // ── UI ──
-    this.load.image('explore_resume', 'assets/ui/explore-resume.png');
-    this.load.image('back', 'assets/ui/back.png');
     this.load.image('dpad', 'assets/ui/dpad.png');
     this.load.image('space_jump', 'assets/ui/space-jump.png');
-    this.load.image('social_bar', 'assets/ui/social-bar.png');
-    this.load.image('hud_hearts', 'assets/ui/hud-hearts.png');
-    this.load.image('level', 'assets/ui/level.png');
   }
 
   create() {

@@ -4377,3 +4377,678 @@ Only the robot picture changed; the rest of the Project Three card is exactly th
 - Checked in Edge: large render, desktop card and 390×844 phone frame; card height unchanged, no scrolling. `vite build` passes.
 
 </details>
+
+
+---
+
+## Turn 83 — Unused PNG files deleted
+
+### 👤 You
+
+> look at the png files in my folder of game resume and elete the ones that are not used in anywhere do not touch if they have used
+
+### 🤖 Claude (result — Turn 83)
+
+I checked all 52 PNG files in `assets/` against the code (`src/`, `index.html`), including names built from variables such as `cloud_${n}`. 14 were not used anywhere, and I deleted them. The 38 files the game uses were not touched.
+
+**Deleted (not loaded or shown anywhere):**
+- `assets/characters/extra/`: back, climb, sit_blush, sit_idle, sit_love, sit_question, sit_sad, sit_smile, sit_wink, sleep (10 poses; the empty folder was removed too)
+- `assets/objects/projects.png` (old Projects icon; the game uses `projects-chip.png`)
+- `assets/ui/speech-bubble.png` (no longer shown since the speech bubble was removed)
+- `assets/characters/run.png` (the original run sheet; the game uses the cut frames `frames/run_1–3.png`, and the file is only mentioned in a comment)
+- `assets/islands/trophy-island.png` (the original the Achievements island was made from; the game uses `achievements-island.png`, and the file is only mentioned in a comment)
+
+<details><summary>Work done</summary>
+
+- Listed every PNG, then searched the code for each path, and for patterns like `cloud_${…}` and `sit_${…}`.
+- After deleting: every remaining PNG is referenced in the code, and every PNG path in the code exists. `vite build` passes.
+- All deleted files are still in git history (commit 061a24c), so any of them can be restored with `git checkout -- <path>`.
+- Not touched: the `dist/` folder (ignored build output with old copies of the images).
+
+</details>
+
+
+---
+
+## Turn 84 — "Visit my website" on the Journey complete card
+
+### 👤 You
+
+> in  journet complete part aslo add that wanna explore as website : https://zumrud278.github.io/
+
+### 🤖 Claude (result — Turn 84)
+
+The "Journey complete — Let's stay in touch" card now has a new row under Email, GitHub and LinkedIn: **"Want to explore more? Visit my website"** with a gold globe icon and **zumrud278.github.io** underneath. It has a gold border and a soft glow so it stands out from the contacts. Clicking it opens https://zumrud278.github.io/ in a new tab, and the game stays open.
+
+<details><summary>Work done</summary>
+
+- `src/data/resume.js`: `contact.website: 'https://zumrud278.github.io/'`.
+- `src/ui/EndingPanel.js`: globe icon; a website row after the other links (class `end-website`).
+- `src/ui/ending.css`: gold highlight for the website row.
+- Checked in Edge at 1280×720 and in a 390×844 phone frame: the row shows, the link goes to https://zumrud278.github.io/, and the card fits without scrolling. `vite build` passes.
+- Only a link was added: no game files were put into the website repo.
+
+</details>
+
+
+---
+
+## Turn 85 — Celestial balloon bouquet (moon, star, golden bow)
+
+### 👤 You
+
+> Edit the provided image to replace the generic rainbow balloon cluster with a magical, celestial balloon arrangement that matches the twilight mushroom-forest world and the character's art style.
+>
+> Key design details:
+> - Shapes & Composition: Replace the dense round cluster with a lighter, staggered arrangement of around 10–12 balloons of varying sizes and heights. Include a prominent glowing crescent moon balloon near the top-right and a star-shaped balloon on the right side, mixed with smooth rounded and slightly oval balloons.
+> - Color Palette: Use a cohesive twilight palette of deep violet, magenta, lavender, teal, and warm glowing gold so the balloons harmonize with the purple night sky, glowing mushrooms, and golden stars.
+> - Surface & Magical Effects: Make the balloons semi-translucent with subtle nebula swirls, tiny star speckles, and faint glowing runes on a couple of balloons. Add crisp specular highlights, soft inner glow, and gentle rim lighting that fits the scene.
+> - Strings & Accents: Replace the thick dark string bundle with thin, delicate pale-gold and lavender strings gathered into a glowing golden bow near the character's raised hand, with a few tiny dangling stars and sparkles trailing from the strings.
+> - Art Style Consistency: Keep the character, bridge, floating grassy island, glowing mushrooms, and purple starlit background unchanged. Match the character's crisp, dark, slightly painterly outlines and 2D game/illustration shading rather than soft airbrushing.
+
+### 🤖 Claude (result — Turn 85)
+
+The rainbow balloon cluster is replaced by a celestial bouquet, both on the balloon post and while she flies.
+
+- **Bouquet (`assets/objects/balloons.png`):** 12 balloons in a lighter, staggered arrangement of different sizes and heights: a big glowing gold crescent-moon balloon top-right, a glowing gold star balloon on the right, and round and slightly oval balloons in deep violet, magenta, lavender, teal and gold.
+  - Semi-translucent, with soft nebula swirls, tiny star speckles, faint glowing gold runes on two balloons (violet, teal), crisp white highlights, a soft inner glow, gentle rim light on the shaded side, and dark painterly outlines.
+  - Thin pale-gold and lavender strings gathered into a glowing golden bow (two loops, knot, ribbon tails), with three tiny gold stars dangling from the strings and a few sparkles.
+- **Flying pose (`assets/characters/float.png`):** the old balloons and dark strings were removed. The girl is unchanged, pixel for pixel. In flight, the new bouquet now hangs from her raised fist with the golden bow right at her hand.
+- Bridge, islands, mushrooms and background: unchanged.
+
+<details><summary>Work done</summary>
+
+- I can't edit images with an AI model here, so the balloons were drawn with code (Python/PIL, painted at 4× and scaled down for smooth edges). Generator: `balloons_gen.py` in the session scratchpad (a copy is next to the outputs).
+- Same image sizes and string/hand points as before (`BALLOON.bouquetKnot` 99,192 and `floatHand` 130,170), so no game code changed.
+- Found during testing: the game always shows the bouquet sprite at her hand *and* the balloons drawn into `float.png`. The old dense rainbow clusters hid this; with the lighter bouquet it would show two moons. So `float.png` is now the girl only, and one bouquet follows her hand.
+- Checked in the running game (headless Edge): the bouquet on the post before grabbing, and the ride with the bouquet at her fist. No cut-off glow at the image edges. `vite build` passes. Temporary test pages were deleted afterwards.
+- The old images are still in git (`git checkout -- assets/objects/balloons.png assets/characters/float.png` restores them).
+
+</details>
+
+
+---
+
+## Turn 86 — Balloon bouquet refined to the celestial sample
+
+### 👤 You
+
+> Refine the balloon cluster further to closely match the exact visual look of the celestial sample:
+>
+> - Crescent Moon Placement & Shape: Make the top-right crescent moon a large, prominent upward/rightward-curving crescent with a warm golden-lit lower tip/edge transitioning into a starry violet-blue upper body, sitting above and slightly behind the upper-right balloons.
+> - Star Balloon & Specific Accents: Place a plump, rounded-point star-shaped balloon on the lower-right edge of the bunch (in soft gold-lavender-teal tones), and give two front-center balloons crisp glowing rune markings (like angular "R" and "^/lambda"-style glyphs in cyan/mint and magenta/pink) alongside soft galaxy/nebula swirls on others.
+> - Exact Cluster Spacing & Overlap: Keep the balloons moderately spaced with clear dark-purple background peeks between outer balloons and subtle overlap between inner ones, rather than a tight sphere or loose scatter.
+> - Bow & String Geometry: Gather the thin light-colored strings neatly into a symmetrical, glowing pale-gold ribbon bow just above her raised hand, with a couple of extra thin strings curving slightly outward/downward and ending in tiny golden star/sparkle charms.
+> - Edge & Glow Treatment: Give each balloon and the moon/star a clean dark/tinted contour line, bright white/gold curved glass/rubber shine arcs, and a soft outward halo/glow on the runes, star charms, and crescent tip.
+
+### 🤖 Claude (result — Turn 86)
+
+The bouquet (`assets/objects/balloons.png`) was redrawn to match the sample:
+
+- **Crescent moon:** large and prominent at the top right, above and slightly behind the upper-right balloons. Its horns curve up and to the right; it fades from a starry violet-blue upper body (with star speckles) into a warm gold lower tip and edge, with a soft golden halo on the lit tip.
+- **Star balloon:** plump, with rounded points, on the lower-right edge of the bunch, shading from soft gold through lavender to teal, with a gentle glow.
+- **Runes:** the two front-centre balloons carry crisp glowing glyphs: an angular **R** in mint/cyan (on deep violet) and a **λ with a ^** in magenta/pink (on lavender), each with a soft halo and a bright core. The other balloons keep their soft galaxy/nebula swirls.
+- **Spacing:** outer balloons are spaced so dark purple sky shows between them; inner balloons overlap slightly.
+- **Strings and bow:** thin pale-gold and lavender strings gather into a symmetrical, glowing pale-gold ribbon bow just above her raised hand. Three extra thin strings curve outward and down from the bow, ending in tiny golden charms (a star and two sparkles) with soft halos.
+- **Edges and shine:** each balloon has a clean dark contour tinted with its own colour, plus a bright curved white shine arc (warm gold on the gold balloon, star and moon) and a small highlight dot.
+
+<details><summary>Work done</summary>
+
+- New generator `balloons_gen2.py` (session scratchpad, a copy is next to the output). Painted at 4× and scaled down; same image size (179×257) and string knot (99,192), so no game code changed. `float.png` (the girl only) is unchanged from the last turn.
+- Checked the image for cut-off glow at the edges (none), and in the running game: on the post, and in flight with the bow at her fist. `vite build` passes. The temporary test page was removed.
+
+</details>
+
+---
+
+## Turn 87 — Thicker balloon bouquet without symbols + crystal sanctuary at the final island
+
+**User:**
+
+> increase the number of ballons make it thicker and delte the r and other symbol on balllon
+> 2. [pasted spec] Change the final node (castle) into an art-nouveau crystal & botanical sanctuary: pearlescent teal/lavender organic arches, gold filigree, faceted iridescent crystal domes (tall central dome crowned with a glowing 8-pointed crystal star, smaller right dome, slender left spire), tall arched windows, central doorway glowing warm pale lime-gold, bioluminescent purple/teal mushrooms around it. Island: glowing golden-white rune circle on the grass in front; sparkling blue-white waterfall off the front-right edge into a small cloud puff; trailing vines with small glowing teal mushrooms under the rock. Round gold-trimmed stone landing pad with a post at the top of the diagonal bridge. No stray floating UI icons or stars overlapping the character's hair. Keep the character, bridge, sky, clouds and mushroom forest unchanged; crisp dark outlines, painterly shading.
+
+**Result:**
+
+- **Balloons:** the bouquet is fuller and thicker, with 16 round balloons plus the moon and the star (it had fewer before). The "R", "λ" and the other symbols are gone, so every balloon is plain glossy and translucent. The image size and string knot are the same, so she still holds it the same way.
+- **Final island:** it's now a crystal and botanical sanctuary. It has a tall crystal central dome topped by a glowing 8-pointed star, a smaller right dome, a slender left spire, pearlescent arches with gold filigree, tall arched windows, a glowing lime-gold doorway, and glowing purple and teal mushrooms. Under the rock hang vines with little glowing mushrooms. A blue-white waterfall pours off the front-right into a cloud puff.
+- A golden-white **rune circle** (two rings, tick marks and a star) glows on the grass where she lands, replacing the old pink oval.
+- A round, gold-trimmed **stone landing pad with a post** sits at the top of the bridge.
+- The stray blue UI icon from the old picture is gone. When she stands on the island, nothing overlaps her hair.
+- The character, bridge, sky, clouds and mushroom forest are unchanged.
+
+<details><summary>Work done</summary>
+
+- `assets/objects/balloons.png`: regenerated with `balloons_gen2.py` (in the scratchpad): 16 round balloons plus the moon and the star, no glyphs, the same 179×257 image, and the knot still at (99,192). Checked that nothing is cut off at the edges.
+- `assets/islands/castle-island.png`: regenerated with `sanctuary_gen.py` (in the scratchpad). It's the same 279×275 image with the grass line at y≈146, so `DESTINATION` didn't need changing. Painted at 4× and scaled down with premultiplied alpha, with dark outlines and a light source on the left.
+- `src/effects/RainbowDestination.js` → `createLandingPlatform`: the pink ellipse is replaced with a golden-white rune circle (a soft fill, 2 rings, 16 ticks with a small circle every 4th, and an inner 5-point star). The existing pulse tween and `padPos` are kept.
+- Checked in headless Edge with her placed on the rune circle: the domes, star, waterfall, vines, bridge-top pad and no overlap with her hair. `vite build` passes. The temporary test page was deleted and the local server stopped.
+- Nothing is committed. To get the old images back: `git checkout -- assets/islands/castle-island.png assets/objects/balloons.png`.
+
+</details>
+
+---
+
+## Turn 88 — Balanced bouquet with more stars and moons
+
+**User:**
+
+> start abllon looks alone in  the right part make balanced thicker add also start and moon abllon too not only oridnary one
+> 2. [pasted the same final-node sanctuary spec as Turn 87: art-nouveau crystal & botanical sanctuary, rune circle, waterfall, vines with glowing mushrooms, gold-trimmed landing pad with post, no stray icons/stars over her hair, keep character/bridge/sky/clouds/forest]
+
+**Result:**
+
+- **Balloons:** the bouquet is balanced and thicker. It has 17 round balloons, plus 3 star balloons and 3 moon balloons spread around the bunch:
+  - a crescent moon at the top left and another at the top right;
+  - stars at the top, middle right and lower left;
+  - a small moon at the lower right.
+  The single star no longer hangs alone on the right. The balloons stay plain, with no symbols.
+- It's still held at the same point in her hand, and it floats above her without covering her.
+- **Sanctuary:** this spec was already done in Turn 87, and all of it is in the game. I removed one more stray sparkle that floated beside her in her flying image, so no stray stars are left near her.
+
+<details><summary>Work done</summary>
+
+- `assets/objects/balloons.png`: regenerated with the new `balloons_gen3.py` (scratchpad). The layout is rebuilt to be symmetrical, and the left moon is a mirrored crescent drawn on a temporary canvas and flipped. It's the same 179×257 image with the knot at (99,192), so no code changed. Checked that nothing is cut off at the edges.
+- Combined the bouquet with her flying image at the hand point to check there's no overlap with her head or hair.
+- `assets/characters/float.png`: cleared the stray sparkle at about x 2–15, y 96–110.
+- `vite build` passes. Nothing is committed. To undo the bouquet: `git checkout -- assets/objects/balloons.png` (this brings back the older committed version, from before Turn 87).
+
+</details>
+
+---
+
+## Turn 89 — Final node redesigned as a crystal palace on a floating island
+
+**User:**
+
+> (First message, interrupted:) [pasted spec] Redesign the Final Node of my gamified resume website to closely recreate the attached reference image … crystal fantasy palace on a floating island, waterfall, magical platform, wooden bridge, keep my girl sprite, background details, composition, animations (twinkling stars, floating particles, pulsing crystal star, shimmering crystals, flowing waterfall, cloud movement, platform glow, moving vegetation), inspect the project first, reuse assets, keep mechanics/collision/camera, work on all screen sizes.
+>
+> (No image was attached. I checked Downloads and Screenshots and found only a start-island image and a game screenshot, then asked how to proceed; the user rejected the question.)
+>
+> (Second message:) [pasted spec] Create a completely redesigned Final Node for my existing gamified resume website, Zumrud's World. … magical fantasy crystal palace built on a floating island, connected to the lower-left side of the screen by a wooden suspension bridge. 1. Overall Environment (lavender/violet twilight sky, fluffy clouds, tiny stars, magical particles, distant floating platforms and mushroom islands, hand-painted 2D RPG look). 2. Floating Island (irregular rocky underside in dark brown/purple/earthy tones, bright green grass with moss and small plants, long hanging vines and exposed roots, glowing blue/lavender/white mushrooms underneath, small glowing details in the rocks, waterfall from the front-right edge with translucent blue-white water, sparkles and mist). 3. Crystal Palace (large central pointed crystal dome, two smaller crystal towers on either side, tall spires and curved ornamental structures, transparent turquoise, mint-green … [message cut off here])
+
+**Result:**
+
+- Built from the written spec (the reference image never arrived).
+- **Floating island:**
+  - painted stone plates in brown and purple, lit from the upper left, with cracks and a cool rim light;
+  - exposed roots and long leafy vines, some ending in glowing hanging mushrooms;
+  - clusters of glowing blue, lavender and white mushrooms on the rock;
+  - small glowing crystals and rune marks set into the stone;
+  - mossy grass with blades, tiny flowers and ferns;
+  - a translucent blue-white waterfall off the front-right, with sparkles, ending in soft mist.
+- **Crystal palace:**
+  - a large central pointed crystal dome (turquoise, mint, aqua and icy blue facets with gold ribs);
+  - a glowing 8-pointed star with a turquoise-white glow on top;
+  - two smaller crystal towers with pointed domes on either side, plus two tall slender spires;
+  - curved gold-trimmed arches connecting the towers to the main building;
+  - a large glowing arched entrance with steps, inside a gold ornamental arch, and a smaller glowing arched window on each side;
+  - gold scrolls, and glowing blue and purple crystals at the base.
+- **Animations (light):**
+  - the star's glow pulses;
+  - the domes shimmer softly;
+  - sparkling drops slide down the waterfall;
+  - stars twinkle around the palace.
+  The existing rune-circle pulse, flower sway and drifting clouds stay.
+- The flowers drawn on the island are smaller and fewer, so the palace's base crystals and the rune circle stay visible.
+- The girl, bridge, landing pad, rune circle, collision and camera are unchanged.
+
+<details><summary>Work done</summary>
+
+- `assets/islands/castle-island.png`: replaced with the output of the new `palace_gen.py` (scratchpad, copy in `pout/`).
+  - Same 279×275 image with the grass line at y 146, so the collider, landing spot and bridge still line up.
+  - Rock made from Voronoi stone plates with bevel shading.
+  - Pointed crystal roofs built from facets.
+  - Star lowered so its glow isn't cut off at the top edge.
+- `src/effects/RainbowDestination.js`:
+  - new `createPalaceFx()`, which maps picture pixels to world positions and adds:
+    - an additive star glow with a pulse tween;
+    - 3 dome shimmers;
+    - a waterfall sparkle particle emitter;
+    - 6 twinkling stars;
+  - island flowers changed from 16 to 10, with scale 0.9–1.25 → 0.5–0.7.
+- Checked in headless Edge (girl landing on the island). `node --check` and `vite build` pass. The temporary test page was deleted and the local server stopped.
+- Nothing is committed. To undo: `git checkout -- assets/islands/castle-island.png src/effects/RainbowDestination.js` (this returns to your last commit, 6dc7194: the Turn 87 sanctuary with the rune circle).
+
+</details>
+
+---
+
+## Turn 90 — Reverted the palace redesign
+
+**User:**
+
+> return to veyr previous version this is very bad
+
+**Result:**
+
+- The final node is back to the previous version from your last commit (6dc7194): the Turn 87 crystal sanctuary, its rune circle, and the original flowers.
+- The Turn 89 crystal palace art and its animations are removed.
+- The balloons (Turn 88) are unchanged.
+
+<details><summary>Work done</summary>
+
+- Ran `git checkout -- assets/islands/castle-island.png src/effects/RainbowDestination.js`. The only file still changed is this history file. `vite build` passes.
+- `palace_gen.py` stays in the scratchpad but is no longer used.
+
+</details>
+
+---
+
+## Turn 91 — Restored the original castle island
+
+**User:**
+
+> very rpevious ühen there is green node and building
+
+**Result:**
+
+- The final node is back to the original version: the purple-roofed castle with towers, trees and bushes on the green grassy island.
+- The pink landing oval is back in place of the golden rune circle.
+- The balloons (Turn 88) and everything else are unchanged.
+
+<details><summary>Work done</summary>
+
+- `assets/islands/castle-island.png` restored from commit 061a24c ("all images").
+- `src/effects/RainbowDestination.js` restored from commit 0461c45. The only difference from the last commit was the landing circle.
+- Both are staged by `git checkout <commit> -- file`. Nothing is committed.
+- The original picture still has the small blue icon to the left of the castle, as it did originally.
+- `vite build` passes. The build fails from Git Bash with an html-proxy error, caused by the drive-letter case in the path; it passes from PowerShell.
+
+</details>
+
+---
+
+## Turn 92 — Bigger, thicker balloons + removed unused files
+
+**User:**
+
+> make ballons bigger and thicker
+> 2. look mt files in game resume adn dlete the oens that i dont use anüyühere if used then dont touch
+
+**Result:**
+
+- **Balloons:**
+  - thicker: 8 more round balloons fill the gaps, for 25 round, 3 stars and 3 moons (the top star is kept in front);
+  - bigger: the bouquet is shown about 28% larger;
+  - the "Grab the balloon" sign moved up so the bouquet doesn't cover it.
+- **Unused files deleted:** 7 images were loaded by the game but never shown anywhere:
+  - `assets/backgrounds/clouds.png`
+  - `assets/effects/sparkles.png`
+  - `assets/ui/explore-resume.png`
+  - `assets/ui/back.png`
+  - `assets/ui/social-bar.png`
+  - `assets/ui/hud-hearts.png`
+  - `assets/ui/level.png`
+  
+  Their loading lines were removed too.
+- Everything used was left alone, including `certificate.png`, which the info panel shows. The project files (README, chat histories, package files, the workspace file and the Phaser license) were also kept.
+
+<details><summary>Work done</summary>
+
+- Checked every tracked asset: whether its file name appears in `src`/`index.html`, and for images loaded in `BootScene`, whether the texture key is used anywhere else. That included keys built at runtime (`cloud_${…}`, `sign_icon_${key}` for star/education/skills/projects/trophy). All JS/CSS files are imported somewhere.
+- `git rm` on the 7 images. Removed their 7 `this.load.image` lines from `src/scenes/BootScene.js`.
+- `assets/objects/balloons.png`: regenerated with `balloons_gen4.py` (scratchpad, copy in `bout4/`). It's the same 179×257 image with the knot at (99,192). Checked that nothing is cut off at the edges.
+- `src/utils/constants.js`: `BALLOON_RIDE.bouquetScale` changed from `PLAYER_SCALE * 1.25` to `* 1.6`. This is the scale actually used; `BALLOON.bouquetScale` isn't read anywhere.
+- `src/entities/BalloonRide.js`: hint text changed from `tie.y - 175` to `tie.y - 215`.
+- Checked in headless Edge at the balloon post. `vite build` passes. Nothing is committed (the Turn 91 castle restore is still staged).
+
+</details>
+
+---
+
+## Turn 93 — Final node: mushroom & treasure island, renamed to FINAL
+
+**User:**
+
+> [pasted spec] Create a 2D fantasy game node screen in a cute, illustrated anime/chibi RPG art style … 1. Header Banner: … bold serif text reading "MUSHROOM NODE". 2. Floating Island (The Final Node): grassy green top rim, craggy brown-and-purple rocky underside; a glowing white-and-lavender circular ring/pad on the grass. 3. Rare Mushroom & Treasure Features (No Castle or Buildings): tall and small bioluminescent mushrooms (cyan/teal, deep purple, a starry/iridescent speckled cap on the right); curled green fiddlehead ferns on the left; hanging green vines down the front-right rock edge; glowing amethyst, ruby and emerald crystals; an open wooden treasure chest overflowing with glowing gems, with colourful potion bottles and a small warm lantern; small glowing wildflowers, sparkles and a tiny fairy/firefly. 4. Character & Bridge: wooden plank bridge from the lower left onto the island's left edge, the chibi girl standing on it, gold stars along the bridge. 5. Background: purple-lavender twilight sky, clouds, stars, distant giant mushrooms and hills.
+>
+> CHNAGE THE NAME OF RAINBOW TO FINAL
+
+**Result:**
+
+- The sign above the last island now reads **FINAL**. The HUD name is "Final Island", and the balloon message says "…carrying you to the Final island…". I used FINAL instead of the pasted "MUSHROOM NODE" because the user asked for that name.
+- The castle and trees are gone. The **original painted grass and rock are kept** (same style as the other islands). On top:
+  - two tall glowing mushrooms: a cyan one on the left and a starry, iridescent one on the right;
+  - smaller teal and purple mushrooms;
+  - curled fiddlehead ferns on the left;
+  - glowing amethyst, emerald and ruby crystals;
+  - an open treasure chest overflowing with gold and gems, with gems spilled on the grass;
+  - three glowing potion bottles and a small warm lantern;
+  - glowing wildflowers, sparkles and a tiny fairy;
+  - green vines hanging down the front-right rock edge.
+- The landing ring is now white and lavender (it was pink).
+- The flowers drawn on the island are smaller and fewer, so the chest, potions and crystals show.
+- The bridge, the girl, the stars, the sky and the background are unchanged. The small stray blue icon from the old castle picture is gone.
+
+<details><summary>Work done</summary>
+
+- `assets/islands/castle-island.png`: made with `mush_gen.py` (scratchpad, copy in `mout/`).
+  - Starts from the original castle-island picture (commit 061a24c) and removes everything above y 146.5 (castle, trees, icon).
+  - Adds grass tufts along the cut, then paints the props at 4× and scales them down.
+  - Same 279×275 image and grass line, so landing and collision are unchanged. Checked that nothing is cut off at the edges.
+- `src/utils/constants.js`: `DESTINATION.label` set to `'FINAL'` and `hudName` to `'Final Island'`; the comment was updated. The internal id `rainbow` is unchanged.
+- `src/scenes/UIScene.js`: journey message changed from "to the Rainbow…" to "to the Final island…".
+- `src/effects/RainbowDestination.js`:
+  - landing ring colours changed to white and lavender (0xe6dcff fill, 0xffffff and 0xc8b0ff rings);
+  - island flowers changed from 16 to 10, with scale 0.9–1.25 → 0.5–0.7.
+- Checked in headless Edge with her landing on the ring. `vite build` passes. Nothing is committed. Undo: `git checkout -- assets/islands/castle-island.png` restores the last committed picture.
+
+</details>
+
+---
+
+## Turn 94 — Standalone HTML/Canvas artifact of the final node
+
+**User:**
+
+> [pasted spec] Create a single self-contained HTML/CSS/JS artifact rendering a 2D fantasy RPG node screen using a rich, multi-layered HTML5 Canvas illustration (with radial gradients, drop shadows, rim lighting, and sparkles—not flat solid shapes): 1. Background & Atmosphere (purple-to-lavender twilight gradient with diagonal light bands and twinkling stars; fluffy pastel clouds on the left and right edges; rolling lavender hills and distant glowing giant mushroom silhouettes). 2. Floating Island & Bridge (central island with bright green grass and a craggy, shaded brown-and-purple rocky underside; glowing white-and-lavender ring on the front grass; angled wooden plank bridge from the lower left with posts and rope railings, floating gold stars; the chibi girl standing on the bridge facing the island). 3. Dense Rare Mushroom & Treasure Cluster (No Castle): tall glowing cyan mushroom upper-left with a medium cyan beside it, tall deep-purple mushroom back-centre with a smaller purple in front, starry/iridescent speckled mushroom on the right with a small speckled one next to it; fiddlehead ferns far left, vines over the front-right rocky edge; amethyst, ruby and emerald crystal clusters around the centre and treasure; open treasure chest right-centre overflowing with glowing gems, pink/green/red-gold potions around it, a warm lantern on the left, small flowers and sparkles throughout.
+
+**Result:**
+
+- Published as a private artifact: **https://claude.ai/artifact/8t84UKb49CCMrYmTDXc1fo** ("Final Node — Mushroom & Treasure Island").
+- One self-contained HTML file. Everything is drawn on canvas with gradients, glows, rim light and outlines; nothing is a flat shape.
+- **Sky:** purple-to-lavender gradient with diagonal light bands, twinkling stars, fluffy clouds on both sides, rolling lavender hills, and glowing giant mushrooms in the distance.
+- **Island:** stone slabs in brown and purple, each lit from the upper left, with dark cracks and a lavender rim light; mossy green grass on top.
+- **On the island,** packed so things overlap naturally:
+  - all the mushrooms asked for;
+  - ferns and a lantern on the left, vines over the front-right edge;
+  - amethyst, ruby and emerald crystals;
+  - an open chest overflowing with gold coins and faceted gems, with gems spilled on the grass;
+  - pink, green, red-orange and gold potions;
+  - glowing flowers;
+  - a white-and-lavender ring on the front grass.
+- **Bridge:** a diagonal plank bridge with posts and two rope railings, and the **real girl sprite** (idle.png, embedded in the file) standing on it facing the island, with floating gold stars along it.
+- **Banner:** "FINAL", following the rename from Turn 93.
+- **Animation:** stars twinkle, the mushroom, chest, lantern and ring glows pulse, the gold stars bob, sparkles drift up, and a tiny fairy flutters.
+- It scales to any window without cropping.
+
+<details><summary>Work done</summary>
+
+- Source: `scratchpad/node/template.html`. The build step embeds `assets/characters/idle.png` as base64 and works out where her feet are (row 201), producing `scratchpad/node/final-node.html` (about 109 KB).
+- Still layers are drawn once to an offscreen canvas (redrawn on resize); the live effects are drawn each frame on top. Seeded random keeps the picture the same on every load.
+- Checked headless at 1280×720 and 760×900. Then softened the jagged rock bottom and toned down the stems.
+- Published with publish_files (slug 3fd340f0-cd00-4178-aa33-ba40f4270922). No game files were changed.
+
+</details>
+
+---
+
+## Turn 95 — Final node artifact updated to the new scene prompt
+
+**User:**
+
+> [pasted prompt] A detailed 2D fantasy isometric game art scene set against a deep, gradient purple, cloud-filled night sky illuminated by glowing, stylized stars. … floating island … wooden-plank rope bridge … anime-style girl … on the bridge, looking toward the island … banner … "MUSHROOM NODE". Mushrooms: large glowing cyan mushroom with star-like spots left-rear; to its right a cluster of smaller, darker purple mushrooms; far right a large iridescent mushroom (blue, pink, gold). Crystals: glowing amethyst and rose quartz clusters among the mushrooms. Treasures: weathered wooden chest with gold trim on the right, overflowing with sparkling green gems, gold coins and pearls; next to it a small ornate golden lantern with a warm orange glow; below the chest glass potion bottles with corks and swirling liquids — purple, green, reddish-orange. Flora: moss and grass; twisting vines with glowing leaves wrapping the front and sides of the rock; purple and yellow star-shaped flowers. Details: a glowing white magical ring/portal inscribed in the foreground centre; sparkling dust and small glowing butterfly-like fairies above the mushrooms. Soft painterly look, rich purple ambient light warmed by internal glows.
+
+**Result:**
+
+- Updated the same artifact (now on version 2): **https://claude.ai/artifact/8t84UKb49CCMrYmTDXc1fo**
+- **Sky:** more clouds and bigger glowing stylised stars.
+- **Mushrooms:**
+  - a large cyan mushroom at the back left with glowing **star-shaped spots**;
+  - a **cluster of smaller, darker purple mushrooms** beside it;
+  - a large **iridescent** mushroom on the far right with a blue → pink → gold sheen.
+- **Crystals:** amethyst and **rose quartz**. The ferns, ruby and emerald are replaced.
+- **Treasure:**
+  - a **weathered chest** (wood grain, knots, scratches, gold trim) overflowing with **green gems, gold coins and pearls**;
+  - an **ornate golden lantern** with an orange glow beside it;
+  - **purple, green and red-orange potions** with corks and swirling liquid, standing in front of it.
+- **Plants:** **vines with glowing leaves** on the front-left and front-right of the rock, and **star-shaped purple and yellow flowers**.
+- **Ring:** a white magic ring in the front centre, inscribed with two rings, rune marks and a star.
+- **Air:** three **butterfly-like fairies** fluttering above the mushrooms with sparkle trails, plus drifting dust.
+- The banner stays **FINAL** (not "MUSHROOM NODE"), to match the name chosen for this node in the game in Turn 93.
+
+<details><summary>Work done</summary>
+
+- Edited `scratchpad/node/template.html` (the earlier version is saved as `template_v1.html`):
+  - mushroom options `starSpots` and `iri`;
+  - chest pearls, green gems and weathered grain;
+  - new ornate lantern;
+  - potion swirl, with `bigPotion` drawing them at 1.5×;
+  - star-shaped flowers;
+  - glowing vine leaves, plus left-side vines;
+  - extra clouds and brighter stars;
+  - new island layout;
+  - 3 butterfly fairies replacing the single fairy.
+- Rebuilt `final-node.html` with the embedded idle sprite. Checked headless at 1280×720 with zooms; moved the potions twice so they stand on the grass in front of the chest, and strengthened the iridescent sheen.
+- Republished with publish_files to slug 3fd340f0-…, version 1796415065-6c95. No game files were changed.
+
+</details>
+
+---
+
+## Turn 96 — Mushroom Node artifact redone (dense, island on the right)
+
+**User:**
+
+> THSI VERSION IS NOT WHAT I WNAT
+>
+> [pasted prompt] Create a highly detailed, dense, and magical fantasy "MUSHROOM NODE" scene in a colorful 2D illustrated game art style (similar to a vibrant MapleStory or fantasy 2D RPG style). Isometric-angle floating island of jagged brown rock, lush green grass and ivy trailing down its sides, on the right side, connected to a wooden rope bridge on the left; densely packed, crowded, overflowing, no buildings. Gigantic Magical Mushrooms: towering bioluminescent cyan mushroom with glowing star-like patterns on the left; several mid-sized deep purple-spotted mushrooms in the centre; on the right large iridescent golden/rainbow-capped mushrooms; small glowing baby mushrooms (blue, pink, gold) sprouting everywhere. Glowing Crystals: large jagged clusters of magenta, purple and green. Overflowing Treasure Chest: weathered wooden chest with gold trim on the left-centre, bursting with gems, gold coins and rare trinkets spilling onto the grass. Magical Artifacts & Potions: small glowing golden lantern centre-right; multiple alchemy bottles and flasks with swirling glowing liquids (blue, red, green) next to the chest and mushrooms. Enchanted Flora: spiral ferns, glowing vines, clusters of tiny flowers (purple, blue, yellow) covering every inch. Atmosphere: magical dust, swirling fairy-like spores, twinkling lights drifting upward; glowing soft white portal ring on the front-centre; rich high-contrast shading with strong neon glows and warm lantern light. Characters & UI: anime-style girl with wavy brown hair, purple cape and traveller's outfit standing on the bridge looking toward the island; gold-bordered dark purple banner with a yellow star and "MUSHROOM NODE" in white serif. Background: deep purple-lavender night sky, luminous clouds, glowing star particles; hazy rolling hills and distant massive glowing mushroom trees.
+
+**Result:**
+
+- Same artifact, now version 3 and renamed **"Mushroom Node"**: **https://claude.ai/artifact/8t84UKb49CCMrYmTDXc1fo**
+- **Banner:** now reads **MUSHROOM NODE**, as the prompt asks.
+- **Island:** moved to the **right side** and made bigger, with **jagged brown rock** and **glowing ivy trailing down the whole front and sides**. The rope bridge comes in from the left, and the girl stands on it looking at the island.
+- **Densely packed top:**
+  - a **towering cyan mushroom with glowing star patterns** on the left;
+  - **mid-sized deep-purple spotted mushrooms** in the centre;
+  - **two large iridescent golden-rainbow mushrooms** on the right;
+  - **19 baby mushrooms** in blue, pink and gold sprouting everywhere.
+- **Crystals:** large **magenta, purple and green** clusters.
+- **Treasure:**
+  - a **weathered chest on the left-centre** overflowing with gems, coins and pearls, with **trinkets** (a little jewelled crown and a gem ring) spilling onto the grass;
+  - a **golden lantern** centre-right;
+  - **six bottles and flasks** in blue, red and green with swirling liquid.
+- **Ground:** spiral ferns at both ends and **46 tiny purple, blue and yellow flowers** covering the ground.
+- **Portal and air:** a soft white **portal ring** front-centre. Stronger pulsing neon glows, twice as many rising sparkles and spores, and four butterfly fairies.
+- **Background:** massive **glowing mushroom trees** in the haze behind the hills.
+
+<details><summary>Work done</summary>
+
+- Saved the previous template as `template_v2.html`. Edited `scratchpad/node/template.html`:
+  - island `IS` moved to cx 868 and made bigger;
+  - brown rock palette and deeper, more jagged underside;
+  - bridge end moved to the island's left edge;
+  - 14 glowing ivy strands;
+  - bigger background mushroom trees;
+  - new `'flask'` bottle shape;
+  - whole new dense layout;
+  - stems tinted to each mushroom's colours;
+  - baby mushrooms made short and plump.
+- Rebuilt with the embedded idle sprite. Checked headless (full view and zoom). Republished with title "Mushroom Node" (version 1796415387-1d25). No game files were changed.
+
+</details>
+
+---
+
+## Turn 97 — Mushroom Node built into the game (replaces my final-node changes)
+
+**User:**
+
+> DELETHE THE TNIGNS YOU DONE TO THE FINAL NODE AND APPLY THIS
+>
+> [pasted spec] TASK: Create the Mushroom Node — Detailed Fantasy RPG Environment. Create a complete, visually rich MUSHROOM NODE environment for my existing interactive gamified resume website, Zumrud's World. IMPORTANT: Do not create a generic mushroom scene or a separate demo. First inspect my existing project structure, rendering engine, character, assets, CSS, animations, and collision system… Integrate the Mushroom Node into the existing game while preserving its architecture, controls, character, responsiveness, and all unrelated levels. 1. Overall Art Direction: high-quality 2D fantasy RPG environment, dreamy enchanted mushroom kingdom; detailed, hand-painted storybook-style artwork with organic shapes, dimensional textures, soft lighting, magical particles, rich colours (midnight purple/lavender/violet sky, emerald and moss green island, turquoise/cyan/pink/purple mushrooms, golden warm light for magical objects); a beautiful floating island in an enchanted night world. Avoid flat vector graphics, basic geometric shapes, generic cartoon mushrooms, minimalist designs and rectangular platforms. [the pasted text ended after section 1]
+
+**Result:**
+
+- **My final-node changes are removed:**
+  - the mushroom-and-treasure picture painted over the old island;
+  - the "FINAL" label;
+  - the white/lavender oval;
+  - the shrunken code-drawn flowers.
+  
+  The old castle picture file is deleted too; nothing uses it now, and it's still in git history.
+- **The Mushroom Node is now the last island of the game.** It's built into the existing Phaser game, not a demo, so the controls, the character, the camera and all other levels are unchanged.
+  - **Art:** a new painted island picture (`assets/islands/mushroom-island.png`) made from the dense Mushroom Node scene:
+    - jagged brown rock with glowing ivy;
+    - a towering cyan mushroom with star patterns;
+    - purple spotted mushrooms;
+    - golden-rainbow mushrooms;
+    - blue, pink and gold baby mushrooms;
+    - magenta, purple and green crystals;
+    - an overflowing chest with a crown and ring;
+    - a golden lantern;
+    - blue, red and green flasks;
+    - spiral ferns and flowers.
+    
+    It was given a hand-painted texture pass (grain and soft paint blotches) so it doesn't look flat.
+  - **Size:** about 1.5× the old island (520px wide instead of 349px), so the details are readable. Its walkable width and bridge spacing were updated so the bridge from ACHIEVEMENTS still meets its left edge.
+  - **Sign:** **MUSHROOM NODE**. The HUD says "Mushroom Node", and the balloon message says "…carrying you to the Mushroom Node…".
+  - **Portal ring:** a soft white ring where she lands (front-centre), with two rings, rune marks and an inscribed star. It still pulses and sends out the ring of light when she lands.
+  - The cloud puffs next to the island moved outward and behind it, so they no longer cover its edges.
+- Checked in the running game: she walks up the bridge to the island, lands in the middle, and the ending starts as before.
+
+<details><summary>Work done</summary>
+
+- **Art pipeline:**
+  - `scratchpad/node/island-render.html` reuses the canvas drawing code from the Mushroom Node page (island only, without sky, bridge, girl or painted ring). It's rendered at 2× with a transparent background in headless Edge (1480×1320).
+  - Python post-process: paint-texture noise on solid areas, 24px edge fade, scaled down to 740×660 with premultiplied alpha, light unsharp mask.
+  - Output: `assets/islands/mushroom-island.png`.
+- `src/utils/constants.js`:
+  - `HALF.rainbow` 136 → 203;
+  - `DESTINATION`: label `'MUSHROOM NODE'`, hudName `'Mushroom Node'`, key `'mushroom_island'`, scale `520/740`, grassFrac `374/660`, landingX `X5`;
+  - the world still fits: the island's right edge is ≈6928 inside a 7454-wide world.
+- `src/scenes/BootScene.js`: loads `mushroom_island` instead of `castle_island`.
+- `src/effects/RainbowDestination.js`:
+  - removed `createFlowers` and `FLOWER_COLORS`;
+  - new white portal ring in `createLandingPlatform`;
+  - cloud puffs placed at least the island half-width + 70 out, at depth 1.
+- `src/scenes/UIScene.js`: journey message updated.
+- `git rm -f assets/islands/castle-island.png`.
+- `node --check` and `vite build` pass. Test page deleted and server stopped. Nothing is committed.
+
+</details>
+
+---
+
+## Turn 98 — User
+
+# TASK: Create the Mushroom Node in Zumrud's World
+
+(Full pasted specification, sections 1–7: inspect the architecture first; layered midnight-purple sky; large organic floating island ~60–70% of the screen width with emerald grass top and brown/ochre rocky underside with purple shadows, cracks, vines, moss and flowers; giant mushrooms — turquoise (cyan spots) + smaller turquoise on the left, large purple (pink/lavender spots) + smaller purple in the middle, golden + iridescent rainbow + small ones on the right; open wooden chest with gold trim and glowing gems; pink/magenta crystals behind it with small turquoise ones; tall emerald crystals on the right; exactly three corked potions (blue, pink/red, green); ornate golden lantern; glowing white-gold oval activation platform with particles; vines, leaves, pink / purple-with-yellow-centre / blue star flowers, glowing plants; diagonal wooden rope bridge from the bottom-left; the existing girl sprite on the bridge; ornamental oval "MUSHROOM NODE" plaque with midnight-purple interior, gold border, gold star and ivory-gold capitals; glows, twinkling, particles, dust, gentle animation; implement inside the existing game with the existing technology, walkable with correct collision, keep controls/responsiveness/other levels, inspect the rendered result and refine; only modify the files necessary for the Mushroom Node.)
+
+## Turn 98 — Claude
+
+The Mushroom Node is rebuilt inside the game as the final node:
+
+- **Island art** redrawn and enlarged to 720 world px (~60% of the screen width at the game's zoom): emerald grass, brown/ochre rock slabs with cracks, moss and deep purple shadows, hanging vines and flowers underneath.
+- **Mushrooms** with thick stems and visible radial gills: big turquoise (glowing cyan spots) + small turquoise on the left, big purple (pink spots) + small purple in the middle, golden + iridescent rainbow (turquoise/pink/purple/gold) + small ones on the right.
+- **Objects:** open chest with gems, see-through pink crystals with small turquoise ones behind it, tall emerald crystals, golden lantern, and exactly three corked potions (blue, pink/red, green).
+- **Plaque:** new ornate oval "MUSHROOM NODE" plaque with gold rim, side scrolls, gold star and ivory-gold capitals.
+- **Activation ring:** white-gold, with golden motes rising out of it.
+- **Live effects:** pulsing glows over the caps, crystals and potions; a flickering lantern; fireflies and drifting dust.
+- **Gameplay:** walkable top and bridge collision come from the existing Island/route code (bridge meets the left edge, she lands on the ring); controls and the other levels are untouched.
+
+<details><summary>Work done</summary>
+
+- `assets/islands/mushroom-island.png` re-rendered (864×770) from the canvas renderer (scratchpad `node/island-render.html`): thicker stems, radial gills, coloured glowing spots, translucent crystals, ochre rock palette with cracks/moss/purple shading, new layout per the spec, `bloom`/`sprout` flower and glowing-plant helpers; fixed the potion outline (stroke was hitting the last bubble, leaving a dark dot) and drew the potions after the flowers.
+- `src/utils/constants.js`: `HALF.rainbow` 203 → 281, `DESTINATION.scale` 720/864, `grassFrac` 436/770, `plaque: true`, `labelAbove: 340`.
+- `src/entities/Island.js`: new `createOvalPlaque()`; `createSign()` uses it when `config.plaque` is set (all other nodes keep their pill signs).
+- `src/effects/RainbowDestination.js`: white-gold ring (RX 86, RY 18) with an edge particle emitter; new `createMushroomFx()` (pulsing ADD glows, lantern flicker, fireflies, dust) and `softDotTexture()`; cloud puffs moved out for the wider island; landing ring sized to match.
+- Tested in game via a temporary iframe page (bridge approach + landing shots); test page deleted and the local server stopped. `vite build` passes.
+- Nothing committed.
+</details>
+
+---
+
+## Turn 99 — User
+
+NOO DELETE ALL THIS VERSION AND GO BACK TO THE GREEN CASTLE VERSION
+
+## Turn 99 — Claude
+
+Done. The whole Mushroom Node version is removed and the final node is the green castle island again (purple castle on green grass, "RAINBOW" sign, original landing platform, flowers and clouds), exactly as in the last commit.
+
+<details><summary>Work done</summary>
+
+- Checked that every uncommitted code change was Mushroom Node work (Turns 97–98) and that the last commit (39a8a7f) still had the green castle.
+- `git restore --source=HEAD --staged --worktree` on `assets/islands/castle-island.png`, `src/effects/RainbowDestination.js`, `src/entities/Island.js`, `src/scenes/BootScene.js`, `src/scenes/UIScene.js`, `src/utils/constants.js` (castle-island.png un-deleted).
+- Deleted `assets/islands/mushroom-island.png`; no "mushroom" references left in `src`.
+- `vite build` passes. Only this history file differs from the last commit.
+</details>
+
+---
+
+## Turn 100 — User
+
+Create a 16:9 pixel-art RPG achievement screen with a dark purple starry background and a large rounded modal with a glowing gold border.
+
+**Header:** Gold trophy icon, “LEVEL 4” and large “Achievement” title NOT ACHIEVEMENTS CHNAGE S on the left. Crescent moon and circular X button on the right.
+
+**Main Panel:**
+- **Left:** A large golden-framed certificate with a four-point star above it. Show the text:
+  - “YONCA AI-Based Daily Farm Planner”
+  - “Data-Free Prototype”
+  - “CHALLENGE WINNER”
+  Use a light-purple technology network background inside the certificate.
+- **Right:** Three separate stacked achievement badges with pixel-art icons and short labels:
+  1. Two avatars (male and female) — “2-Person Team”
+  2. Green plant sprout with golden AI sparkle — “AI Farm Planner”
+  3. Plant sprout with red disconnected wireless symbol — “Data-Free Prototype”
+
+**Footer:** Center “Press [Enter] [Esc] to close”, using small dark-purple buttons with gold borders.
+
+Keep everything clearly separated, balanced, readable, and consistent with a polished fantasy pixel-art game. Preserve all specified text and the 16:9 aspect ratio.
+
+## Turn 100 — Claude
+
+The Achievements node card in the game is now the Achievement screen: gold trophy, "LEVEL 4" and the title "Achievement" (no S); crescent moon and round X on the right; a golden pixel-framed certificate with a four-point star above it, a light-purple technology network inside and the texts "YONCA", "AI-Based Daily Farm Planner", "Data-Free Prototype" and a "CHALLENGE WINNER" ribbon; three stacked badges with pixel-art icons (boy + girl — 2-Person Team; sprout with golden AI sparkle — AI Farm Planner; sprout with a red crossed-out wireless signal — Data-Free Prototype); footer centred "Press [Enter] [Esc] to close" with dark-purple gold-bordered keys. It stays a compact card at the top of the game's 16:9 view.
+
+<details><summary>Work done</summary>
+
+- `src/data/resume.js`: achievements `title` → 'Achievement'; YONCA item gets `showcase: { kind: 'award', certificate: {…}, badges: […] }` (text and certificate image kept for the full resume).
+- `src/ui/InfoPanel.js`: pixel-art icon system (`PIXEL_COLORS`, `PIXEL_ART` duo / sproutAi / sproutOff, `pixelIcon()`), `networkArt()`, `FOUR_STAR`, `renderAward()`; `showSection` adds `rp-awardcard` and the "Press [Enter] [Esc] to close" hint; `showAll` clears it.
+- `src/ui/infoPanel.css`: new Achievement card styles (stepped gold certificate frame, corner pieces, ribbon, badges, centred footer, narrow-screen rules).
+- Tested by rendering the card from a copy in the scratchpad (writing a test page into the project was blocked); `vite build` passes. Nothing committed.
+</details>
+
+---
+
+## Turn 101 — User
+
+A 16:9 pixel-art game interface screenshot for an RPG-style resume game, set against a dark purple cosmic starry background with a single floating white star on the right. The central element is a large rounded-corner modal card with a glowing golden border and a deep purple interior panel.
+
+Header (Top Left): A golden pixel-art trophy icon, followed by the text "LEVEL 4" in small gold letters, and "Achievements" in a larger bold white serif font below it.
+Header (Top Right): A glowing crescent moon icon and a circular 'X' close button.
+
+Central Panel (Left Side): A detailed, framed certificate badge under a golden four-point star. The certificate is in a golden-rimmed, off-white frame. Its text is pixelated but clearly reads: "YONCA AI-Based Daily Farm Planner" at the top, "Data-Free Prototype" below that, and prominently in the center, the word "CHALLENGE" above a large "WINNER" badge, all against a light-purple tech-network background pattern.
+Central Panel (Right Side): Three distinct, stacked pixel-art achievement badges, each with a small dark-purple square icon container and short, scannable text labels in a clean game font.
+
+Top Badge (2-Person Team): Pixel-art icon of two stylized avatars (one male, one female) with a small "team" tag. Text label: "2-Person Team".
+
+Middle Badge (AI Farm Planner): Pixel-art icon of a glowing green plant sprout intertwined with a golden AI sparkle symbol. Text label: "AI Farm Planner".
+
+Bottom Badge (Data-Free Prototype): Pixel-art icon showing a plant sprout with a red 'X' over a wireless signal symbol (or a red disconnected icon). Text label: "Data-Free Prototype".
+
+Footer: Centered below the central panel, the text "Press" in white, followed by two darker purple buttons with gold borders containing "Enter" and "Esc", then the text "to close" in white.
+
+The entire composition maintains a cohesive pixel-art RPG aesthetic with warm golden glows and no long paragraphs. The aspect ratio must match the original image.
+
+## Turn 101 — Claude
+
+Achievement card refined to this description: the certificate text is now real pixel text ("YONCA", "AI-Based Daily Farm Planner", "Data-Free Prototype"), with "CHALLENGE" above a large gold-outlined "WINNER" badge; the team icon has a small gold "TEAM" tag; the AI sprout glows green with the golden sparkle woven around its stem; the offline sprout has a grey wireless signal crossed out with a red X; badges centred beside the certificate; quieter network pattern. The title stays "Achievement" (singular) as asked in Turn 100.
+
+<details><summary>Work done</summary>
+
+- `src/ui/InfoPanel.js`: new `pixelText()` (canvas text snapped to on/off pixels, optional 1-px outline, shown at 2× pixelated); certificate uses it; award split into CHALLENGE + WINNER badge; new sproutAi / sproutOff pixel art; badge icon classes + optional tag.
+- `src/data/resume.js`: duo badge gets `tag: 'team'`.
+- `src/ui/infoPanel.css`: card 500px wide, pixel-text / WINNER badge / TEAM tag / sprout glow styles, badges centred, network opacity 0.6; removed the old text-size rules.
+- Checked by rendering a scratchpad copy of the card; `vite build` passes. Nothing committed.
+</details>
+
+---
+
+## Turn 102 — User
+
+AHH RETURN PREVIOUS VERSION THE ORIGINAL BEFORE YOU EDITED
+
+## Turn 102 — Claude
+
+Done. The Achievements card is back to the original from before Turns 100–101: title "Achievements", the YONCA text with the certificate picture, the usual footer. All the certificate / badge / pixel-text changes are removed.
+
+<details><summary>Work done</summary>
+
+- `git restore --source=HEAD --worktree` on `src/data/resume.js`, `src/ui/InfoPanel.js`, `src/ui/infoPanel.css`; content now identical to the last commit (git still lists them as modified only because of CRLF line endings).
+- `vite build` passes. Nothing committed.
+</details>

@@ -149,7 +149,7 @@ export const RESUME = {
     email: 'zismayilova167@gmail.com',
     github: 'https://github.com/Zumrud278',
     linkedin: 'https://www.linkedin.com/in/zumrud-ismayilova-427bb9382',
-    
+    website: 'https://zumrud278.github.io/',   // "Explore my website" on the Journey complete card
   },
 
   // Shown when she lands on the rainbow island

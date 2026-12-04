@@ -147,6 +147,14 @@ a.end-link:hover { background: rgba(255, 255, 255, 0.16); border-color: var(--en
   white-space: nowrap;
 }
 .end-link-text { min-width: 0; }
+/* "Explore my website": gold highlight so it stands out from the contacts */
+.end-link.end-website {
+  border-color: var(--end-gold);
+  background: linear-gradient(90deg, rgba(255, 215, 106, 0.16), rgba(255, 255, 255, 0.06));
+  box-shadow: 0 0 12px rgba(255, 215, 106, 0.25);
+}
+.end-link.end-website svg { color: var(--end-gold); }
+a.end-link.end-website:hover { background: linear-gradient(90deg, rgba(255, 215, 106, 0.26), rgba(255, 255, 255, 0.12)); }
 
 .end-copy {
   flex: none;

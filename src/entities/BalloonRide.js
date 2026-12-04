@@ -56,7 +56,7 @@ export class BalloonRide {
 
     // Small sign so the player knows what to do
     this.hint = scene.add
-      .text(x, this.tie.y - 175, opts.hint ?? '🎈 Grab the balloon', {
+      .text(x, this.tie.y - 215, opts.hint ?? '🎈 Grab the balloon', {
         fontFamily: 'Georgia, serif',
         fontSize: '17px',
         fontStyle: 'bold',

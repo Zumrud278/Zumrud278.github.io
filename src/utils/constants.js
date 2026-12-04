@@ -150,7 +150,7 @@ export const BALLOON_RIDE = {
   accel: 420,          // px/s² — how gently she speeds up / slows down
   ceilingAbove: 260,   // she can float this far above ACHIEVEMENTS, no higher
   grabRange: 42,       // how close to the post she must walk to grab it
-  bouquetScale: PLAYER_SCALE * 1.25,
+  bouquetScale: PLAYER_SCALE * 1.6,   // bigger, fuller bouquet
 };
 
 // ── Colors ──
