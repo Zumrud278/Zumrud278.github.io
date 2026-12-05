@@ -424,7 +424,7 @@ export class RainbowDestination {
     this.shimmer.setAlpha(1).setRotation(Math.PI - 0.3 + t * (Math.PI + 0.6));   // left foot → right foot
   }
 
-  // Sweep the rainbow into view (as she heads on from ACHIEVEMENTS)
+  // Sweep the rainbow into view (as she heads on from ACHIEVEMENT)
   reveal(duration = 2600) {
     if (this.revealed) return;
     this.revealed = true;

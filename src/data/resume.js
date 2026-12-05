@@ -130,14 +130,24 @@ export const RESUME = {
     {
       id: 'achievements',
       level: 4,
-      title: 'Achievements',
-      islandLabel: 'ACHIEVEMENTS',
+      title: 'Achievement',
+      islandLabel: 'ACHIEVEMENT',
       icon: 'trophy',
       items: [
         {
           title: 'YONCA – AI-Based Daily Farm Planner',
           text: '**My teammate and I built an AI-based daily farm planner for farmers, created for the Yonca app.**',
           image: { src: 'assets/objects/yonca-certificate.jpg', alt: 'YONCA certificate' },
+          // Node card: the certificate photo on the left, three badge labels on the right
+          // (the full resume still shows the text and the real certificate)
+          showcase: {
+            kind: 'award',
+            badges: [
+              { label: '2-Person Team' },
+              { label: 'AI Farm Planner' },
+              { label: 'Data-Free Prototype' },
+            ],
+          },
         },
       ],
     },

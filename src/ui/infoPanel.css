@@ -262,7 +262,7 @@
 }
 
 /* ── Twilight look, shared by every node card (Education, Skills, Projects,
-      Achievements): frosted twilight glass, glowing lavender-gold border,
+      Achievement): frosted twilight glass, glowing lavender-gold border,
       faint stars, crescent moon, slim header and keycap footer ── */
 .rp-overlay.rp-compact.rp-skills { width: min(440px, calc(100vw - 24px)); }
 .rp-skills .rp-panel { max-height: min(48vh, 300px); font-size: 13px; }
@@ -316,7 +316,7 @@
 .rp-twilight .rp-close { top: 7px; right: 8px; width: 26px; height: 26px; font-size: 13px; }
 .rp-twilight .rp-body { position: relative; }
 .rp-skills .rp-body { padding: 4px 12px 2px; }
-/* list items (Education / Projects / Achievements) on the twilight glass */
+/* list items (Education / Projects / Achievement) on the twilight glass */
 .rp-twilight .rp-item {
   background: rgba(16, 8, 40, 0.38);
   border-color: rgba(233, 205, 255, 0.22);
@@ -566,20 +566,6 @@
 .rp-gate-text { display: flex; flex-direction: column; line-height: 1.15; }
 .rp-gate-text b { color: #fff; font-size: 12.5px; }
 .rp-gate-text small { color: #c9b6e4; font-size: 10.5px; }
-.rp-gate-check {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: grid;
-  place-items: center;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  background: #2a1650;
-  border: 2px solid #e3b44a;
-  box-shadow: 0 0 7px rgba(255, 215, 106, 0.5);
-}
-.rp-gate-check .rp-check { width: 12px; height: 11px; }
 .rp-link.rp-watch {
   display: flex;
   align-items: center;
@@ -595,7 +581,6 @@
   .rp-show { gap: 5px; }
   .rp-gates { gap: 4px; }
   .rp-gate { padding: 4px 3px 3px; }
-  .rp-gate-check { width: 17px; height: 17px; top: 3px; right: 3px; }
   .rp-gate-icon { height: 26px; }
   .rp-showcase .rp-panel { max-height: min(70vh, 520px); }
 }
@@ -712,3 +697,150 @@
 }
 /* Project Two: picture + button centred beside the stats (no Location badge) */
 .rp-event:not(.rp-robot) .rp-event-left { align-self: center; }
+
+/* ── Achievement card (award): the real YONCA certificate photo under a gold
+      four-point star on the left (click → zoom viewer), three badges right ── */
+.rp-award .rp-event-grid { align-items: center; }
+.rp-award .rp-event-left { width: 176px; }
+.rp-cert {
+  position: relative;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.55);
+  border: 1.5px solid rgba(255, 215, 106, 0.7);
+  box-shadow: 0 0 12px rgba(255, 215, 106, 0.3);
+  line-height: 0;
+}
+.rp-cert-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.rp-cert-img { display: block; width: 100%; height: auto; border-radius: 6px; transition: transform 0.25s ease, filter 0.25s ease; }
+.rp-cert-btn:hover .rp-cert-img, .rp-cert-btn:focus-visible .rp-cert-img { transform: scale(1.04); filter: brightness(1.06); }
+.rp-cert-btn:focus-visible { outline: 2px solid #ffd76a; outline-offset: 2px; }
+.rp-cert-zoom {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(28, 18, 54, 0.88);
+  border: 1px solid rgba(255, 215, 106, 0.85);
+  box-shadow: 0 0 6px rgba(255, 215, 106, 0.5);
+}
+.rp-star4 {
+  position: absolute;
+  z-index: 1;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 5px rgba(255, 215, 106, 0.9));
+}
+.rp-award { padding-top: 9px; }
+.rp-badge-list { gap: 6px; }
+.rp-badge { padding: 7px 10px; }
+.rp-badge .rp-stat-text { font-size: 12.5px; }
+@media (max-width: 440px) {
+  .rp-award .rp-event-left { width: 150px; }
+  .rp-badge-list { gap: 4px; }
+  .rp-badge { padding: 5px 8px; }
+  .rp-badge .rp-stat-text { font-size: 11px; }
+}
+
+/* ── Zoom viewer (full screen, over everything): the picture, a zoom bar,
+      a close button and a short hint ── */
+.rp-zv {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 4, 26, 0.86);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  touch-action: none;
+  font-family: Georgia, serif;
+}
+.rp-zv[hidden] { display: none; }
+.rp-zv.rp-zv-visible { opacity: 1; }
+.rp-zv-stage {
+  position: absolute;
+  inset: 0 0 64px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.rp-zv-img {
+  max-width: min(92vw, 1200px);
+  max-height: calc(100vh - 120px);
+  border-radius: 8px;
+  border: 2px solid rgba(255, 215, 106, 0.85);
+  box-shadow: 0 0 24px rgba(255, 215, 106, 0.35), 0 12px 40px rgba(0, 0, 0, 0.6);
+  transform-origin: center center;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.rp-zv-zoomed .rp-zv-img { cursor: grab; }
+.rp-zv-zoomed .rp-zv-img:active { cursor: grabbing; }
+.rp-zv-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 17px;
+  color: #fff4da;
+  background: #2a1650;
+  border: 2px solid #e3b44a;
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.45);
+  cursor: pointer;
+}
+.rp-zv-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(28, 18, 54, 0.92);
+  border: 1.5px solid rgba(255, 215, 106, 0.8);
+  box-shadow: 0 0 12px rgba(255, 215, 106, 0.3);
+}
+.rp-zv-bar button {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 700 18px/1 Georgia, serif;
+  color: #fff4da;
+  background: #3a2270;
+  border: 1px solid rgba(255, 215, 106, 0.6);
+  cursor: pointer;
+}
+.rp-zv-bar button:hover, .rp-zv-close:hover { background: #4b2c8c; }
+.rp-zv-bar .rp-zv-reset { font-size: 12px; }
+.rp-zv-pct { min-width: 46px; text-align: center; color: #ffd76a; font-weight: 700; font-size: 13px; }
+.rp-zv-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: #c9b6e4;
+}

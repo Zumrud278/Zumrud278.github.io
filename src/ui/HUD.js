@@ -192,7 +192,7 @@ export class HUD {
       return;
     }
     this.guideText.setText(mode === 'up'
-      ? '✦  Follow the stars ↑  ·  land on ACHIEVEMENTS  ✦'
+      ? '✦  Follow the stars ↑  ·  land on ACHIEVEMENT  ✦'
       : landOn
         ? `✦  Follow the stars ↓  ·  land on ${landOn}  ✦`
         : '✦  Follow the stars ↓  ✦');

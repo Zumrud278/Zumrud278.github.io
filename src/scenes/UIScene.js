@@ -62,17 +62,17 @@ export class UIScene extends Phaser.Scene {
     gameScene.events.on('star-collected', onStar);
 
     // Balloon ride: show its controls while she's holding the balloon
-    // Riding up: she has to set down on the ACHIEVEMENTS island
+    // Riding up: she has to set down on the ACHIEVEMENT island
     // (and after "Keep exploring", riding down: she has to set down on PROJECTS)
     const onGrab = (name) => this.hud.setInstructions(name === 'up'
-      ? '🎈  ↑ Rise      ← → Drift      ↓ Descend      —  land on ACHIEVEMENTS'
+      ? '🎈  ↑ Rise      ← → Drift      ↓ Descend      —  land on ACHIEVEMENT'
       : gameScene.exploring
         ? '🎈  ↓ Descend      ← → Drift      ↑ Rise      —  land on PROJECTS'
         : '🎈  ↑ Rise      ← → Drift      ↓ Descend      (land to let go)');
     const onLetGo = (onTarget, name, cancelled) => {
       this.hud.setInstructions();
       if (name === 'up' && !onTarget && !cancelled) {
-        this.hud.toast('🎈 Grab the balloon again and land on the ACHIEVEMENTS island', 3200);
+        this.hud.toast('🎈 Grab the balloon again and land on the ACHIEVEMENT island', 3200);
       }
       if (name === 'down' && gameScene.exploring && !onTarget && !cancelled) {
         this.hud.toast('🎈 Grab the balloon again and land on the PROJECTS island', 3200);
@@ -81,7 +81,7 @@ export class UIScene extends Phaser.Scene {
     gameScene.events.on('balloon-grab', onGrab);
     gameScene.events.on('balloon-release', onLetGo);
 
-    // "Follow the stars" hint between SKILLS and ACHIEVEMENTS
+    // "Follow the stars" hint between SKILLS and ACHIEVEMENT
     const onGuide = (mode, landOn) => this.hud.setGuide(mode, landOn);
     gameScene.events.on('guide', onGuide);
     if (gameScene.guide) this.hud.setGuide(gameScene.guide);

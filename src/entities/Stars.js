@@ -45,7 +45,7 @@ export class Stars {
     // A trail through the sky along the balloon ride
     skyTrail.forEach((p) => this.add(p.x, p.y));
 
-    // One on each island before ACHIEVEMENTS, beside the sign, at walking height
+    // One on each island before ACHIEVEMENT, beside the sign, at walking height
     islands.slice(0, -1).forEach((isl) => this.add(isl.x + 75, isl.surfaceY - LOW));
 
     this.total = this.stars.length;

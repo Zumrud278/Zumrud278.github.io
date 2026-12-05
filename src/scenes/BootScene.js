@@ -114,12 +114,11 @@ export class BootScene extends Phaser.Scene {
     this.load.image('island_3', 'assets/islands/island_3.png');
     this.load.image('island_4', 'assets/islands/island_4.png');
     this.load.image('castle_island', 'assets/islands/castle-island.png');
-    // Achievements island without the trophy (derived from trophy-island.png, same size)
+    // Achievement island without the trophy (derived from trophy-island.png, same size)
     this.load.image('trophy_island', 'assets/islands/achievements-island.png');
 
     // ── Objects ──
     this.load.image('balloons', 'assets/objects/balloons.png');
-    this.load.image('certificate', 'assets/objects/certificate.png');
     this.load.image('education', 'assets/objects/education.png');
     this.load.image('projects', 'assets/objects/projects-chip.png');   // Projects symbol: a circuit chip with a logic gate
     this.load.image('skills', 'assets/objects/skills.png');
@@ -130,7 +129,6 @@ export class BootScene extends Phaser.Scene {
     this.load.image('star_small', 'assets/effects/star_small.png');
 
     // ── Backgrounds ──
-    this.load.image('sky', 'assets/backgrounds/sky.png');
     this.load.image('cloud_1', 'assets/backgrounds/clouds/cloud_1.png');
     this.load.image('cloud_2', 'assets/backgrounds/clouds/cloud_2.png');
     this.load.image('cloud_3', 'assets/backgrounds/clouds/cloud_3.png');

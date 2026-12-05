@@ -6,7 +6,7 @@ export const GAME_HEIGHT = 720;
 
 // ── World dimensions ──
 // (more room is added below for the extra project nodes)
-const BASE_WORLD_WIDTH = 6600;      // room for the rainbow island after ACHIEVEMENTS
+const BASE_WORLD_WIDTH = 6600;      // room for the rainbow island after ACHIEVEMENT
 // Tall world: the route climbs from the ground row up to the rainbow island
 export const WORLD_HEIGHT = 3600;
 
@@ -53,14 +53,14 @@ const fromResume = (id) => ({
 
 // Layout (surfaceY = grass height; smaller = higher):
 //   Ground row — START, EDUCATION, SKILLS on the same level
-//   Upper tier — PROJECTS one STEP up, ACHIEVEMENTS high above (balloon ride)
+//   Upper tier — PROJECTS one STEP up, ACHIEVEMENT high above (balloon ride)
 // GAP = distance between the walkable edges of neighbouring nodes. Each
 // crossing is a little journey of its own (built in GameScene.buildRoute):
 //   [node] ══bridge══ (rock) ~~jump~~ (rock) ══bridge══ [node]
 const GROUND = 3330;
 const STEP = 360;
 const GAP = 900;
-// PROJECTS → ACHIEVEMENTS is the balloon section: ACHIEVEMENTS floats this
+// PROJECTS → ACHIEVEMENT is the balloon section: ACHIEVEMENT floats this
 // far above PROJECTS — too high for bridges or jumps, so she rides a balloon
 const LIFT = 700;
 
@@ -85,14 +85,14 @@ const X1 = X0 + HALF.start + GAP + HALF.education;
 const X2 = X1 + HALF.education + GAP + HALF.skills;
 const X3 = X2 + HALF.skills + GAP + HALF.projects;
 // PROJECTS is several nodes in a row (one per project): the extra ones sit
-// after it, each a bridge + an island; ACHIEVEMENTS moves right by that much
+// after it, each a bridge + an island; ACHIEVEMENT moves right by that much
 const PROJECT_COUNT = RESUME_SECTIONS.projects.splitNodes ? Math.max(1, RESUME_SECTIONS.projects.items.length) : 1;
 export const PROJECT_SUB = { key: 'island_4', scale: NODE_SCALE.projects, grassFrac: 0.13, bridge: 235, labels: RESUME_SECTIONS.projects.nodeLabels || [] };
 const SUB_WALK = ART_W.island_4 * PROJECT_SUB.scale * 0.78;            // walkable width of an extra project island
 const PROJECT_EXTRA = (PROJECT_COUNT - 1) * (PROJECT_SUB.bridge + Math.ceil(SUB_WALK));
 export const PROJECT_NODES = PROJECT_COUNT;
 const X4 = X3 + HALF.projects + PROJECT_EXTRA + GAP + HALF.achievements;
-// The rainbow island is the next node after ACHIEVEMENTS: same GAP, one STEP up
+// The rainbow island is the next node after ACHIEVEMENT: same GAP, one STEP up
 const X5 = X4 + HALF.achievements + GAP + HALF.rainbow;
 export const WORLD_WIDTH = BASE_WORLD_WIDTH + PROJECT_EXTRA;
 
@@ -113,11 +113,11 @@ export const ROUTE = {
 };
 
 // ── Final rainbow destination ──
-// The last node of the route, right after ACHIEVEMENTS and connected the same
+// The last node of the route, right after ACHIEVEMENT and connected the same
 // way as every other level (bridges, stepping rocks, a jump) — one STEP higher.
 export const DESTINATION = {
   id: 'rainbow',
-  label: 'RAINBOW',
+  label: null,          // no sign over the final island
   icon: 'star',
   hudName: 'Rainbow Island',
   x: X5,
@@ -130,7 +130,7 @@ export const DESTINATION = {
 
 // ── Balloon journey ──
 export const BALLOON = {
-  triggerDelayMs: 500,   // standing on ACHIEVEMENTS this long starts the journey
+  triggerDelayMs: 500,   // standing on ACHIEVEMENT this long starts the journey
   celebrateMs: 1300,     // celebration before the balloons arrive
   arriveMs: 1700,        // bouquet floats down to her
   grabMs: 450,           // she grabs the strings
@@ -142,13 +142,13 @@ export const BALLOON = {
   floatHand: { x: 130, y: 170 },   // float.png: her fist holding the strings
 };
 
-// ── Balloon ride (PROJECTS → ACHIEVEMENTS), controlled with the keyboard ──
+// ── Balloon ride (PROJECTS → ACHIEVEMENT), controlled with the keyboard ──
 export const BALLOON_RIDE = {
   rise: 170,           // px/s while ↑ is held
   descend: 130,        // px/s while ↓ is held
   drift: 170,          // px/s sideways with ← →
   accel: 420,          // px/s² — how gently she speeds up / slows down
-  ceilingAbove: 260,   // she can float this far above ACHIEVEMENTS, no higher
+  ceilingAbove: 260,   // she can float this far above ACHIEVEMENT, no higher
   grabRange: 42,       // how close to the post she must walk to grab it
   bouquetScale: PLAYER_SCALE * 1.6,   // bigger, fuller bouquet
 };
@@ -161,8 +161,8 @@ export const COLORS = {
   lightPurple: 0xC9A0DC,
   gold: 0xFFD700,
   white: 0xFFFFFF,
-  skyTop: 0x1E0F3C,
-  skyMid: 0x4B2A85,
+  skyTop: 0x231347,
+  skyMid: 0x4A2778,
   skyBottom: 0xB979C9,
 };
 

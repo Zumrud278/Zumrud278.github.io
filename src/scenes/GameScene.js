@@ -20,6 +20,7 @@ import { ParallaxBackground } from '../effects/ParallaxBackground.js';
 import { RainbowDestination } from '../effects/RainbowDestination.js';
 import { Scenery } from '../effects/Scenery.js';
 import { decorateNode } from '../effects/NodeDecor.js';
+import { drawBackground } from '../art/RuneArt.js';
 
 // Index used for the rainbow island in island-changed events
 export const DESTINATION_INDEX = ISLANDS.length;
@@ -51,8 +52,10 @@ export class GameScene extends Phaser.Scene {
 
     // ── Background ──
     this.background = new ParallaxBackground(this);
+    // twilight atmosphere drawn in code: giant glowing mushrooms, gold stars, mist
+    this.runeBackground = drawBackground(this);
 
-    // ── Islands: START → EDUCATION → SKILLS → PROJECTS → ACHIEVEMENTS → RAINBOW ──
+    // ── Islands: START → EDUCATION → SKILLS → PROJECTS → ACHIEVEMENT → RAINBOW ──
     this.islands = ISLANDS.map((cfg, i) => new Island(this, cfg, i));
     this.destination = new RainbowDestination(this);
 
@@ -79,7 +82,7 @@ export class GameScene extends Phaser.Scene {
       this.physics.world?.off(Phaser.Physics.Arcade.Events.WORLD_STEP, this.standOnBridges, this);
     });
 
-    // ── Balloon after PROJECTS (keyboard-controlled ride up to ACHIEVEMENTS) ──
+    // ── Balloon after PROJECTS (keyboard-controlled ride up to ACHIEVEMENT) ──
     // (created after the player below; position is known now)
 
     // ── Collectible stars along the route (incl. a trail up the balloon ride) ──
@@ -111,7 +114,7 @@ export class GameScene extends Phaser.Scene {
     // Last platform she stood on (node or rock) — where a fall respawns her
     this.checkpoint = { x: start.x, y: start.surfaceY };
 
-    // Balloons both ways between PROJECTS and ACHIEVEMENTS
+    // Balloons both ways between PROJECTS and ACHIEVEMENT
     const ach = this.launch.target;
     this.ride = new BalloonRide(this, this.player, this.launch, ach, { name: 'up' });       // up
     this.rideDown = new BalloonRide(this, this.player,
@@ -122,14 +125,14 @@ export class GameScene extends Phaser.Scene {
         hint: '🎈 Ride down',
         waitForArrival: true,     // empty until she arrives and puts her own bouquet down here
         ceilingIsland: ach,
-        isTarget: (feetY) => feetY > ach.surfaceY + 40,   // landed anywhere below ACHIEVEMENTS
+        isTarget: (feetY) => feetY > ach.surfaceY + 40,   // landed anywhere below ACHIEVEMENT
       });
     this.ride.handoffTo = this.rideDown;
-    this.createLandHereMarker(ach, 'up');                        // riding up → land on ACHIEVEMENTS
+    this.createLandHereMarker(ach, 'up');                        // riding up → land on ACHIEVEMENT
     this.createLandHereMarker(this.projectNodes[this.projectNodes.length - 1], 'down', () => this.exploring);   // keep exploring: riding down → land on PROJECTS (its last node, nearest the balloon)
     this.rides = [this.ride, this.rideDown];
 
-    // "Follow the stars" guide between SKILLS and ACHIEVEMENTS (both ways)
+    // "Follow the stars" guide between SKILLS and ACHIEVEMENT (both ways)
     this.guideCoins = new GuideCoins(this, this.guidePoints(skyTrail));
     this.guide = null;          // 'up' | 'down' | null
     this.heading = 0;           // last direction she was steered (1 right, -1 left)
@@ -216,6 +219,7 @@ export class GameScene extends Phaser.Scene {
     const bgCam = this.bgCam;
     this.background.update(bgCam.scrollX, bgCam.scrollY);
     this.scenery.update(bgCam.scrollX, bgCam.scrollY);
+    this.runeBackground.update(bgCam.scrollX, bgCam.scrollY);
 
 
     // While a resume panel is open, she stands still (keys are ignored)
@@ -266,7 +270,7 @@ export class GameScene extends Phaser.Scene {
     const k = Math.min(delta, 100) / (1000 / 60);
     this.cameras.main.setLerp(1 - Math.pow(1 - 0.1, k), 1 - Math.pow(1 - 0.08, k));
 
-    // Standing (island, bridge, or sitting still — e.g. at ACHIEVEMENTS after
+    // Standing (island, bridge, or sitting still — e.g. at ACHIEVEMENT after
     // the balloon ride): small deadzone → the view eases back to her usual
     // height; in the air or on a balloon: the tall one
     const still = Math.abs(this.player.body.velocity.y) < 1;
@@ -300,7 +304,7 @@ export class GameScene extends Phaser.Scene {
     }
 
 
-    // Heading on from ACHIEVEMENTS: the rainbow sweeps into view ahead of her
+    // Heading on from ACHIEVEMENT: the rainbow sweeps into view ahead of her
     if (!this.destination.revealed && this.player.x > this.islands[this.islands.length - 1].x + 60) {
       this.destination.reveal();
     }
@@ -325,9 +329,9 @@ export class GameScene extends Phaser.Scene {
       const left = a.collider.body.right;
       const right = b.collider.body.left;
 
-      // Last crossing (PROJECTS → ACHIEVEMENTS): first the other project nodes
+      // Last crossing (PROJECTS → ACHIEVEMENT): first the other project nodes
       // (PROJECT 2, PROJECT 3 … — same level, one bridge apart), then a bridge
-      // to a launch rock with a balloon; ACHIEVEMENTS is far above
+      // to a launch rock with a balloon; ACHIEVEMENT is far above
       if (i === this.islands.length - 2) {
         a.projectItem = 0;
         this.projectNodes = [a];
@@ -419,7 +423,7 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * While she rides the balloon up, a bobbing "Land here" sign floats over the
-   * ACHIEVEMENTS island — that's where she has to set down.
+   * ACHIEVEMENT island — that's where she has to set down.
    */
   createLandHereMarker(ach, rideName = 'up', when = () => true) {
     const y = ach.surfaceY - 120;
@@ -444,7 +448,7 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * "Keep exploring" at the end: the way back down mirrors the way up —
-   * holding the ACHIEVEMENTS balloon shows "Follow the stars ↓ · land on
+   * holding the ACHIEVEMENT balloon shows "Follow the stars ↓ · land on
    * PROJECTS" and a "Land here" sign over PROJECTS. The balloon that was
    * waiting by PROJECTS is put away; when she lands there she sets her own
    * balloons on the PROJECTS post instead (and can ride them up again).
@@ -454,13 +458,13 @@ export class GameScene extends Phaser.Scene {
     this.exploring = true;
     this.ride.hide();
     // From now on the balloons travel with her both ways: landing at PROJECTS
-    // she sets them on the PROJECTS post (like at ACHIEVEMENTS), and each post
+    // she sets them on the PROJECTS post (like at ACHIEVEMENT), and each post
     // only has balloons when she has left them there
     this.ride.gated = true;
     this.rideDown.handoffTo = this.ride;
-    // The ACHIEVEMENTS balloons are the way back down now, and from here on
+    // The ACHIEVEMENT balloons are the way back down now, and from here on
     // she can take the balloons again wherever she has set them down
-    // (PROJECTS or ACHIEVEMENTS) — up and down as often as she likes
+    // (PROJECTS or ACHIEVEMENT) — up and down as often as she likes
     this.rideDown.unlock();
     this.rideDown.lockOnReceive = false;
     this.ride.lockOnReceive = false;
@@ -553,8 +557,8 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * "Follow the stars ↑" appears the moment she grabs the balloon at PROJECTS
-   * and stays while she rides it up; it hides when she lands on ACHIEVEMENTS.
-   * "Follow the stars ↓" shows while she heads from ACHIEVEMENTS back down to
+   * and stays while she rides it up; it hides when she lands on ACHIEVEMENT.
+   * "Follow the stars ↓" shows while she heads from ACHIEVEMENT back down to
    * PROJECTS (including the ride down); it hides when she reaches PROJECTS.
    */
   updateGuide(input, paused) {

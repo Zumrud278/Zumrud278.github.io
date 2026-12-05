@@ -4,7 +4,7 @@ const COIN_SCALE = 0.34;     // assets/effects/star.png → ~17px, smaller than 
 const GLOW_SIZE = 64;
 
 /**
- * Glowing star coins that light the way between SKILLS and ACHIEVEMENTS.
+ * Glowing star coins that light the way between SKILLS and ACHIEVEMENT.
  * They're only guides (not collectible) and only show while a
  * "Follow the stars" hint is up. A soft wave of light runs along them in the
  * direction she should go: up the route, or back down it.

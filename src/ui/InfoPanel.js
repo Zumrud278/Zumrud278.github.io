@@ -5,7 +5,6 @@ const ICON_SRC = {
   education: 'assets/objects/education.png',
   skills: 'assets/objects/skills.png',
   projects: 'assets/objects/projects-chip.png',
-  certificate: 'assets/objects/certificate.png',
   trophy: 'assets/objects/trophy.png',
   star: 'assets/effects/star.png',
 };
@@ -220,6 +219,13 @@ const PIN_ICON = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="t
 
 const PLAY_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.2" fill="rgba(255,215,106,0.18)" stroke="#FFD76A" stroke-width="1.3"/><path d="M6.4 4.8L11.2 8L6.4 11.2Z" fill="#FFF4DA"/></svg>';
 
+// ── Achievement card art (drawn in code) ──
+// Gold four-point star that sits on top of the certificate frame
+const STAR4 = '<svg class="rp-star4" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z" fill="#FFD76A" stroke="#B8862B" stroke-width="1"/><path d="M12 4L13.3 10.7L20 12L13.3 13.3L12 20Z" fill="#FFF4C2" opacity="0.7"/></svg>';
+
+// Magnifier shown on the certificate (it can be opened and zoomed)
+const ZOOM_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="#FFF4DA" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>';
+
 /**
  * Purple resume information panel, drawn as an HTML overlay so the text
  * is crisp, scrollable and responsive at any screen size.
@@ -277,8 +283,15 @@ export class InfoPanel {
     this.root.addEventListener('pointerdown', (e) => {
       if (e.target === this.root) this.close();
     });
+    // The certificate in the Achievement card opens the zoom viewer
+    this.el.body.addEventListener('click', (e) => {
+      const btn = e.target.closest('.rp-cert-btn');
+      if (btn) this.zoom.open(btn.dataset.src, btn.dataset.alt);
+    });
+    this.zoom = new ZoomViewer();
     // Enter or Esc closes it (a key still held from before doesn't count)
     this.onKey = (e) => {
+      if (this.zoom.isOpen) return;          // the zoom viewer handles its own keys
       if (!this.isOpen || e.repeat) return;
       if (e.key === 'Escape' || e.key === 'Enter') {
         e.preventDefault();          // no extra click on the focused button
@@ -288,9 +301,9 @@ export class InfoPanel {
     window.addEventListener('keydown', this.onKey);
   }
 
-  /** The full panel pauses the game; the small node card doesn't. */
+  /** The full panel and the zoom viewer pause the game; the small node card doesn't. */
   get blocksGame() {
-    return this.isOpen && !this.compact;
+    return (this.isOpen && !this.compact) || this.zoom.isOpen;
   }
 
   setCompact(on) {
@@ -361,7 +374,7 @@ export class InfoPanel {
   setTwilight(on) {
     this.root.classList.toggle('rp-twilight', on);
     this.root.querySelector('.rp-hint').innerHTML = on
-      ? 'Press <kbd class="rp-key">Enter</kbd> or <kbd class="rp-key">Esc</kbd> to close'
+      ? 'Move to another node to close'          // node cards close when she walks on
       : 'Press Enter or Esc to close';
   }
 
@@ -428,16 +441,16 @@ export class InfoPanel {
   }
 
   // Project One card: title + team badge, the three gates as tiles in one
-  // row (icon, name, status, gold check), then the video button across the
+  // row (icon, name, status), then the video button across the
   // full width. Project Two (kind 'event') has its own layout.
   renderShowcase(item) {
     const sc = item.showcase;
     if (sc.kind === 'event') return this.renderEvent(item);
     if (sc.kind === 'robot') return this.renderRobot(item);
+    if (sc.kind === 'award') return this.renderAward(item);
     const gates = (sc.gates || []).map((g) => `<li class="rp-gate">
           <span class="rp-gate-icon">${gateIcon(g.gate)}</span>
           <span class="rp-gate-text"><b>${escapeHtml(g.name)}</b><small>${escapeHtml(g.status || '')}</small></span>
-          <span class="rp-gate-check" aria-label="done">${goldCheck()}</span>
         </li>`).join('');
     const label = (item.link?.label || 'Watch the video').replace(/^▶\s*/, '');
     return `<div class="rp-show">
@@ -452,7 +465,7 @@ export class InfoPanel {
 
   // Project Three card: title; left: the robot on its track mat, then a team
   // icon + "Team Project" badge; right: three status cards. The video button
-  // goes in the footer, next to the Enter / Esc hint.
+  // goes in the footer, next to the close hint.
   renderRobot(item) {
     const sc = item.showcase;
     const cards = (sc.checks || []).map((c) => `<li class="rp-stat rp-status">
@@ -467,6 +480,23 @@ export class InfoPanel {
             ${sc.team ? `<p class="rp-robot-team">${statIcon('team3', 22)}<span class="rp-team">${escapeHtml(sc.team)}</span></p>` : ''}
           </div>
           <ul class="rp-stats rp-status-list">${cards}</ul>
+        </div>
+      </div>`;
+  }
+
+  // Achievement card: left, the real YONCA certificate photo under a gold
+  // four-point star (click it to open the zoom viewer); right, three badge labels
+  renderAward(item) {
+    const sc = item.showcase;
+    const badges = (sc.badges || []).map((b) => `<li class="rp-stat rp-badge">
+          <span class="rp-stat-text">${escapeHtml(b.label)}</span>
+        </li>`).join('');
+    return `<div class="rp-show rp-award">
+        <div class="rp-event-grid">
+          <div class="rp-event-left">
+            ${item.image ? `<div class="rp-cert">${STAR4}<button type="button" class="rp-cert-btn" data-src="${safeUrl(item.image.src)}" data-alt="${escapeHtml(item.image.alt || '')}" aria-label="Open the certificate and zoom in"><img class="rp-cert-img" src="${safeUrl(item.image.src)}" alt="${escapeHtml(item.image.alt || '')}" /><span class="rp-cert-zoom" aria-hidden="true">${ZOOM_ICON}</span></button></div>` : ''}
+          </div>
+          <ul class="rp-stats rp-badge-list">${badges}</ul>
         </div>
       </div>`;
   }
@@ -541,6 +571,7 @@ export class InfoPanel {
 
   close() {
     if (!this.isOpen) return;
+    this.zoom.close();
     this.isOpen = false;
     this.root.classList.remove('rp-visible');
     setTimeout(() => {
@@ -553,6 +584,161 @@ export class InfoPanel {
 
   destroy() {
     window.removeEventListener('keydown', this.onKey);
+    this.zoom.destroy();
+    this.root.remove();
+  }
+}
+
+/**
+ * Full-screen picture viewer with zoom (used for the YONCA certificate).
+ *   zoom in / out: + − buttons, mouse wheel, pinch, + / − keys, double-click
+ *   move around:   drag (mouse or finger) or the arrow keys when zoomed in
+ *   reset:         the 1:1 button or 0       close: ✕, Esc, Enter, the dark backdrop
+ * While it's open the game waits (see InfoPanel.blocksGame).
+ */
+class ZoomViewer {
+  constructor() {
+    this.isOpen = false;
+    this.min = 1;
+    this.max = 5;
+    this.root = document.createElement('div');
+    this.root.className = 'rp-zv';
+    this.root.hidden = true;
+    this.root.innerHTML = `
+      <div class="rp-zv-stage"><img class="rp-zv-img" alt="" draggable="false" /></div>
+      <button type="button" class="rp-zv-close" aria-label="Close">✕</button>
+      <div class="rp-zv-bar" role="toolbar" aria-label="Zoom">
+        <button type="button" data-zv="out" aria-label="Zoom out">−</button>
+        <span class="rp-zv-pct">100%</span>
+        <button type="button" data-zv="in" aria-label="Zoom in">+</button>
+        <button type="button" data-zv="reset" class="rp-zv-reset" aria-label="Reset zoom">1:1</button>
+      </div>
+      <p class="rp-zv-hint">Scroll, pinch or use + − to zoom · drag to move · Esc to close</p>`;
+    document.body.appendChild(this.root);
+    this.stage = this.root.querySelector('.rp-zv-stage');
+    this.img = this.root.querySelector('.rp-zv-img');
+    this.pct = this.root.querySelector('.rp-zv-pct');
+    this.pointers = new Map();
+
+    this.root.querySelector('.rp-zv-close').addEventListener('click', () => this.close());
+    this.root.querySelector('.rp-zv-bar').addEventListener('click', (e) => {
+      const k = e.target.closest('[data-zv]')?.dataset.zv;
+      if (k === 'in') this.zoomBy(1.4);
+      else if (k === 'out') this.zoomBy(1 / 1.4);
+      else if (k === 'reset') this.reset();
+    });
+    // the dark area around the picture closes it (only a click, not the end of a drag)
+    this.stage.addEventListener('click', (e) => { if (e.target === this.stage && !this.dragged) this.close(); });
+    this.stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.zoomBy(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
+    }, { passive: false });
+    this.img.addEventListener('dblclick', (e) => {
+      if (this.s > 1.05) this.reset(); else this.zoomTo(2.5, e.clientX, e.clientY);
+    });
+    this.stage.addEventListener('pointerdown', (e) => this.onDown(e));
+    this.stage.addEventListener('pointermove', (e) => this.onMove(e));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => this.stage.addEventListener(t, (e) => this.onUp(e)));
+    this.onKey = (e) => {
+      if (!this.isOpen) return;
+      const step = 60;
+      const act = {
+        Escape: () => this.close(), Enter: () => this.close(),
+        '+': () => this.zoomBy(1.4), '=': () => this.zoomBy(1.4), '-': () => this.zoomBy(1 / 1.4), '0': () => this.reset(),
+        ArrowLeft: () => this.pan(step, 0), ArrowRight: () => this.pan(-step, 0), ArrowUp: () => this.pan(0, step), ArrowDown: () => this.pan(0, -step),
+      }[e.key];
+      if (act) { e.preventDefault(); e.stopPropagation(); if (!e.repeat || e.key.startsWith('Arrow')) act(); }
+    };
+    window.addEventListener('keydown', this.onKey, true);   // before the game and the card see the key
+  }
+
+  open(src, alt = '') {
+    this.img.src = src;
+    this.img.alt = alt;
+    this.isOpen = true;
+    this.root.hidden = false;
+    this.reset();
+    requestAnimationFrame(() => this.root.classList.add('rp-zv-visible'));
+    this.root.querySelector('.rp-zv-close').focus({ preventScroll: true });
+  }
+
+  close() {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.pointers.clear();
+    this.root.classList.remove('rp-zv-visible');
+    setTimeout(() => { if (!this.isOpen) this.root.hidden = true; }, 200);
+    document.activeElement?.blur?.();
+  }
+
+  reset() { this.s = 1; this.tx = 0; this.ty = 0; this.apply(); }
+
+  // zoom so the point under (cx, cy) stays where it is
+  zoomTo(s, cx, cy) {
+    const ns = Math.min(this.max, Math.max(this.min, s));
+    const r = this.stage.getBoundingClientRect();
+    const px = (cx ?? r.left + r.width / 2) - (r.left + r.width / 2);
+    const py = (cy ?? r.top + r.height / 2) - (r.top + r.height / 2);
+    const k = ns / this.s;
+    this.tx = px - (px - this.tx) * k;
+    this.ty = py - (py - this.ty) * k;
+    this.s = ns;
+    this.apply();
+  }
+
+  zoomBy(f, cx, cy) { this.zoomTo(this.s * f, cx, cy); }
+
+  pan(dx, dy) { this.tx += dx; this.ty += dy; this.apply(); }
+
+  // keep the picture on screen: when zoomed in its edges can't be pulled past the middle
+  clamp() {
+    const w = this.img.offsetWidth * this.s, h = this.img.offsetHeight * this.s;
+    const mx = Math.max(0, (w - this.img.offsetWidth) / 2 + this.img.offsetWidth * 0.15);
+    const my = Math.max(0, (h - this.img.offsetHeight) / 2 + this.img.offsetHeight * 0.15);
+    this.tx = this.s <= 1 ? 0 : Math.min(mx, Math.max(-mx, this.tx));
+    this.ty = this.s <= 1 ? 0 : Math.min(my, Math.max(-my, this.ty));
+  }
+
+  apply() {
+    this.clamp();
+    this.img.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.s})`;
+    this.pct.textContent = `${Math.round(this.s * 100)}%`;
+    this.root.classList.toggle('rp-zv-zoomed', this.s > 1.01);
+  }
+
+  onDown(e) {
+    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    this.dragged = false;
+    if (this.pointers.size === 2) {
+      const [a, b] = [...this.pointers.values()];
+      this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: this.s };
+    }
+    if (e.target === this.img) this.stage.setPointerCapture?.(e.pointerId);
+  }
+
+  onMove(e) {
+    const p = this.pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (this.pointers.size === 2 && this.pinch) {
+      const [a, b] = [...this.pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      this.zoomTo(this.pinch.s * (d / this.pinch.d), (a.x + b.x) / 2, (a.y + b.y) / 2);
+      this.dragged = true;
+    } else if (this.s > 1) {
+      if (Math.abs(dx) + Math.abs(dy) > 0) this.dragged = true;
+      this.pan(dx, dy);
+    }
+  }
+
+  onUp(e) {
+    this.pointers.delete(e.pointerId);
+    if (this.pointers.size < 2) this.pinch = null;
+  }
+
+  destroy() {
+    window.removeEventListener('keydown', this.onKey, true);
     this.root.remove();
   }
 }

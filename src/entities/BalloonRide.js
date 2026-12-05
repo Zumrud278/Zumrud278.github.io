@@ -4,15 +4,15 @@ import { BALLOON, BALLOON_RIDE } from '../utils/constants.js';
 
 /**
  * A balloon station: a bouquet tied to a post. Used in both directions
- * between PROJECTS and ACHIEVEMENTS:
- *   up   — post on the launch rock after PROJECTS, target ACHIEVEMENTS
- *   down — post on the left edge of ACHIEVEMENTS, target anything below
+ * between PROJECTS and ACHIEVEMENT:
+ *   up   — post on the launch rock after PROJECTS, target ACHIEVEMENT
+ *   down — post on the left edge of ACHIEVEMENT, target anything below
  *
  *  - Walk up to the post → she grabs the strings (float pose, knot in her fist)
  *  - ↑ / W held   → she rises gradually (eases in and out, never jerks)
  *  - ↑ released   → the climb slows to a gentle hover
  *  - ← → / A D    → drift sideways      ↓ / S → descend
- *  - Touch down   → she lets go. On ACHIEVEMENTS the balloon floats away;
+ *  - Touch down   → she lets go. On ACHIEVEMENT the balloon floats away;
  *                   anywhere else it drifts back to its post.
  *
  * Movement is real physics velocity (gravity off while holding), so islands
@@ -69,7 +69,7 @@ export class BalloonRide {
     scene.tweens.add({ targets: this.hint, y: this.hint.y - 6, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     if (this.gated) { this.bouquet.setVisible(false); this.hint.setVisible(false); }
 
-    // Highest her feet may go: a little above ACHIEVEMENTS, enough to steer onto it
+    // Highest her feet may go: a little above ACHIEVEMENT, enough to steer onto it
     this.ceiling = (opts.ceilingIsland ?? target).surfaceY - BALLOON_RIDE.ceilingAbove;
 
     // Keep the knot in her fist AFTER physics has moved her sprite this frame
