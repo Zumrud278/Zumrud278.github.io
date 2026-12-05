@@ -1,0 +1,846 @@
+/* ── Resume information panel (HTML overlay above the game canvas) ── */
+
+.rp-overlay {
+  --rp-bg-1: #2D1B4E;
+  --rp-bg-2: #44286F;
+  --rp-border: #C9A0DC;
+  --rp-gold: #FFD76A;
+  --rp-text: #F6EEFF;
+  --rp-muted: #CDB8E6;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(18, 8, 38, 0.45);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.rp-overlay[hidden] { display: none; }
+.rp-overlay.rp-visible { opacity: 1; }
+
+.rp-panel {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: min(86vh, 640px);
+  display: flex;
+  flex-direction: column;
+  color: var(--rp-text);
+  background: linear-gradient(160deg, var(--rp-bg-2) 0%, var(--rp-bg-1) 70%);
+  border: 2px solid var(--rp-border);
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 5px rgba(201, 160, 220, 0.18),
+    0 18px 50px rgba(10, 2, 30, 0.6),
+    inset 0 0 40px rgba(201, 160, 220, 0.12);
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: clamp(15px, 1.5vw, 17px);
+  line-height: 1.55;
+}
+.rp-visible .rp-panel { transform: none; }
+
+/* Header */
+.rp-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 64px 14px 22px;
+  border-bottom: 1px solid rgba(201, 160, 220, 0.35);
+}
+.rp-icon {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+.rp-level {
+  margin: 0;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rp-gold);
+}
+.rp-title {
+  margin: 2px 0 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(22px, 2.6vw, 28px);
+  line-height: 1.2;
+  color: #fff;
+}
+
+/* Close (×) */
+.rp-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--rp-border);
+  background: rgba(45, 27, 78, 0.9);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.rp-close:hover { background: #6B3FA0; transform: rotate(90deg); }
+
+/* Body */
+.rp-body {
+  overflow-y: auto;
+  padding: 16px 22px 8px;
+  scrollbar-color: var(--rp-border) transparent;
+}
+.rp-section + .rp-section { margin-top: 18px; }
+.rp-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-family: Georgia, serif;
+  font-size: 1.1em;
+  color: var(--rp-gold);
+}
+.rp-section-title img { width: 28px; height: 28px; object-fit: contain; }
+
+.rp-list { list-style: none; margin: 0; padding: 0; }
+.rp-item {
+  position: relative;
+  margin: 0 0 10px;
+  padding: 10px 14px 10px 34px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(201, 160, 220, 0.25);
+  border-radius: 12px;
+}
+.rp-item::before {
+  content: '✦';
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  color: var(--rp-gold);
+}
+.rp-item-title { margin: 0; font-weight: 700; color: #fff; }
+.rp-item-text { margin: 4px 0 0; color: var(--rp-text); }
+.rp-item-text strong { color: #fff; }
+
+/* Link button inside an item (e.g. a project video) */
+.rp-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8a4fd8, #6334b4);
+  border: 1.5px solid var(--rp-gold);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9em;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.rp-link:hover, .rp-link:focus-visible { transform: translateY(-1px); box-shadow: 0 0 12px rgba(255, 215, 0, 0.45); }
+
+/* Picture inside an item (e.g. a certificate) — click opens it full size */
+.rp-image { display: block; margin-top: 10px; }
+.rp-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 215, 0, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.rp-image:hover img { border-color: var(--rp-gold); }
+
+/* "To add" placeholders */
+.rp-item.rp-placeholder {
+  background: transparent;
+  border: 1.5px dashed rgba(201, 160, 220, 0.6);
+  color: var(--rp-muted);
+  font-style: italic;
+}
+.rp-item.rp-placeholder::before { content: '✎'; color: var(--rp-muted); }
+.rp-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(201, 160, 220, 0.2);
+  font-size: 0.75em;
+  font-style: normal;
+  letter-spacing: 0.04em;
+}
+
+/* Footer */
+.rp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 22px 18px;
+}
+.rp-hint { font-size: 0.8em; color: var(--rp-muted); }
+.rp-continue {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 2px solid var(--rp-gold);
+  background: linear-gradient(180deg, #8A55C9, #6B3FA0);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.rp-continue:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(255, 215, 106, 0.35); }
+
+.rp-close:focus-visible,
+.rp-continue:focus-visible { outline: 3px solid var(--rp-gold); outline-offset: 2px; }
+
+/* Phones / small windows */
+@media (max-width: 520px) {
+  .rp-overlay { align-items: flex-end; padding: 10px; }
+  .rp-panel { max-height: 88vh; border-radius: 18px; }
+  .rp-header { padding: 16px 58px 12px 16px; gap: 10px; }
+  .rp-icon { width: 44px; height: 44px; }
+  .rp-body { padding: 12px 16px 6px; }
+  .rp-footer { padding: 10px 16px 14px; }
+  .rp-hint { display: none; }
+  .rp-continue { width: 100%; }
+}
+@media (max-height: 420px) {
+  .rp-panel { max-height: 94vh; }
+  .rp-header { padding-top: 12px; padding-bottom: 8px; }
+  .rp-icon { width: 40px; height: 40px; }
+}
+
+/* ── Node card: small, docked at the top centre, the game stays visible ── */
+.rp-overlay.rp-compact {
+  inset: auto;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw - 24px));
+  padding: 0;
+  display: block;
+  background: none;
+  pointer-events: none;          /* clicks outside the card reach the game */
+}
+.rp-compact .rp-panel {
+  pointer-events: auto;
+  width: 100%;
+  max-height: 38vh;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  transform: translateY(-10px);
+}
+.rp-compact.rp-visible .rp-panel { transform: none; }
+.rp-compact .rp-header { padding: 10px 50px 8px 14px; gap: 10px; }
+.rp-compact .rp-icon { width: 34px; height: 34px; }
+.rp-compact .rp-level { font-size: 0.72em; }
+.rp-compact .rp-title { font-size: 19px; }
+.rp-compact .rp-close { top: 9px; right: 9px; width: 30px; height: 30px; font-size: 15px; }
+.rp-compact .rp-body { padding: 8px 14px 4px; }
+.rp-compact .rp-item { margin-bottom: 6px; padding: 6px 10px 6px 28px; border-radius: 10px; }
+.rp-compact .rp-item::before { left: 10px; top: 6px; }
+.rp-compact .rp-image img { width: auto; max-width: 100%; max-height: 120px; }
+.rp-compact .rp-link { margin-top: 6px; padding: 3px 12px; }
+.rp-compact .rp-footer { padding: 6px 14px 10px; }
+.rp-compact .rp-hint { display: inline; font-size: 0.78em; }
+.rp-compact .rp-continue { display: none; }      /* node card: no Continue — it goes away when she moves on */
+.rp-compact .rp-footer { padding: 4px 14px 8px; justify-content: flex-end; }
+/* narrow windows: below the level badge and star counter */
+@media (max-width: 960px) {
+  .rp-overlay.rp-compact { top: 118px; }
+}
+
+/* ── Twilight look, shared by every node card (Education, Skills, Projects,
+      Achievement): frosted twilight glass, glowing lavender-gold border,
+      faint stars, crescent moon, slim header and keycap footer ── */
+.rp-overlay.rp-compact.rp-skills { width: min(440px, calc(100vw - 24px)); }
+.rp-skills .rp-panel { max-height: min(48vh, 300px); font-size: 13px; }
+.rp-twilight .rp-panel {
+  background: linear-gradient(165deg, rgba(62, 36, 112, 0.80) 0%, rgba(34, 18, 70, 0.86) 55%, rgba(22, 12, 48, 0.9) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border: 1.5px solid rgba(233, 205, 255, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(255, 215, 106, 0.35),
+    0 0 18px rgba(201, 160, 255, 0.45),
+    0 0 38px rgba(255, 215, 106, 0.16),
+    0 14px 40px rgba(8, 2, 26, 0.55),
+    inset 0 0 34px rgba(201, 160, 255, 0.12);
+  overflow: hidden;
+}
+/* subtle stars scattered over the glass */
+.rp-twilight .rp-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 22%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 31% 68%, #e9dcff 99%, transparent),
+    radial-gradient(1.4px 1.4px at 58% 14%, #fff4c2 99%, transparent),
+    radial-gradient(1px 1px at 77% 46%, #fff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 88% 82%, #e9dcff 99%, transparent),
+    radial-gradient(1px 1px at 45% 90%, #fff 99%, transparent),
+    radial-gradient(1.3px 1.3px at 6% 74%, #fff4c2 99%, transparent),
+    radial-gradient(1px 1px at 67% 58%, #fff 99%, transparent);
+}
+/* crescent moon accent beside the close button */
+.rp-twilight .rp-panel::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: 46px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  box-shadow: inset -5px 2px 0 0 #ffeab0;
+  filter: drop-shadow(0 0 6px rgba(255, 228, 150, 0.75));
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.rp-twilight .rp-header { border-bottom-color: rgba(233, 205, 255, 0.28); padding: 7px 46px 6px 12px; gap: 8px; }
+.rp-twilight .rp-icon { width: 28px; height: 28px; }
+.rp-twilight .rp-title { font-size: 16px; }
+.rp-twilight .rp-close { top: 7px; right: 8px; width: 26px; height: 26px; font-size: 13px; }
+.rp-twilight .rp-body { position: relative; }
+.rp-skills .rp-body { padding: 4px 12px 2px; }
+/* list items (Education / Projects / Achievement) on the twilight glass */
+.rp-twilight .rp-item {
+  background: rgba(16, 8, 40, 0.38);
+  border-color: rgba(233, 205, 255, 0.22);
+  box-shadow: inset 0 0 12px rgba(201, 160, 255, 0.07);
+}
+.rp-twilight .rp-item::before { text-shadow: 0 0 6px rgba(255, 215, 106, 0.7); }
+.rp-twilight .rp-image img { border-color: rgba(255, 215, 106, 0.7); box-shadow: 0 0 10px rgba(255, 215, 106, 0.25), 0 4px 14px rgba(0, 0, 0, 0.35); }
+
+.rp-chart { --name-col: 96px; }
+.rp-chart-head, .rp-skill { display: grid; grid-template-columns: var(--name-col) 1fr; align-items: end; gap: 10px; }
+.rp-tiers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.rp-tiers span {
+  text-align: center;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--rp-gold);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.rp-skill-list { list-style: none; margin: 0; padding: 0; }
+.rp-skill { padding: 0 0 5px; }
+.rp-skill + .rp-skill { border-top: 1px solid rgba(233, 205, 255, 0.10); }
+.rp-skill-name { display: flex; align-items: center; gap: 8px; padding-bottom: 1px; }
+.rp-skill-title { font-weight: 700; color: #fff; }
+.rp-skill-icon {
+  flex: none;
+  width: 22px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font: 800 8.5px/1 ui-monospace, 'Courier New', monospace;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 8px rgba(201, 160, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.rp-skill-icon--python { background: linear-gradient(135deg, #3d7bd9 0 50%, #f3c63f 50% 100%); }
+.rp-skill-icon--html { background: #e8613a; }
+.rp-skill-icon--javascript { background: #f0d43c; color: #2b2410; text-shadow: none; }
+.rp-skill-icon--cpp { background: #5b6fd6; font-size: 7.5px; }
+
+/* segmented bar: filled = glowing emerald → gold, empty = dark translucent */
+.rp-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  height: 8px;
+  margin-top: 25px;               /* room for the girl standing on it */
+}
+.rp-seg {
+  border-radius: 4px;
+  background: rgba(14, 6, 34, 0.55);
+  border: 1px solid rgba(233, 205, 255, 0.18);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+.rp-seg-on {
+  background: linear-gradient(90deg, #2fd08a 0%, #8fe07a 45%, #ffd76a 100%);
+  border-color: rgba(255, 236, 160, 0.75);
+  box-shadow: 0 0 8px rgba(80, 230, 160, 0.45), 0 0 12px rgba(255, 215, 106, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.rp-seg-active { box-shadow: 0 0 10px rgba(255, 215, 106, 0.7), 0 0 16px rgba(80, 230, 160, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+
+/* the girl stands on the middle of the active segment */
+.rp-marker {
+  position: absolute;
+  bottom: 100%;
+  left: calc((var(--lvl) - 0.5) / var(--tiers) * 100%);
+  transform: translateX(-50%);
+  width: 18px;
+  height: 26px;
+  margin-bottom: -2px;
+}
+.rp-marker img {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 26px;
+  image-rendering: pixelated;
+}
+.rp-marker-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 30px;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 215, 106, 0.75) 0%, rgba(255, 190, 80, 0.3) 45%, transparent 72%);
+  filter: blur(1px);
+}
+
+/* footer keycaps */
+.rp-twilight .rp-footer { justify-content: center; padding: 3px 12px 7px; }
+.rp-twilight .rp-hint { color: var(--rp-muted); font-size: 0.82em; }
+.rp-key {
+  display: inline-block;
+  min-width: 18px;
+  margin: 0 2px;
+  padding: 0 6px 1px;
+  border-radius: 6px;
+  font: 700 0.92em/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(120, 82, 190, 0.9), rgba(70, 40, 128, 0.95));
+  border: 1px solid rgba(255, 215, 106, 0.7);
+  box-shadow: 0 2px 0 rgba(20, 8, 44, 0.9), 0 0 8px rgba(255, 215, 106, 0.25);
+}
+
+/* small screens: narrower name column and tier labels */
+@media (max-width: 480px) {
+  .rp-chart { --name-col: 88px; }
+  .rp-chart-head, .rp-skill { gap: 6px; }
+  .rp-skill-name { gap: 5px; }
+  .rp-skill-title { font-size: 11.5px; white-space: nowrap; }
+  .rp-skill-icon { width: 20px; height: 17px; font-size: 7.5px; }
+  .rp-tiers span { font-size: 5.5px; letter-spacing: 0; }
+}
+
+/* ── Education card: degree row + progress track ── */
+.rp-edu .rp-panel { max-height: min(56vh, 330px); }
+.rp-edu-head { display: flex; align-items: center; gap: 12px; padding: 2px 2px 8px; }
+.rp-emblem { width: 54px; height: auto; flex: none; filter: drop-shadow(0 0 6px rgba(255, 215, 106, 0.35)); }
+.rp-degree { min-width: 0; }
+.rp-degree-title { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.02em; line-height: 1.3; color: #fff1c9; }
+.rp-degree-field { margin: 1px 0 0; font-size: 0.9em; color: #cdb8e6; }
+
+/* progress: EAPP → Year 1 → … → Year 4 */
+.rp-track {
+  position: relative;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  margin: 2px 0 8px;
+  padding: 30px 0 0;                 /* room for the girl above the current step */
+}
+.rp-track::before {                  /* the path: gold up to the current step, then gray */
+  content: '';
+  position: absolute;
+  top: calc(30px + 11px);
+  left: calc(50% / var(--n));
+  right: calc(50% / var(--n));
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffd76a 0, #f0b030 var(--done), rgba(154, 146, 173, 0.35) var(--done));
+  box-shadow: 0 0 6px rgba(255, 215, 106, 0.25);
+}
+.rp-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rp-dot {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgba(154, 146, 173, 0.55);
+  background: #1c1236;
+}
+.rp-step--done .rp-dot { background: #2a1650; border-color: #e3b44a; box-shadow: 0 0 7px rgba(255, 215, 106, 0.5); }
+.rp-check { display: block; filter: drop-shadow(0 0 2px rgba(255, 215, 106, 0.65)); }
+.rp-step--current .rp-dot { border-color: #ffd76a; background: #2a1650; box-shadow: 0 0 10px rgba(255, 215, 106, 0.8), 0 0 18px rgba(255, 215, 106, 0.35); }
+.rp-step-star { width: 18px; height: 18px; filter: drop-shadow(0 0 4px rgba(255, 215, 106, 0.9)); }
+.rp-step--locked .rp-dot { opacity: 0.85; }
+.rp-step-label { font-size: 10.5px; font-weight: 700; color: #d9c4ee; white-space: nowrap; }
+.rp-step--current .rp-step-label { color: #ffd76a; }
+.rp-step--locked .rp-step-label { color: #8f88a3; }
+/* the girl stands right above the current step */
+.rp-step-girl { position: absolute; bottom: calc(100% - 4px); left: 50%; transform: translateX(-50%); width: 18px; height: 26px; }
+.rp-step-girl img { position: relative; display: block; width: 18px; height: 26px; image-rendering: pixelated; }
+.rp-step-girl .rp-marker-glow { bottom: -4px; width: 30px; height: 9px; }
+.rp-step-girl { top: -30px; bottom: auto; }
+
+@media (max-width: 480px) {
+  .rp-emblem { width: 44px; }
+  .rp-step-label { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-overlay, .rp-panel, .rp-close, .rp-continue { transition: none; }
+}
+
+/* ── Project cards: a little narrower and tighter than the other node
+      cards, so they sit above the girl without covering her ── */
+.rp-overlay.rp-compact.rp-projects { width: min(430px, calc(100vw - 24px)); }
+.rp-projects .rp-panel { font-size: 13px; line-height: 1.4; }
+.rp-projects .rp-body { padding: 6px 12px 2px; }
+.rp-projects .rp-item { padding: 5px 9px 5px 26px; margin-bottom: 4px; }
+.rp-projects .rp-item::before { left: 9px; top: 5px; }
+
+/* ── Project One card (showcase): gold glowing frame, team badge, the
+      three logic gates in a row, then the video button ── */
+.rp-showcase .rp-panel {
+  max-height: min(64vh, 300px);
+  border-color: rgba(255, 215, 106, 0.95);
+  box-shadow:
+    0 0 0 1px rgba(255, 215, 106, 0.45),
+    0 0 14px rgba(255, 215, 106, 0.5),
+    0 0 34px rgba(201, 160, 255, 0.3),
+    0 14px 40px rgba(8, 2, 26, 0.55),
+    inset 0 0 30px rgba(255, 215, 106, 0.08);
+}
+.rp-showcase .rp-header { border-bottom-color: rgba(255, 215, 106, 0.35); }
+.rp-showcase .rp-body { padding: 6px 12px 2px; }
+.rp-show-title { margin: 0 0 6px; font-size: 14.5px; color: #fff4da; letter-spacing: 0.01em; }
+.rp-show-title::before { content: '✦'; color: #ffd76a; text-shadow: 0 0 8px rgba(255, 215, 106, 0.85); margin-right: 6px; }
+.rp-show { display: flex; flex-direction: column; gap: 6px; }
+.rp-show-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.rp-show .rp-show-title { margin: 0; }
+.rp-team {
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #ffe7a3;
+  background: rgba(255, 215, 106, 0.12);
+  border: 1px solid rgba(255, 215, 106, 0.55);
+}
+.rp-gates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rp-gate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 5px 4px 4px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.42);
+  border: 1px solid rgba(233, 205, 255, 0.22);
+  box-shadow: inset 0 0 12px rgba(201, 160, 255, 0.07);
+}
+.rp-gate-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 28px;
+  border-radius: 7px;
+  background: #1c1236;
+  border: 1px solid rgba(255, 215, 106, 0.55);
+}
+.rp-gate-icon svg { width: 38px; height: 24px; filter: drop-shadow(0 0 3px rgba(255, 215, 106, 0.55)); }
+.rp-gate-icon .g { fill: rgba(255, 215, 106, 0.14); }
+.rp-gate-text { display: flex; flex-direction: column; line-height: 1.15; }
+.rp-gate-text b { color: #fff; font-size: 12.5px; }
+.rp-gate-text small { color: #c9b6e4; font-size: 10.5px; }
+.rp-link.rp-watch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 1px 0 0;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  border-radius: 11px;
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.3);
+}
+@media (max-width: 440px) {
+  .rp-show { gap: 5px; }
+  .rp-gates { gap: 4px; }
+  .rp-gate { padding: 4px 3px 3px; }
+  .rp-gate-icon { height: 26px; }
+  .rp-showcase .rp-panel { max-height: min(70vh, 520px); }
+}
+
+/* ── Project Two card (event): school picture with a map pin and
+      the video button on the left; EVENT STATS on the right ── */
+.rp-event-grid { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.rp-event-left { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 148px; }
+.rp-school {
+  position: relative;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.55);
+  border: 1.5px solid rgba(255, 215, 106, 0.7);
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.22);
+  line-height: 0;
+}
+.rp-school-art { display: block; width: 100%; height: auto; border-radius: 6px; image-rendering: pixelated; }
+.rp-pin {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 3px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff4da;
+  background: rgba(28, 18, 54, 0.85);
+  border: 1px solid rgba(255, 215, 106, 0.7);
+}
+.rp-event .rp-link.rp-watch { margin: 0; }
+.rp-event-right { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rp-stats-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd76a;
+  text-shadow: 0 0 6px rgba(255, 215, 106, 0.45);
+}
+.rp-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.rp-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 7px;
+  padding: 1px 7px 1px 1px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.42);
+  border: 1px solid rgba(233, 205, 255, 0.22);
+  box-shadow: inset 0 0 12px rgba(201, 160, 255, 0.07);
+}
+.rp-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 40px;
+  height: 23px;
+  border-radius: 7px;
+  background: #1c1236;
+  border: 1px solid rgba(255, 215, 106, 0.55);
+}
+.rp-stat-icon svg { width: 18px; height: 18px; filter: drop-shadow(0 0 3px rgba(255, 215, 106, 0.55)); }
+.rp-stat-icon.rp-stat-multi svg { width: 12px; height: 12px; }
+.rp-stat-text { color: #fff; font-weight: 700; font-size: 11.5px; line-height: 1.15; }
+.rp-stats-sub { margin: 0; font-size: 11px; font-style: italic; color: #c9b6e4; text-align: center; }
+@media (max-width: 440px) {
+  .rp-event-grid { gap: 7px; }
+  .rp-event-left { width: 132px; gap: 4px; }
+  .rp-event-right { gap: 4px; }
+  .rp-stats { gap: 4px; }
+  .rp-stat { gap: 5px; padding: 2px 5px 2px 2px; }
+  .rp-stat-icon { width: 34px; height: 24px; }
+  .rp-stat-icon svg { width: 16px; height: 16px; }
+  .rp-stat-icon.rp-stat-multi svg { width: 10px; height: 10px; }
+  .rp-stat-text { font-size: 11px; }
+  .rp-pin { font-size: 8.5px; left: 5px; bottom: 5px; }
+  .rp-event .rp-link.rp-watch { padding: 4px 6px; font-size: 11.5px; }
+}
+
+/* ── Project Three card (robot): robot on its track + team badge on the
+      left, three status cards on the right, video button in the footer ── */
+.rp-robot-art { display: block; width: 136px; height: 88px; margin: 0 auto; border-radius: 6px; }   /* exactly 2× the pixel grid: crisp */
+.rp-robot-team { margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.rp-robot-team svg { filter: drop-shadow(0 0 3px rgba(255, 215, 106, 0.55)); }
+.rp-robot-team .rp-team { background: #241444; }
+.rp-status-list { gap: 6px; }
+.rp-status { padding: 4px 8px 4px 4px; }
+.rp-status .rp-stat-icon { height: 30px; }
+.rp-status .rp-stat-icon svg { width: 20px; height: 20px; }
+.rp-status-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.rp-status-text b { color: #ffd76a; font-size: 12.5px; }
+.rp-status-text small { color: #fff; font-size: 11px; }
+.rp-foot-extra:empty { display: none; }
+.rp-foot-has-watch .rp-footer { justify-content: flex-start; gap: 10px; }
+.rp-foot-has-watch .rp-hint { flex: 1; text-align: center; }
+.rp-link.rp-foot-watch { margin: 0; padding: 4px 12px; font-size: 12px; }
+@media (max-width: 440px) {
+  .rp-robot-art { width: 100%; height: auto; }
+  .rp-status-list { gap: 4px; }
+  .rp-status { padding: 3px 5px 3px 3px; }
+  .rp-status .rp-stat-icon { width: 32px; height: 26px; }
+  .rp-status .rp-stat-icon svg { width: 16px; height: 16px; }
+  .rp-status-text b { font-size: 11.5px; }
+  .rp-status-text small { font-size: 10px; }
+  .rp-link.rp-foot-watch { padding: 3px 8px; font-size: 11px; }
+  .rp-foot-has-watch .rp-hint { font-size: 0.72em; }
+}
+/* Project Two: picture + button centred beside the stats (no Location badge) */
+.rp-event:not(.rp-robot) .rp-event-left { align-self: center; }
+
+/* ── Achievement card (award): the real YONCA certificate photo under a gold
+      four-point star on the left (click → zoom viewer), three badges right ── */
+.rp-award .rp-event-grid { align-items: center; }
+.rp-award .rp-event-left { width: 176px; }
+.rp-cert {
+  position: relative;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(16, 8, 40, 0.55);
+  border: 1.5px solid rgba(255, 215, 106, 0.7);
+  box-shadow: 0 0 12px rgba(255, 215, 106, 0.3);
+  line-height: 0;
+}
+.rp-cert-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.rp-cert-img { display: block; width: 100%; height: auto; border-radius: 6px; transition: transform 0.25s ease, filter 0.25s ease; }
+.rp-cert-btn:hover .rp-cert-img, .rp-cert-btn:focus-visible .rp-cert-img { transform: scale(1.04); filter: brightness(1.06); }
+.rp-cert-btn:focus-visible { outline: 2px solid #ffd76a; outline-offset: 2px; }
+.rp-cert-zoom {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(28, 18, 54, 0.88);
+  border: 1px solid rgba(255, 215, 106, 0.85);
+  box-shadow: 0 0 6px rgba(255, 215, 106, 0.5);
+}
+.rp-star4 {
+  position: absolute;
+  z-index: 1;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 5px rgba(255, 215, 106, 0.9));
+}
+.rp-award { padding-top: 9px; }
+.rp-badge-list { gap: 6px; }
+.rp-badge { padding: 7px 10px; }
+.rp-badge .rp-stat-text { font-size: 12.5px; }
+@media (max-width: 440px) {
+  .rp-award .rp-event-left { width: 150px; }
+  .rp-badge-list { gap: 4px; }
+  .rp-badge { padding: 5px 8px; }
+  .rp-badge .rp-stat-text { font-size: 11px; }
+}
+
+/* ── Zoom viewer (full screen, over everything): the picture, a zoom bar,
+      a close button and a short hint ── */
+.rp-zv {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 4, 26, 0.86);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  touch-action: none;
+  font-family: Georgia, serif;
+}
+.rp-zv[hidden] { display: none; }
+.rp-zv.rp-zv-visible { opacity: 1; }
+.rp-zv-stage {
+  position: absolute;
+  inset: 0 0 64px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.rp-zv-img {
+  max-width: min(92vw, 1200px);
+  max-height: calc(100vh - 120px);
+  border-radius: 8px;
+  border: 2px solid rgba(255, 215, 106, 0.85);
+  box-shadow: 0 0 24px rgba(255, 215, 106, 0.35), 0 12px 40px rgba(0, 0, 0, 0.6);
+  transform-origin: center center;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.rp-zv-zoomed .rp-zv-img { cursor: grab; }
+.rp-zv-zoomed .rp-zv-img:active { cursor: grabbing; }
+.rp-zv-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 17px;
+  color: #fff4da;
+  background: #2a1650;
+  border: 2px solid #e3b44a;
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.45);
+  cursor: pointer;
+}
+.rp-zv-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(28, 18, 54, 0.92);
+  border: 1.5px solid rgba(255, 215, 106, 0.8);
+  box-shadow: 0 0 12px rgba(255, 215, 106, 0.3);
+}
+.rp-zv-bar button {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 700 18px/1 Georgia, serif;
+  color: #fff4da;
+  background: #3a2270;
+  border: 1px solid rgba(255, 215, 106, 0.6);
+  cursor: pointer;
+}
+.rp-zv-bar button:hover, .rp-zv-close:hover { background: #4b2c8c; }
+.rp-zv-bar .rp-zv-reset { font-size: 12px; }
+.rp-zv-pct { min-width: 46px; text-align: center; color: #ffd76a; font-weight: 700; font-size: 13px; }
+.rp-zv-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: #c9b6e4;
+}
