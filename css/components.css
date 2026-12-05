@@ -207,6 +207,10 @@ age */
   background-color: var(--yellow);
 }
 
+.project-card-header-lilac {
+  background-color: var(--lilac);
+}
+
 .project-card-header h2 {
   margin: 0;
   font-size: clamp(1rem, 1.8vw, 1.35rem);
