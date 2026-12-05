@@ -18,6 +18,31 @@
       height: 100vh;
     }
     canvas { display: block; }
+    /* Link back to the portfolio website (game/ lives inside it). Sits under
+       the game's info cards (z-index 9–10), so an open card covers it. */
+    .game-home-link {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 8;
+      padding: 7px 14px;
+      border: 2px solid #E8C26A;
+      border-radius: 999px;
+      background: rgba(36, 20, 66, 0.85);
+      color: #FFF4DA;
+      font: 600 14px/1 Georgia, 'Times New Roman', serif;
+      text-decoration: none;
+      box-shadow: 0 0 10px rgba(232, 194, 106, 0.35);
+    }
+    .game-home-link:hover,
+    .game-home-link:focus-visible {
+      background: rgba(74, 39, 120, 0.95);
+      outline: none;
+      box-shadow: 0 0 14px rgba(255, 215, 106, 0.7);
+    }
+    @media (max-width: 500px) {
+      .game-home-link { top: 10px; right: 8px; padding: 5px 9px; font-size: 11px; border-width: 1.5px; }
+    }
   </style>
   <!-- Panel styles (resume info panel + ending) -->
   <link rel="stylesheet" href="./src/ui/infoPanel.css" />
@@ -28,6 +53,7 @@
   </script>
 </head>
 <body>
+  <a class="game-home-link" href="../index.html">&larr; Back to Home</a>
   <div id="game-container"></div>
   <!-- Relative path so it works at https://<user>.github.io/<repo>/ -->
   <script type="module" src="./src/main.js"></script>

@@ -11410,3 +11410,254 @@ The stone steps are removed and the previous wooden ramp bridges are back. I als
 - Tool commands and their output, my hidden reasoning, and system text. These were never shown as chat messages.
 
 Nothing already in the file was changed: I checked that the first 361,383 bytes are identical. The file grew to about 702 KB. If the project is pushed to GitHub Pages, this file will be public.
+
+---
+
+## Turn 87 — Game imported into the website repo (`game/` via git subtree): links, paths, README
+
+### 👤 You
+
+> I just imported my game from a separate repo into the `game/` folder of this
+> website repo using git subtree. Please:
+>
+> 1. Inspect `game/` and tell me what the main HTML file is.
+> 2. Fix any file paths in the game (scripts, styles, images, audio) so it works
+>    from `game/` both locally with Live Server and on GitHub Pages. Use relative
+>    paths, not paths starting with "/".
+> 3. Add a "Game" link to the navigation bar and footer on index.html, about.html,
+>    projects.html and contact.html, matching the existing style, pointing to the
+>    game's main file. Add a "Back to Home" link inside the game.
+> 4. Make sure the game's CSS and JS don't conflict with my site's styles.
+> 5. Make sure the game presents my resume/about information (skills, education,
+>    activities) as part of gameplay.
+> 6. Add a section to README.md about the game and the folder structure.
+> 7. Make separate, meaningful git commits for each step.
+>
+> Ask me before deleting or restructuring anything.
+
+*(Claude asked how the hackathon and certificates from the About page should appear in the game. Answer: "Leave the game as is".)*
+
+### 🤖 Claude (plan, written first)
+
+1. Main file: `game/index.html`. `game/` is identical to the game repo at `9a165b2` (only line endings differ).
+2. Paths: check every script, style and image path; all are already relative (`./src/…`, `./vendor/…`, `assets/…`). Verify the game loads from `game/` on a local server.
+3. Add a "Game" link (`game/index.html`) to the header nav and footer of the four pages, and a small "Back to Home" link (`../index.html`) in the game.
+4. Check for CSS/JS conflicts: the game page loads only its own CSS/JS and the site pages don't load the game's.
+5. The game is left as is (Education, Skills, Projects, Achievement).
+6. Add a README section about the game and the folder structure.
+7. One commit per step that changes files, on a new branch in the website repo.
+
+### 🤖 Claude (final reply, Turn 87)
+
+All 7 steps are finished. The work is on the branch `add-resume-game` in the website repo. It is not merged or pushed yet.
+
+**1. Main file:** `game/index.html`. It loads Phaser from `game/vendor/phaser/` and the game code from `game/src/`.
+
+**2. Paths:** Every path in the game was already relative (`./src/...`, `assets/...`), so nothing needed changing and there is no commit for this step. I served the site the way GitHub Pages does and tested it: all 104 images load, with no failed requests and no errors.
+
+**3. Links:**
+- **Game** now appears in the nav bar and footer of index.html, about.html, projects.html and contact.html, between Projects and Contact, in the same style. It points to `game/index.html`.
+- Inside the game there is a **← Back to Home** link in the top-right corner. It goes to `../index.html`, and it doesn't cover the HUD, the cards or the girl on desktop or phone.
+
+**4. Style conflicts:** None found, so no commit. The site pages don't load any game CSS or JS, and the game page doesn't load the site's. All of the game's CSS uses its own class names.
+
+**5. Resume in the game:** Left as is, as you asked. The islands show Education, Skills, Projects and Achievement. The hackathon and certificates are not in the game.
+
+**6. README:** I added a "Resume game" section (what each island shows, the controls, how to run it locally, and the `git subtree pull` command) and a "Folder structure" section.
+
+**7. Commits on `add-resume-game`:**
+- `4b14fb1` Add Game link to the site navigation and footer
+- `3e5baf8` Add a Back to Home link inside the game
+- `ce9ed89` Document the resume game and the folder structure in the README
+- `817f9d7` README: name the game projects and list config and notes files
+
+Nothing was deleted or restructured.
+
+**Before you publish:**
+- **The game won't be live until you merge.** GitHub Pages serves `main`, so the game appears on the site only after you merge `add-resume-game` into `main` and push.
+- **The Back to Home link is only in this copy.** I added it in the website's `game/` folder, not in the `game--for-resume` repo. If you later run `git subtree pull` without adding it there too, the two copies can conflict. To avoid that, run `git subtree push` or add the link in game--for-resume as well.
+- **Your chat history will be public.** The `game/CHAT_HISTORY*.md` files will be readable online once you push. Tell me if you want them left out.
+- **One link uses a full URL.** The "Explore my website" button on the ending card points to `https://zumrud278.github.io/` and opens a new tab. It works, but you could switch it to `../index.html` if you prefer.
+- **The test server is stopped.** I shut down the local server I used for testing.
+
+### 📎 Turn 87, messages missing above (added in Turn 88, verbatim from the session)
+
+These visible messages from Turn 87 were left out of the entry above. In the entry above, the question was given in short form; here it is word for word. They are in their original order.
+
+### 🤖 Claude
+
+The imported `game/` copy doesn't match your local game folder in several files. I'll find out which one is newer.
+
+### 🤖 Claude
+
+The two copies are identical apart from Windows/Unix line endings, so `game/` matches your latest game.
+
+Next, the site pages and what your About page lists, to compare with the game's resume data.
+
+### 🤖 Claude
+
+Your About page lists two things the game may not have: four certificates and the TransportTech Hackathon. I'll check the game's resume data.
+
+### 🤖 Claude (question)
+
+**Activities:** Your About page has two things the game doesn't show yet: the TransportTech Hackathon (IDDA, Oct 2026) and four certificates. The game already shows Education, Skills, Projects and the YONCA achievement. How should the missing items appear in the game?
+
+- **Add to existing nodes (Recommended)** — No new islands. The hackathon goes into the Achievement node's full resume as an 'Activities' entry, and the certificates go into the Education node's full resume. The map, route and levels stay exactly as they are.
+- **New ACTIVITIES island** — Adds a fifth node to the route (Level x / 5) with its own card. This restructures the map, the route and the level count.
+- **Leave the game as is** — Make no content changes. Step 5 is reported as already covered by Education, Skills, Projects and Achievement.
+
+### 🤖 Claude
+
+The game stays as it is, and I'll report step 5 as already covered.
+
+I'll record the plan in the chat history, update the outdated memory, and start a branch for the commits.
+
+### 🤖 Claude
+
+Step 2 next. I'll serve the website folder locally and load the game from `game/`, recording any file that fails to load.
+
+### 🤖 Claude
+
+All three pass from the website copy, so step 2 needs no file changes and gets no commit.
+
+Step 3: a "Game" link after "Projects" in the header nav and footer of all four pages.
+
+### 🤖 Claude
+
+Next, the "Back to Home" link inside the game. I'll check the game screen to find a spot that covers nothing.
+
+### 🤖 Claude
+
+The top-right corner is free while playing, so the link goes there. It sits underneath the game's info cards (they cover it when open) and is styled like the game's HUD.
+
+### 🤖 Claude
+
+On phones, bottom-right is where the jump button is, so I'll keep the link at the top-right there too, just smaller.
+
+### 🤖 Claude
+
+The link works on desktop and phone and leads to your home page. With a card open, it's still the top element at its spot, meaning the card doesn't reach that corner. I'll confirm with screenshots.
+
+### 🤖 Claude
+
+The link sits clear of the HUD and the card on both screens. Next, the website's navigation with the new "Game" link, on desktop and in the phone menu.
+
+### 🤖 Claude
+
+The "Game" link matches the existing buttons in the header, the phone menu and the footer. I'll commit step 3 as two commits: the site links, then the game's back link.
+
+### 🤖 Claude
+
+Step 4: checking for CSS and JavaScript conflicts.
+
+### 🤖 Claude
+
+The structure is missing `src/config/`, and I'll make the Projects row more precise.
+
+---
+
+## Turn 88 — Save the Claude chat inside the website's game folder
+
+### 👤 You
+
+> Inspect my `Zumrud278.github.io` repository and locate the game folder and its existing Claude chat/documentation files.
+>
+> 1. Check whether my previous Claude conversation (`chat.md`) is already included in the game folder.
+> 2. If it is missing, add the available complete, user-visible conversation between me and Claude to the appropriate location inside the game folder.
+> 3. Do not create a summary or shortened version. Preserve the actual messages, original wording, prompts, responses, formatting, and order.
+> 4. If the full conversation is not available, do not invent or reconstruct missing messages. Tell me what is missing.
+> 5. Do not overwrite, delete, or modify existing chat history.
+> 6. **From now on, whenever I ask you to save or export our conversation, append the complete user-visible chat to this same chat history file inside the game folder.** Do not create unnecessary duplicate files.
+> 7. Keep the chat file separate from the game's actual code and assets. Do not let it affect the website or game functionality.
+>
+> First inspect the folder structure, then make the necessary changes and report the exact file path where the chat was saved.
+
+### 🤖 Claude
+
+Checking: the website's `game/CHAT_HISTORY_CLAUDE.md` matches the game repo at its last commit. It is missing the Turn 87 entry I added afterwards. Next I'm checking the transcript for any visible messages that entry left out.
+
+### 🤖 Claude (final reply, Turn 88)
+
+Your Claude chat is saved at:
+
+**`c:\Users\Zumrud\Documents\Zumrud278.github.io\game\CHAT_HISTORY_CLAUDE.md`**
+
+**What I found in `game/`:**
+- `CHAT_HISTORY_CLAUDE.md`: the Claude conversation. It came in with the git subtree import and held everything up to the game repo's last commit (`9a165b2`). That includes the full verbatim export of our earlier session and Turns 1–86.
+- `CHAT_HISTORY.md`: older development notes. I didn't touch it.
+- There is no `chat.md` in the repo. The conversation lives in `CHAT_HISTORY_CLAUDE.md`, so I added to that file instead of creating a duplicate. (I also found a `chat.md` at `Desktop\PIS\not sure\`. It's a GitHub Copilot export from building the website, not a Claude chat, so I left it alone.)
+
+**What was missing, and what I added at the end of the file:**
+1. The Turn 87 entry (the git subtree integration). It had been added only to the game repo's copy, after that copy was imported.
+2. Turn 87 messages the entry had left out: 14 progress messages I wrote during the work, and my question about the hackathon and certificates, with all three options word for word. Before this, the question appeared only in short form.
+3. This turn: your message, my progress note, and this reply.
+
+Everything was copied word for word from the session, in order. Nothing above the new part was changed: I checked that the old bytes are identical.
+
+**What can't be included:** tool commands and their output, my hidden reasoning, and system text, because these were never chat messages. I also didn't add the one earlier message that was blocked and that I never saw.
+
+**Other notes:**
+- **Line endings:** The new part uses Windows line endings, like the rest of that file. After this change, the website copy and the game repo copy (`game--for-resume\CHAT_HISTORY_CLAUDE.md`) have the same text again, apart from line endings.
+- **No effect on the site or game:** nothing in the game or the website loads `.md` files, so the chat history doesn't change how either one works.
+- **From now on:** whenever you ask me to save or export our conversation, I'll append the complete visible chat to this same file. I'll also add it to the game repo's copy so the two stay in sync. I've saved this rule in my memory.
+- **Not committed:** the change is uncommitted on `add-resume-game`. The file will be public once you push it to GitHub Pages.
+
+### 📎 Turn 88, messages missing above (added in Turn 89, verbatim)
+
+These two messages came after the Turn 88 entry was written:
+
+### 🤖 Claude
+
+`sed` removed the Windows line endings from the website copy. I'm rebuilding that copy from the untouched backup:
+
+### 🤖 Claude
+
+The diff is additions only. Now the memory update:
+
+---
+
+## Turn 89 — Game tab after Contact, visible on every screen size
+
+### 👤 You
+
+> make the game tab visible in the website all the time and put it after the contact tab
+
+### 🤖 Claude
+
+I'll move Game after Contact in the nav and footer on all 4 pages. On phones the nav collapses into the ☰ menu, which hides Game, so I'll also add a Game button next to the menu button that shows only on small screens. That way Game is visible at every screen size.
+
+### 🤖 Claude
+
+Now the CSS. The phone button is hidden on desktop and shown next to ☰ on small screens. The duplicate Game entry inside the open phone menu is hidden.
+
+### 🤖 Claude
+
+Testing on desktop and phone widths:
+
+### 🤖 Claude
+
+At 320px wide (the smallest phones) the button wraps to a second line. I'll tighten the spacing for very narrow screens:
+
+### 🤖 Claude
+
+Both sizes look right. Last step is adding this turn to the chat history, as usual:
+
+### 🤖 Claude (final reply, Turn 89)
+
+Game now comes after Contact and is visible at every screen size, on all four pages (index, about, projects, contact).
+
+**What changed:**
+- **Order:** Home, About, Projects, Contact, **Game** in the top nav and in the footer.
+- **Always visible on phones:** On small screens the nav folds into the ☰ menu, which used to hide Game. There's now a **Game** button right beside ☰, so it's always on screen. It uses the same style as your other nav buttons. I removed Game from inside the ☰ menu so it doesn't show up twice.
+- **Desktop and tablet:** no change apart from the order. The button sits at the end of the row, before the GitHub icon.
+- **Very narrow phones (320–360px):** the name and the button get slightly smaller so everything fits on one line.
+
+**Tested** at 1280, 820, 390 and 320px wide on all four pages:
+- the nav and footer order is correct;
+- Game is visible at every width;
+- nothing overlaps and there's no sideways scrolling;
+- the phone button opens `game/index.html`.
+
+**Files:** `index.html`, `about.html`, `projects.html`, `contact.html`, `css/layout.css`.
+
+**Not committed:** you're on `main`, which GitHub Pages publishes. Nothing is committed or pushed yet. The site goes live once you commit and push, and I can make the commit if you'd like. The uncommitted `game/CHAT_HISTORY_CLAUDE.md` changes from the last turn are still there too.
