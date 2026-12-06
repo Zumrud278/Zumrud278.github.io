@@ -1,0 +1,158 @@
+/* Contact page (contact.html): title, contact stickers, and message form. */
+.contact-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.contact-intro {
+  min-width: 0;
+}
+
+.contact-title {
+  display: grid;
+  margin-bottom: 1.25rem;
+  font-size: clamp(4rem, 9vw, 7.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.contact-prompt {
+  margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.contact-stickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.5rem;
+}
+
+.contact-sticker {
+  display: inline-flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border: var(--border-strong);
+  box-shadow: var(--hard-shadow);
+  color: var(--black);
+  font-family: var(--font-small);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.contact-sticker-email {
+  transform: rotate(-5deg);
+  background-color: var(--pink);
+}
+
+.contact-sticker-linkedin {
+  transform: rotate(3deg);
+  background-color: var(--mint);
+}
+
+.contact-sticker-github {
+  transform: rotate(-3deg);
+  background-color: var(--lilac);
+}
+
+.contact-sticker:hover,
+.contact-sticker:focus-visible {
+  transform: translate(2px, 2px) rotate(0);
+  box-shadow: 3px 3px 0 var(--black);
+}
+
+.contact-sticker:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+
+.contact-card {
+  min-width: 0;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: var(--border-strong);
+  background-color: #fff;
+  box-shadow: var(--hard-shadow);
+}
+
+.contact-form-title {
+  margin-bottom: 1.5rem;
+  color: var(--black);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+
+.contact-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.form-field label {
+  font-family: var(--font-small);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--black);
+  background-color: var(--background);
+  color: var(--black);
+  font: inherit;
+}
+
+.form-field textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.form-field input:focus-visible,
+.form-field textarea:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.contact-form .button {
+  justify-self: start;
+  margin-top: 0.25rem;
+  border: var(--border-strong);
+  background-color: var(--yellow);
+  box-shadow: 4px 4px 0 var(--black);
+  color: var(--black);
+  cursor: pointer;
+  font-family: var(--font-small);
+  font-size: 0.875rem;
+}
+
+.contact-form .button:hover,
+.contact-form .button:focus-visible {
+  background-color: var(--mint);
+}
+
+@media (max-width: 650px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .contact-title {
+    font-size: clamp(4rem, 17vw, 6rem);
+  }
+
+  .contact-stickers {
+    gap: 1rem;
+  }
+}

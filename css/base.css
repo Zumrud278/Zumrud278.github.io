@@ -1,4 +1,4 @@
-/* Shared colors, typography, and reset styles. */
+/* Base styles for every page: colors, fonts, reset, and the shared .button. */
 /* Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
@@ -11,9 +11,6 @@
   --mint: #CDE8C2;
   --lilac: #D9CCF5;
   --pink: #F6C7C0;
-  --green-accessible: var(--green);
-  --ivory: var(--background);
-  --charcoal: var(--black);
   --font-heading: 'Archivo', sans-serif;
   --font-small: 'Space Mono', monospace;
   --border-strong: 3px solid var(--black);
@@ -61,4 +58,27 @@ h6 {
 small {
   font-family: var(--font-small);
   font-size: 0.8em;
+}
+
+/* Shared button */
+.button {
+  display: inline-block;
+  padding: 0.85rem 1.35rem;
+  border: var(--border-strong);
+  background-color: var(--green);
+  box-shadow: 4px 4px 0 var(--black);
+  color: var(--background);
+  font-family: var(--font-small);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.button:hover,
+.button:focus-visible {
+  transform: translate(2px, 2px);
+  background-color: var(--yellow);
+  box-shadow: 2px 2px 0 var(--black);
+  color: var(--black);
 }

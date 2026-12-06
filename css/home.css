@@ -1,0 +1,98 @@
+/* Home page (index.html): intro, welcome title, buttons, and profile photo. */
+#home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 30vw);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 6.5rem);
+  width: min(1280px, calc(100% - 2.5rem));
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.intro {
+  max-width: 720px;
+}
+
+.profile-photo {
+  display: block;
+  width: 90%;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  border: var(--border-strong);
+  box-shadow: var(--hard-shadow);
+  object-fit: cover;
+}
+
+.welcome-title {
+  display: grid;
+  justify-items: start;
+  margin-bottom: 1.25rem;
+  color: var(--black);
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  line-height: 0.98;
+}
+
+.welcome-name {
+  display: inline-block;
+  margin-block: 0.12em;
+  padding: 0.05em 0.18em 0.1em;
+  border: var(--border-strong);
+  background-color: var(--green);
+  color: #fff;
+  box-shadow: var(--hard-shadow);
+}
+
+.intro p {
+  max-width: 55ch;
+  font-size: 1.2rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.home-projects-button {
+  background-color: var(--yellow);
+  color: var(--black);
+}
+
+.home-projects-button:hover,
+.home-projects-button:focus-visible {
+  background-color: var(--mint);
+  color: var(--black);
+}
+
+.home-about-button {
+  background-color: #fff;
+  color: var(--black);
+}
+
+.home-about-button:hover,
+.home-about-button:focus-visible {
+  background-color: var(--mint);
+  color: var(--black);
+}
+
+@media (max-width: 650px) {
+  #home {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-content: center;
+    padding-block: 2rem;
+  }
+
+  .profile-photo {
+    grid-column: 1;
+    grid-row: 1;
+    width: min(58vw, 250px);
+    justify-self: center;
+  }
+
+  #home .intro {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}

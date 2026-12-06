@@ -2,6 +2,87 @@
 
 Personal portfolio website for SITE 1101: Principles of Information Systems.
 
+## Folder structure
+
+```text
+Zumrud278.github.io/
+├── index.html          Home page
+├── about.html          About me
+├── projects.html       Projects
+├── contact.html        Contact form
+├── css/                Site styles (see below)
+├── js/                 Site scripts (see below)
+├── assets/images/      Site photos and certificate images (see below)
+├── LICENSE             License for the website code (see below)
+├── .nojekyll           Tells GitHub Pages to publish the files as they are
+├── .gitignore          Keeps editor and system files out of git
+└── game/               The resume game (added with git subtree)
+    ├── index.html      Game page (main file)
+    ├── src/            Game code
+    │   ├── main.js         Starts the game
+    │   ├── config/         Phaser game settings
+    │   ├── scenes/         Boot (loading), Game (world) and UI (HUD, cards) scenes
+    │   ├── entities/       Player, islands, bridges, balloons, stars
+    │   ├── effects/        Background, decorations, final island
+    │   ├── art/            Background art drawn in code
+    │   ├── ui/             Info cards, HUD, ending card and their CSS
+    │   ├── data/resume.js  The resume content shown in the game
+    │   └── utils/          Game settings and layout constants
+    ├── assets/         Game images (character, islands, backgrounds, icons)
+    ├── vendor/phaser/  Phaser library (MIT license)
+    └── CHAT_HISTORY*.md  Development notes copied from the game repository
+```
+
+### CSS files
+
+Every page links `base.css`, then `layout.css`, then only its own page file.
+
+| File | What it is for | Used by |
+| --- | --- | --- |
+| `css/base.css` | Colors, fonts, reset, and the shared `.button` | All pages |
+| `css/layout.css` | Header and navigation, footer, and page width | All pages |
+| `css/home.css` | Intro, welcome title, buttons, and profile photo | `index.html` |
+| `css/about.css` | Colored tiles, certificates, and achievement button | `about.html` |
+| `css/projects.css` | Project cards | `projects.html` |
+| `css/contact.css` | Contact stickers and message form | `contact.html` |
+
+### JavaScript files
+
+| File | What it is for | Used by |
+| --- | --- | --- |
+| `js/nav.js` | Opens and closes the navigation menu on phones | All pages |
+| `js/contact-form.js` | Checks the contact form and shows a thank-you message (nothing is sent) | `contact.html` |
+
+### Images
+
+| File | Page |
+| --- | --- |
+| `assets/images/profile.jpg` | Home (`index.html`) |
+| `assets/images/projects/logic-gates.jpeg` | Projects: Logic Gates |
+| `assets/images/projects/hour-of-code.jpeg` | Projects: Hour of Code |
+| `assets/images/projects/robotics.jpeg` | Projects: Robotics Project |
+| `assets/images/certificates/yonca-win.jpg` | About: YONCA achievement certificate |
+
+Image names use lowercase letters and hyphens, with no spaces.
+
+### Other files
+
+- `LICENSE`: the MIT License for the website code (see [License](#license) below).
+- `.nojekyll`: tells GitHub Pages not to run Jekyll, so every file is published exactly as it is.
+
+## Run the site locally
+
+There is no build step. Open the repository folder in VS Code, right-click
+`index.html` and choose **Open with Live Server** (Live Server extension). Any
+other local web server works too, for example:
+
+```bash
+python -m http.server 8000
+```
+
+and then open <http://localhost:8000/>. The website pages also open directly
+from the files, but the game needs a local web server (see below).
+
 ## Resume game
 
 The site includes a small browser game, opened with the **Game** link in the
@@ -34,34 +115,6 @@ repository:
 
 ```bash
 git subtree pull --prefix=game <game-repository-url> main
-```
-
-## Folder structure
-
-```text
-Zumrud278.github.io/
-├── index.html          Home page
-├── about.html          About me
-├── projects.html       Projects
-├── contact.html        Contact form
-├── css/                Site styles (base, layout, components)
-├── js/main.js          Site navigation menu and contact form
-├── assets/images/      Site photos and certificate images
-└── game/               The resume game (added with git subtree)
-    ├── index.html      Game page (main file)
-    ├── src/            Game code
-    │   ├── main.js         Starts the game
-    │   ├── config/         Phaser game settings
-    │   ├── scenes/         Boot (loading), Game (world) and UI (HUD, cards) scenes
-    │   ├── entities/       Player, islands, bridges, balloons, stars
-    │   ├── effects/        Background, decorations, final island
-    │   ├── art/            Background art drawn in code
-    │   ├── ui/             Info cards, HUD, ending card and their CSS
-    │   ├── data/resume.js  The resume content shown in the game
-    │   └── utils/          Game settings and layout constants
-    ├── assets/         Game images (character, islands, backgrounds, icons)
-    ├── vendor/phaser/  Phaser library (MIT license)
-    └── CHAT_HISTORY*.md  Development notes copied from the game repository
 ```
 
 ## License
