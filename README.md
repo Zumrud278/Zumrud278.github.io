@@ -13,6 +13,7 @@ Zumrud278.github.io/
 ├── css/                Site styles (see below)
 ├── js/                 Site scripts (see below)
 ├── assets/images/      Site photos and certificate images (see below)
+├── assets/icons/       Browser tab and home-screen icons (see below)
 ├── LICENSE             License for the website code (see below)
 ├── .nojekyll           Tells GitHub Pages to publish the files as they are
 ├── .gitignore          Keeps editor and system files out of git
@@ -64,6 +65,16 @@ Every page links `base.css`, then `layout.css`, then only its own page file.
 | `assets/images/certificates/yonca-win.jpg` | About: YONCA achievement certificate |
 
 Image names use lowercase letters and hyphens, with no spaces.
+
+### Icons
+
+All four pages link these icons in their `<head>`.
+
+| File | What it is for |
+| --- | --- |
+| `assets/icons/favicon.svg` | Browser tab icon: a white "Z" in the site's green, black-bordered box |
+| `assets/icons/favicon-32.png` | The same icon as a 32×32 PNG, for browsers without SVG icon support |
+| `assets/icons/apple-touch-icon.png` | 180×180 icon used when the site is added to a phone's home screen |
 
 ### Other files
 

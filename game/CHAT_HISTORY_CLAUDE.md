@@ -127,6 +127,9 @@ in the order it happened.
 112. [Turn 112 — 05 Dec 2026 — keep previous version not stoned bridges and you added the actual conversation …](#turn-112)
 113. [Turn 113 — 05 Dec 2026 — I just imported my game from a separate repo into the `game/` folder of this](#turn-113)
 114. [Turn 114 — 05 Dec 2026 — make the game tab visible in the website all the time and put it after the cont…](#turn-114)
+115. [Turn 115 — 06 Dec 2026 — Look at this website project and list what could be tidier. Do not change any f…](#turn-115)
+116. [Turn 116 — 06 Dec 2026 — Yes, go ahead with your suggested layout. My choices:](#turn-116)
+117. [Turn 117 — 06 Dec 2026 — Review the README.md changes on the current `cleanup-structure` branch.](#turn-117)
 
 ---
 
@@ -12769,3 +12772,510 @@ Game now comes after Contact and is visible at every screen size, on all four pa
 **Files:** `index.html`, `about.html`, `projects.html`, `contact.html`, `css/layout.css`.
 
 **Not committed:** you're on `main`, which GitHub Pages publishes. Nothing is committed or pushed yet. The site goes live once you commit and push, and I can make the commit if you'd like. The uncommitted `game/CHAT_HISTORY_CLAUDE.md` changes from the last turn are still there too.
+
+---
+
+<a id="turn-115"></a>
+## Turn 115 — 06 December 2026 · Chat C
+
+### 👤 Me — 2026-12-06
+
+> Look at this website project and list what could be tidier. Do not change any files.
+> Check: unused files, repeated code across the four html pages, how the css files are split, how the js files are split, file and folder names, and whether README.md explains the folders.
+> Leave the game folder and all .json files in the main folder alone.
+> Then suggest a simple folder layout and wait for my answer.
+
+### 🤖 Claude — 2026-12-06
+
+I'll look through the project without changing anything.
+
+<details><summary>🔧 3 actions</summary>
+
+- Bash: List tracked files outside the game folder and show README
+- Bash: Print all site HTML, CSS and JS files
+- Read: `~\.claude\projects\c--Users-Zumrud-Documents-Zumrud278-github-io\be1ed0d0-393e-4243-83ef-58a31c2ca3a0\tool-results\bp1nsztrv.txt`
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+Now checking which images and CSS classes are actually used.
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Count use of suspect CSS classes and images
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+I went through the whole project and didn't change any files. I skipped the `game/` folder and the three `.json` files in the main folder, as you asked.
+
+## 1. Unused files and code
+
+**Files**
+- [assets/images/project-two.svg](assets/images/project-two.svg) isn't used by any page, CSS file or the game. It looks like an old placeholder.
+- There's no `.gitignore`. Not a problem today, but it's the usual place to keep things like `.vscode/` or `Thumbs.db` out of git.
+
+**CSS that no page uses**
+- `.social-links`, `.social-link` and the `.social-link svg` rule in [css/components.css:339-359](css/components.css#L339-L359)
+- `.button-secondary` ([css/components.css:306-315](css/components.css#L306-L315))
+- `.project-placeholder-button` ([css/components.css:247-250](css/components.css#L247-L250))
+- `.footer-name` ([css/layout.css:247-255](css/layout.css#L247-L255) and inside the hover rule at line 283)
+- The `--green-accessible` variable in [css/base.css:14](css/base.css#L14)
+
+**Other leftovers**
+- `id="top"` on `<html>` in all four pages. Nothing links to `#top`.
+- [css/base.css:15-16](css/base.css#L15-L16): `--ivory` and `--charcoal` just repeat `--background` and `--black`. Both names are used in different places, so one colour has two names.
+- Old image descriptions in [projects.html](projects.html): "Abstract green and ivory project artwork" and "Placeholder artwork for Project Three" no longer describe the real photos.
+
+## 2. Repeated code across the four HTML pages
+- **Header (about 30 lines)** is the same on every page. The only difference is which link has `aria-current="page"`.
+- **Footer (about 26 lines)** is exactly the same on every page.
+- **`<head>`:** the same three stylesheet links and script tag, with only the title and description changing.
+- **GitHub icon SVG:** that long path appears 8 times, twice per page (header and footer).
+- **Uneven indentation in [about.html](about.html):** the `<h1>` at line 48, the footer `<nav>` at line 121, and the paragraph broken across lines 95-96. [projects.html:55-57](projects.html#L55-L57) has the same paragraph break.
+
+GitHub Pages with `.nojekyll` has no way to share HTML between pages. Some repetition is the normal trade-off here and isn't a mistake. The realistic fixes are fewer stylesheet links, removing dead code, and keeping the copies tidy.
+
+## 3. How the CSS is split
+The split by type (base, layout, components) doesn't match how the site actually divides up, so styles for one page end up in different files:
+- **Home page:** `#home`, `.intro` and `.profile-photo` are in `layout.css`, but `.welcome-title`, `.actions` and the home buttons are in `components.css`.
+- **About page:** `.about-page` and `.about-content` are in `layout.css`, but every tile style is in `components.css`.
+- **Projects page:** `.projects-page` is in `layout.css`, but the cards are in `components.css`.
+- **Contact page:** all of it is in `components.css`.
+- **Order in `components.css`:** it runs About, then cards, then Projects, then Home, then Social, then Contact, without following the page order.
+- **Broken first comment:** the file opens with `/* About \n\nage */`, which was meant to say "About page".
+- **Shared button:** `.button` sits in the middle of `components.css` under "Home page controls", but all four pages use it.
+- **Mobile rules (`@media`):** they're split across both files for the same pages.
+
+## 4. How the JS is split
+- [js/main.js](js/main.js) does two unrelated jobs: the menu, which every page needs, and the contact form, which only `contact.html` needs. That's why every page loads the form code.
+- The comment says "navigation and the contact form", but the form code comes first.
+- One file this small is fine. Splitting it would only make the names clearer.
+
+## 5. File and folder names
+- **Image names are inconsistent:** `project1.jpeg`, `project 2 image.jpeg`, `project 3.jpeg`, `yonca win.jpg`. Some have spaces (that's why you see `yonca%20win.jpg`), and they mix `.jpg` with `.jpeg`.
+- **Names describe position, not content:** "project 2" breaks if you reorder the projects. A name like `hour-of-code.jpeg` would still be right.
+- **Everything is in one image folder:** the profile photo, project photos and certificate are all in `assets/images/`.
+- **Folder names are fine:** `css/`, `js/` and `assets/` are standard.
+
+## 6. Whether README.md explains the folders
+- **The game takes up most of it:** a whole table, controls and a detailed tree of `game/`. The website itself gets one line per folder.
+- **`css/`:** listed as "(base, layout, components)", but it doesn't say what goes in each file. Right now that's unclear even from the code.
+- **`assets/images/`:** it doesn't say which image belongs to which page.
+- **Files it doesn't mention:** `LICENSE`, `.nojekyll` (worth one line saying why it's there) and the `.json` files in the main folder.
+- **No local run steps for the site:** only the game has them.
+
+## Suggested simple layout
+
+The four HTML pages stay in the main folder so the website addresses don't change. `game/` and the `.json` files stay where they are.
+
+```text
+Zumrud278.github.io/
+├── index.html  about.html  projects.html  contact.html
+├── css/
+│   ├── base.css        colors, fonts, reset, shared .button
+│   ├── layout.css      header, nav, footer, page width only
+│   └── pages.css       home, about, projects, contact (one labelled section each, in page order)
+├── js/
+│   ├── nav.js          mobile menu (all pages)
+│   └── contact-form.js form demo (contact.html only)
+├── assets/images/
+│   ├── profile.jpg
+│   ├── projects/       logic-gates.jpeg, hour-of-code.jpeg, robotics.jpeg
+│   └── certificates/   yonca-win.jpg
+├── game/               unchanged
+├── *.json              unchanged
+├── README.md           site folder guide first, then the game section
+├── LICENSE  .nojekyll
+```
+
+It also means deleting the unused file and CSS listed above, fixing the indentation and the old image descriptions, and adding a short `.gitignore`.
+
+**One choice for you:** should `pages.css` stay one file, or become four files (`home.css`, `about.css`, `projects.css`, `contact.css`)? Four files is easier to follow, but each page would need its own extra stylesheet link.
+
+Does this layout work for you, and which CSS option do you prefer? I'll wait for your answer before changing anything.
+
+---
+
+<a id="turn-116"></a>
+## Turn 116 — 06 December 2026 · Chat C
+
+### 👤 Me — 2026-12-06
+
+> Yes, go ahead with your suggested layout. My choices:
+> - CSS: four page files, not one. Use base.css (colors, fonts, reset, shared .button), layout.css (header, nav, footer, page width), and home.css, about.css, projects.css, contact.css. Each page links base.css, layout.css, then only its own page file. Put a short comment at the top of every css file saying what it is for. Fix the broken first comment in components.css while moving its rules, and then remove components.css once it is empty.
+> - JS: split into nav.js (menu, linked on all pages) and contact-form.js (linked only on contact.html).
+> - Images: use the folders and names you suggested (projects/logic-gates.jpeg, hour-of-code.jpeg, robotics.jpeg and certificates/yonca-win.jpg). Names must have no spaces and use lowercase with hyphens. Update every reference in the html and css files, and check that no image path breaks.
+> - Remove the unused items you listed: project-two.svg, the unused css rules and variable, and id="top". Merge the duplicate colour names only if the result looks identical.
+> - Fix the uneven indentation and the old image descriptions (write short accurate alt text for the real photos, without changing any visible text).
+> - Add a short .gitignore with only: .vscode/, Thumbs.db, .DS_Store. Do not add *.json.
+> - README.md: put the website folder guide first (what each css and js file is for, which images belong to which page, one line each for LICENSE and .nojekyll, and how to run the site locally), then keep the game section as it is.
+> Rules: the site must look exactly the same. Do not touch the game folder or any .json file. Keep Windows line endings. Use relative paths. Do not use git. After each step, list the files you changed and suggest a commit message, then continue.
+
+### 🤖 Claude — 2026-12-06
+
+Before moving anything, I'll check the line endings and look at the real photos so I can write accurate image descriptions.
+
+<details><summary>🔧 4 actions</summary>
+
+- Bash: Check line endings of site files and available tools
+- Read: `Zumrud278.github.io\assets\images\project1.jpeg`
+- Read: `Zumrud278.github.io\assets\images\project 2 image.jpeg`
+- Read: `Zumrud278.github.io\assets\images\project 3.jpeg`
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+All site files use Windows (CRLF) line endings, so I'll run `unix2dos` on every file I touch. The three project photos are real team photos, so the new descriptions will say that.
+
+**Step 1: images.** Moving and renaming the photos, deleting the unused SVG, and updating references and descriptions.
+
+<details><summary>🔧 2 actions</summary>
+
+- Bash: Move and rename images into folders, delete unused SVG
+- Bash: Update image paths and alt text in the HTML pages
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+All image paths now point to files that exist, and the CSS files had no image references. Perl edited the lines in place, so the CRLF endings are unchanged.
+
+**Step 1 done.** Files changed:
+- Moved `assets/images/project1.jpeg` to `assets/images/projects/logic-gates.jpeg`
+- Moved `assets/images/project 2 image.jpeg` to `assets/images/projects/hour-of-code.jpeg`
+- Moved `assets/images/project 3.jpeg` to `assets/images/projects/robotics.jpeg`
+- Moved `assets/images/yonca win.jpg` to `assets/images/certificates/yonca-win.jpg`
+- Deleted `assets/images/project-two.svg`
+- Edited [projects.html](projects.html) (3 paths and 3 image descriptions) and [about.html](about.html) (certificate link)
+
+Suggested commit: `Move images into projects/ and certificates/, rename with hyphens, fix alt text, remove unused SVG`
+
+**Step 2: CSS.** Moving rules from one file to another changes their order. Order matters when two rules have equal priority, so I checked each conflict:
+- **Certificate button:** today `.button { display: inline-block }` comes after `.certificate-button { display: inline-flex }` and wins. Once `.button` moves into `base.css`, `.certificate-button` would win instead and the button would look different. To keep it identical I'll leave out the three settings that never took effect (`display: inline-flex`, `align-items` and `gap`).
+- **Projects page on phones:** the mobile width for `.projects-page` lives in `layout.css`. Once the main `.projects-page` rule moves to `projects.css`, which loads later, it would override that mobile width. So the mobile rule moves to `projects.css` too.
+- **Hover on buttons:** the project and contact buttons clash with `.button:hover`. I checked both, and the result after the move is the same as now.
+
+<details><summary>🔧 2 actions</summary>
+
+- Write: `Zumrud278.github.io\css\base.css`
+- Write: `Zumrud278.github.io\css\layout.css`
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+Now the four page files:
+
+<details><summary>🔧 4 actions</summary>
+
+- Write: `Zumrud278.github.io\css\home.css`
+- Write: `Zumrud278.github.io\css\about.css`
+- Write: `Zumrud278.github.io\css\projects.css`
+- Write: `Zumrud278.github.io\css\contact.css`
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+Every rule from `components.css` now has a new home. Before deleting it, I'll compare old and new: a script lists every selector and setting in the old `layout.css` and `components.css` and checks that the new files have the same ones. The old versions come from the copy saved when I read them in the first step.
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Compare every CSS rule before and after the split
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+The only differences are the removals I planned: the unused rules, the three ineffective `.certificate-button` settings, and the three removed variable names. Nothing new appeared, and nothing else was lost. Next I'll check that the game doesn't use the site's CSS or variables, then delete `components.css` and update the stylesheet links.
+
+<details><summary>🔧 2 actions</summary>
+
+- Bash: Check nothing else uses old CSS names or files
+- Bash: See what the game page references
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+The game only loads its own `./src/main.js`. The other matches are just mentions in the game's notes files, which stay untouched. Now I'll update the stylesheet links in the four pages and delete `components.css`:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Point each page at its own CSS file, delete components.css
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+Each page now loads only base, layout and its own file. I'll check that no page uses a class whose styles ended up in another page's file:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Check each page's classes are styled by its own CSS files
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+No page depends on another page's file. Now converting the new CSS files to Windows line endings:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Convert CSS and HTML to CRLF and verify
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+**Step 2 done.** Files changed:
+- [css/base.css](css/base.css): new top comment, shared `.button` added, unused colour variable `--green-accessible` removed, and the duplicate names `--ivory` and `--charcoal` removed. Both meant exactly the same colours as `--background` and `--black`, so merging them changes nothing on screen.
+- [css/layout.css](css/layout.css): new top comment; page-specific rules moved out; `.footer-name` removed; `--ivory` and `--charcoal` replaced with `--background` and `--black`
+- New: [css/home.css](css/home.css), [css/about.css](css/about.css), [css/projects.css](css/projects.css), [css/contact.css](css/contact.css)
+- Deleted `css/components.css`. Its broken first comment is fixed in its new place as the `about.css` header, and its unused rules are gone.
+- Stylesheet links updated in [index.html](index.html), [about.html](about.html), [projects.html](projects.html) and [contact.html](contact.html)
+
+Suggested commit: `Split CSS into base, layout and one file per page; remove unused rules and duplicate colour names`
+
+**Step 3: JS.** Splitting `main.js` into `nav.js` and `contact-form.js`.
+
+<details><summary>🔧 3 actions</summary>
+
+- Write: `Zumrud278.github.io\js\nav.js`
+- Write: `Zumrud278.github.io\js\contact-form.js`
+- Bash: Link the new scripts, delete main.js, set CRLF
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+Checking that both scripts parse:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Syntax-check the two JS files
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+**Step 3 done.** The two scripts run separately and their variable names don't clash. Files changed:
+- New: [js/nav.js](js/nav.js), [js/contact-form.js](js/contact-form.js)
+- Deleted `js/main.js`
+- Script tags updated in all four pages; only [contact.html](contact.html) loads `contact-form.js`
+
+Suggested commit: `Split main.js into nav.js (all pages) and contact-form.js (contact page only)`
+
+**Step 4: HTML cleanup.** Removing `id="top"` and fixing the uneven indentation.
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Remove id="top" and show the badly indented lines
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+`cat -A` isn't showing `^M`, so I'll recount the line endings to make sure the edit kept them:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Recount CRLF line endings in HTML files
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+The two tools disagree, so I'll read the raw bytes with Python:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Count CRLF vs bare LF bytes with Python
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+The files really are all CRLF. Git Bash's `sed` and `od` just hide the `\r`. Now fixing the indentation:
+
+<details><summary>🔧 4 actions</summary>
+
+- Edit: `Zumrud278.github.io\about.html`
+- Edit: `Zumrud278.github.io\about.html`
+- Edit: `Zumrud278.github.io\about.html`
+- Edit: `Zumrud278.github.io\projects.html`
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+To confirm no visible text changed, I'll compare each page's visible text, image descriptions and links with the old version. I'll also look for any other badly indented lines.
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Compare visible text and attributes of old vs new pages
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+Visible text is identical on all four pages, and no odd indentation is left. The only differences are the planned ones.
+
+**Step 4 done.** Files changed:
+- [index.html](index.html), [about.html](about.html), [projects.html](projects.html), [contact.html](contact.html): removed `id="top"`
+- [about.html](about.html): fixed the indentation of the `<h1>` and the footer `<nav>`, and joined the broken paragraph onto one line
+- [projects.html](projects.html): joined the broken Logic Gates paragraph onto one line
+
+Suggested commit: `Remove unused id="top" and fix HTML indentation`
+
+**Step 5: .gitignore**
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Create .gitignore with three entries and CRLF endings
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+**Step 5 done.** Files changed:
+- New: [.gitignore](.gitignore), containing only `.vscode/`, `Thumbs.db` and `.DS_Store`
+
+Suggested commit: `Add .gitignore for editor and OS files`
+
+**Step 6: README.md.** The website guide goes first, and the game section stays word for word. The old folder tree mixed site and game lines. I'll put the site lines in the new guide and keep the game lines as their own tree inside the game section. The JSON files go in the tree with a neutral one-line mention.
+
+<details><summary>🔧 2 actions</summary>
+
+- Read: `Zumrud278.github.io\README.md`
+- Write: `Zumrud278.github.io\README.md`
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+I'll take out the `*.json` line I added. You didn't ask for it, and I'd only be guessing what those files are. Then I'll check that the game section is unchanged word for word and set the line endings.
+
+<details><summary>🔧 2 actions</summary>
+
+- Edit: `Zumrud278.github.io\README.md`
+- Bash: Check README endings and that every local path exists
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+**Step 6 done.** Every local link, image and script path in the four pages now points to a file that exists. The README uses Windows line endings like the rest.
+
+Files changed:
+- [README.md](README.md): the website guide now comes first. It covers the folder tree, what each CSS and JS file is for and which pages use it, which image belongs to which page, one line each for `LICENSE` and `.nojekyll`, and how to run the site locally. The "Resume game" and "License" sections are unchanged. The game's folder tree stayed in the main tree, so those lines are also unchanged.
+
+Suggested commit: `Rewrite README with a website folder guide first`
+
+## Summary
+
+All the changes you asked for are done. I didn't use git, so there are no commits yet; the six commit messages are above.
+
+**How I checked the site looks the same.** I didn't open it in a browser. Instead:
+- A script compared every CSS selector and setting before and after. The only differences are the planned removals.
+- Visible text on all four pages is identical.
+- No page uses a class whose styles ended up in another page's file.
+- Both JS files parse without errors.
+
+**Two places needed care to keep the look identical:**
+- **"View certificate" button (About page):** I removed three settings from `.certificate-button` (`display: inline-flex`, `align-items` and `gap`). They were always overridden by `.button` before, but after the move they would have taken effect and changed the button. There's a comment about this in [css/about.css](css/about.css).
+- **Projects page on phones:** the mobile width rule for `.projects-page` moved into [css/projects.css](css/projects.css) along with the main rule. Otherwise the main rule would have overridden it on phones.
+
+**Not touched:** the `game/` folder and every `.json` file. All files I created or changed use Windows line endings.
+
+A quick look at each page in Live Server, on desktop and at phone width, would be a good final check before you commit.
+
+---
+
+<a id="turn-117"></a>
+## Turn 117 — 06 December 2026 · Chat C
+
+### 👤 Me — 2026-12-06
+
+> Review the README.md changes on the current `cleanup-structure` branch.
+>
+> Fix only verified issues:
+>
+> 1. Correct any corrupted folder-tree characters and ensure the file uses proper UTF-8 encoding.
+> 2. Verify that all documented folder and file paths actually exist.
+> 3. Verify that the CSS and JavaScript descriptions match the actual HTML imports and script references.
+>
+>
+>
+> IMPORTANT:
+>
+> - Do not rewrite the README unnecessarily.
+> - Do not delete, rename, summarize, or modify any chat-history files.
+> - Do not change application code.
+> - Do not merge branches or push anything.
+> - Show me the exact changes you made and run a final check.
+
+### 🤖 Claude — 2026-12-06
+
+Before fixing anything, I'll check the README's raw bytes. The `Γö£ΓöÇΓöÇ` characters in your diff may come from how the diff was saved rather than from the README itself.
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Check README encoding and tree characters
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+The print failed only because the console can't show those characters. I'll rerun it with escaped output:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Count tree characters and mojibake in README and diff file
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+README.md is fine. It's valid UTF-8 and the tree uses the correct box-drawing characters (`├ ─ └ │`), with zero corrupted sequences. The corruption is only in `readme-diff.txt`, which is a UTF-16 file where all 159 corrupted sequences are. That fits a diff saved through PowerShell, which reads git's UTF-8 output with the wrong code page. Next I'll check every path the README documents, and that the CSS/JS tables match the actual `<link>` and `<script>` tags:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: Verify README paths and CSS/JS usage tables
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+All paths exist, and every CSS and JS file is linked on exactly the pages the README says. One table is left: the Images table, which says which page uses each image. I'll check it against the HTML:
+
+<details><summary>🔧 1 action</summary>
+
+- Bash: List which page uses each site image
+
+</details>
+
+### 🤖 Claude — 2026-12-06
+
+I didn't change any files, because none of the three checks found a problem in README.md.
+
+1. **Encoding and tree characters:** README.md is valid UTF-8 with Windows line endings. The folder tree uses the correct characters (`├`, `─`, `└`, `│`), and the README contains none of the `Γö£ΓöÇΓöÇ` sequences. That garbling exists only in [readme-diff.txt](readme-diff.txt). That file is UTF-16, which is what PowerShell 5.1 writes when you redirect output with `>`. PowerShell also read git's UTF-8 output with the wrong code page, which garbled the characters.
+2. **Paths:** every documented path exists. That's all 25 entries in the folder tree, including `game/src/data/resume.js`, `game/vendor/phaser/` and the `game/CHAT_HISTORY*.md` files, plus all 17 paths in the tables and text.
+3. **CSS and JS descriptions:** each file is linked on exactly the pages the README lists.
+   - `base.css`, `layout.css` and `nav.js` are on all four pages.
+   - `home.css`, `about.css`, `projects.css` and `contact.css` are each on only their own page.
+   - `contact-form.js` is only on `contact.html`.
+   - Each page links base, then layout, then its own file, as the README says.
+   - The Images table also matches which page uses each image.
+
+I didn't touch the chat-history files, the app code or git.
+
+**About `readme-diff.txt`:** it's in the main folder and not ignored, so be careful not to commit it. I left it alone because it's your file. To save a readable diff, have git write the file itself, so PowerShell can't re-encode it:
+
+```powershell
+git diff main --output=readme-diff.txt -- README.md
+```

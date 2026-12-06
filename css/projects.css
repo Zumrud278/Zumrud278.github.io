@@ -25,6 +25,7 @@
   border: var(--border-strong);
   background-color: var(--background);
   box-shadow: var(--hard-shadow);
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 .project-card-header {
@@ -83,10 +84,6 @@
 }
 
 /* Card hover */
-.project-card {
-  transition: transform 180ms ease, box-shadow 180ms ease;
-}
-
 .project-card:hover {
   transform: translateY(-4px);
   box-shadow: 8px 8px 0 var(--black);

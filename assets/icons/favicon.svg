@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Site favicon: a white "Z" in the green, black-bordered box used for the name on the Home page. -->
+  <rect x="9" y="9" width="53" height="53" fill="#111"/>
+  <rect x="3" y="3" width="53" height="53" fill="#4A7C59" stroke="#111" stroke-width="4"/>
+  <path d="M16 15h27v7L25.5 41H43v7H16v-7l17.5-19H16z" fill="#fff"/>
+</svg>
