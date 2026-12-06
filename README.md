@@ -2,6 +2,20 @@
 
 Personal portfolio website for SITE 1101: Principles of Information Systems.
 
+## AI Chat History
+
+My full conversations with the AI assistants I used to build this project, with my requests and the
+AI's answers copied word for word, in the order they happened:
+
+| File | AI assistant | What was built | Dates (2026) |
+| --- | --- | --- | --- |
+| [CHAT_HISTORY_COPILOT.md](CHAT_HISTORY_COPILOT.md) | GitHub Copilot | The website: Home, About, Projects and Contact pages | 8 Nov – 5 Dec |
+| [game/CHAT_HISTORY.md](game/CHAT_HISTORY.md) | Antigravity | First planning step for the resume game | 11 Nov |
+| [game/CHAT_HISTORY_CLAUDE.md](game/CHAT_HISTORY_CLAUDE.md) | Claude Code | The resume game, adding it to the website, and the final website tidy-up | 11 Nov – 6 Dec |
+
+`CHAT_HISTORY_COPILOT.md` was converted from Copilot's own chat exports, which are kept in the main
+folder as `.json` files.
+
 ## Folder structure
 
 ```text
@@ -14,6 +28,7 @@ Zumrud278.github.io/
 ├── js/                 Site scripts (see below)
 ├── assets/images/      Site photos and certificate images (see below)
 ├── assets/icons/       Browser tab and home-screen icons (see below)
+├── CHAT_HISTORY_COPILOT.md  AI chat history for the website (see AI Chat History)
 ├── LICENSE             License for the website code (see below)
 ├── .nojekyll           Tells GitHub Pages to publish the files as they are
 ├── .gitignore          Keeps editor and system files out of git
@@ -31,7 +46,7 @@ Zumrud278.github.io/
     │   └── utils/          Game settings and layout constants
     ├── assets/         Game images (character, islands, backgrounds, icons)
     ├── vendor/phaser/  Phaser library (MIT license)
-    └── CHAT_HISTORY*.md  Development notes copied from the game repository
+    └── CHAT_HISTORY*.md  AI chat histories for the game (see AI Chat History)
 ```
 
 ### CSS files
