@@ -1,23 +1,38 @@
 /* Base styles for every page: colors, fonts, reset, and the shared .button. */
-/* Fonts */
+
+/* ---------- Fonts ---------- */
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
-/* Theme */
+/* ---------- Theme ---------- */
 :root {
+  /* Colors */
   --background: #F4F1E6;
   --black: #111;
+  --white: #fff;
   --green: #4A7C59;
   --yellow: #F5D547;
   --mint: #CDE8C2;
   --lilac: #D9CCF5;
   --pink: #F6C7C0;
+
+  /* Fonts */
   --font-heading: 'Archivo', sans-serif;
+  --font-body: 'Inter', sans-serif;
   --font-small: 'Space Mono', monospace;
+
+  /* Borders, shadows and focus ring */
   --border-strong: 3px solid var(--black);
   --hard-shadow: 6px 6px 0 var(--black);
+  --hard-shadow-small: 4px 4px 0 var(--black);
+  --hard-shadow-lifted: 8px 8px 0 var(--black);
+  --hard-shadow-pressed: 2px 2px 0 var(--black);
+  --focus-ring: 3px solid var(--green);
+
+  /* Page width */
+  --page-max-width: 1280px;
 }
 
-/* Reset */
+/* ---------- Reset ---------- */
 *,
 *::before,
 *::after {
@@ -35,11 +50,11 @@ p {
   margin: 0;
 }
 
-/* Typography */
+/* ---------- Typography ---------- */
 body {
   background-color: var(--background);
   color: var(--black);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -60,13 +75,13 @@ small {
   font-size: 0.8em;
 }
 
-/* Shared button */
+/* ---------- Shared button ---------- */
 .button {
   display: inline-block;
   padding: 0.85rem 1.35rem;
   border: var(--border-strong);
   background-color: var(--green);
-  box-shadow: 4px 4px 0 var(--black);
+  box-shadow: var(--hard-shadow-small);
   color: var(--background);
   font-family: var(--font-small);
   font-size: 0.875rem;
@@ -79,6 +94,6 @@ small {
 .button:focus-visible {
   transform: translate(2px, 2px);
   background-color: var(--yellow);
-  box-shadow: 2px 2px 0 var(--black);
+  box-shadow: var(--hard-shadow-pressed);
   color: var(--black);
 }

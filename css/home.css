@@ -1,26 +1,19 @@
 /* Home page (index.html): intro, welcome title, buttons, and profile photo. */
-#home {
+
+/* ---------- Page layout: intro on the left, photo on the right ---------- */
+.home-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 30vw);
   align-items: center;
   gap: clamp(2rem, 7vw, 6.5rem);
-  width: min(1280px, calc(100% - 2.5rem));
+  width: min(var(--page-max-width), calc(100% - 2.5rem));
   margin-inline: auto;
   padding-block: clamp(2.5rem, 5vw, 4.5rem);
 }
 
+/* ---------- Intro ---------- */
 .intro {
   max-width: 720px;
-}
-
-.profile-photo {
-  display: block;
-  width: 90%;
-  margin-inline: auto;
-  aspect-ratio: 1;
-  border: var(--border-strong);
-  box-shadow: var(--hard-shadow);
-  object-fit: cover;
 }
 
 .welcome-title {
@@ -32,14 +25,15 @@
   line-height: 0.98;
 }
 
+/* The name in the title, shown as a green block */
 .welcome-name {
   display: inline-block;
   margin-block: 0.12em;
   padding: 0.05em 0.18em 0.1em;
   border: var(--border-strong);
   background-color: var(--green);
-  color: #fff;
   box-shadow: var(--hard-shadow);
+  color: var(--white);
 }
 
 .intro p {
@@ -47,6 +41,7 @@
   font-size: 1.2rem;
 }
 
+/* ---------- Buttons ---------- */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -59,25 +54,33 @@
   color: var(--black);
 }
 
-.home-projects-button:hover,
-.home-projects-button:focus-visible {
-  background-color: var(--mint);
-  color: var(--black);
-}
-
 .home-about-button {
-  background-color: #fff;
+  background-color: var(--white);
   color: var(--black);
 }
 
+.home-projects-button:hover,
+.home-projects-button:focus-visible,
 .home-about-button:hover,
 .home-about-button:focus-visible {
   background-color: var(--mint);
   color: var(--black);
 }
 
+/* ---------- Profile photo ---------- */
+.profile-photo {
+  display: block;
+  width: 90%;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  border: var(--border-strong);
+  box-shadow: var(--hard-shadow);
+  object-fit: cover;
+}
+
+/* ---------- Phones: photo on top, intro below ---------- */
 @media (max-width: 650px) {
-  #home {
+  .home-page {
     grid-template-columns: 1fr;
     gap: 1.75rem;
     align-content: center;
@@ -91,7 +94,7 @@
     justify-self: center;
   }
 
-  #home .intro {
+  .home-page .intro {
     grid-column: 1;
     grid-row: 2;
   }

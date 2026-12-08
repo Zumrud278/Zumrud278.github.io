@@ -1,4 +1,3 @@
-import Phaser from 'phaser';
 
 export class MobileControls {
   constructor(scene, player) {

@@ -1,3 +1,8 @@
 .vscode/
 Thumbs.db
 .DS_Store
+*.code-workspace
+
+# Game tools (npm install / npm run build in game/)
+node_modules/
+dist/

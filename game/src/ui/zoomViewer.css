@@ -1,0 +1,87 @@
+/* ── Zoom viewer (full screen, over everything): the picture, a zoom bar,
+      a close button and a short hint ── */
+.rp-zv {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 4, 26, 0.86);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  touch-action: none;
+  font-family: Georgia, serif;
+}
+.rp-zv[hidden] { display: none; }
+.rp-zv.rp-zv-visible { opacity: 1; }
+.rp-zv-stage {
+  position: absolute;
+  inset: 0 0 64px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.rp-zv-img {
+  max-width: min(92vw, 1200px);
+  max-height: calc(100vh - 120px);
+  border-radius: 8px;
+  border: 2px solid rgba(255, 215, 106, 0.85);
+  box-shadow: 0 0 24px rgba(255, 215, 106, 0.35), 0 12px 40px rgba(0, 0, 0, 0.6);
+  transform-origin: center center;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.rp-zv-zoomed .rp-zv-img { cursor: grab; }
+.rp-zv-zoomed .rp-zv-img:active { cursor: grabbing; }
+.rp-zv-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 17px;
+  color: #fff4da;
+  background: #2a1650;
+  border: 2px solid #e3b44a;
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.45);
+  cursor: pointer;
+}
+.rp-zv-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(28, 18, 54, 0.92);
+  border: 1.5px solid rgba(255, 215, 106, 0.8);
+  box-shadow: 0 0 12px rgba(255, 215, 106, 0.3);
+}
+.rp-zv-bar button {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 700 18px/1 Georgia, serif;
+  color: #fff4da;
+  background: #3a2270;
+  border: 1px solid rgba(255, 215, 106, 0.6);
+  cursor: pointer;
+}
+.rp-zv-bar button:hover, .rp-zv-close:hover { background: #4b2c8c; }
+.rp-zv-bar .rp-zv-reset { font-size: 12px; }
+.rp-zv-pct { min-width: 46px; text-align: center; color: #ffd76a; font-weight: 700; font-size: 13px; }
+.rp-zv-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: #c9b6e4;
+}

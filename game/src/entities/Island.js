@@ -1,4 +1,3 @@
-import Phaser from 'phaser';
 import { FONT_FAMILY, VIEW_ZOOM } from '../utils/constants.js';
 import { POLISH_PAD } from '../utils/textureQuality.js';
 

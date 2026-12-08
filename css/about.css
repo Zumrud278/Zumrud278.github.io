@@ -1,4 +1,6 @@
 /* About page (about.html): page width, colored tiles, certificates, and achievement button. */
+
+/* ---------- Page layout ---------- */
 .about-page {
   width: 100%;
   padding-bottom: 2.5rem;
@@ -16,12 +18,14 @@
   font-weight: 800;
 }
 
+/* Two columns of tiles */
 .about-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
+/* ---------- Tiles: shared look ---------- */
 .about-tile {
   display: grid;
   align-content: start;
@@ -34,6 +38,12 @@
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
+.about-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--hard-shadow-lifted);
+}
+
+/* Small "01 / HOW I LIVE" label at the top of each tile */
 .about-tile-label {
   font-family: var(--font-small);
   font-size: 0.7rem;
@@ -46,27 +56,60 @@
 }
 
 .about-tile p {
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.about-tile > p:not(.about-tile-meta) {
   font-size: 1rem;
   font-weight: 600;
 }
 
-.about-tile-green {
+/* Organizer and date line under a tile heading */
+.about-tile .about-tile-meta {
+  margin-top: -0.5rem;
+  font-family: var(--font-small);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+/* ---------- Tiles: colors ---------- */
+/* The four short tiles in the first two rows share a height. */
+.about-tile-green,
+.about-tile-yellow,
+.about-tile-mint,
+.about-tile-pink {
   min-height: 10rem;
+}
+
+.about-tile-green {
   background-color: var(--green);
-  color: #fff;
+  color: var(--white);
 }
 
 .about-tile-yellow {
-  min-height: 10rem;
   justify-items: start;
   background-color: var(--yellow);
 }
 
+.about-tile-mint {
+  background-color: var(--mint);
+}
+
+.about-tile-pink {
+  background-color: var(--pink);
+}
+
+.about-tile-lilac {
+  background-color: var(--lilac);
+}
+
+.about-tile-white {
+  background-color: var(--white);
+}
+
+/* Experience tile: mint, full width */
+.about-tile-transport {
+  grid-column: 1 / -1;
+  background-color: var(--mint);
+}
+
+/* ---------- Interest tile: big ∑ symbol beside the text ---------- */
 .about-tile-row {
   display: flex;
   align-items: center;
@@ -79,42 +122,13 @@
   line-height: 1;
 }
 
-.about-tile-row p {
+.about-tile .about-tile-row p {
   font-size: clamp(0.9rem, 1.3vw, 1.05rem);
   font-weight: 700;
   line-height: 1.35;
 }
 
-.about-tile-mint {
-  min-height: 10rem;
-  background-color: var(--mint);
-}
-
-.about-tile-pink {
-  min-height: 10rem;
-  background-color: var(--pink);
-}
-
-.about-tile-lilac {
-  background-color: var(--lilac);
-}
-
-.about-tile-white {
-  background-color: #fff;
-}
-
-.about-tile-transport {
-  grid-column: 1 / -1;
-  background-color: var(--mint);
-}
-
-.about-tile-meta {
-  margin-top: -0.5rem;
-  font-family: var(--font-small);
-  font-size: 0.8rem !important;
-  font-weight: 400 !important;
-}
-
+/* ---------- Certificates tile ---------- */
 .certificate-list {
   display: grid;
   gap: 0.5rem;
@@ -150,7 +164,8 @@
   color: var(--green);
 }
 
-/* Keeps the display of the shared .button (inline-block), as before the CSS split. */
+/* ---------- Achievement tile: "View certificate" button ---------- */
+/* The button is only as wide as its text, not the full tile. */
 .certificate-button {
   width: fit-content;
 }
@@ -160,20 +175,15 @@
   height: 1rem;
 }
 
-/* Tile hover */
-.about-tile:hover {
-  transform: translateY(-4px);
-  box-shadow: 8px 8px 0 var(--black);
-}
-
+/* ---------- Phones: one column ---------- */
 @media (max-width: 650px) {
+  .about-page {
+    padding-bottom: 2rem;
+  }
+
   .about-content {
     width: calc(100% - 2rem);
     margin-top: 1rem;
-  }
-
-  .about-page {
-    padding-bottom: 2rem;
   }
 
   .about-grid {
@@ -185,6 +195,7 @@
   }
 }
 
+/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .about-tile {
     transition: none;

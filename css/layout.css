@@ -1,14 +1,13 @@
-/* Layout for every page: page structure, header and navigation, footer, and page width. */
+/* Layout for every page: page structure, header and navigation, footer, and page width.
+   Sections: Page structure / Header / Site name / Navigation links / Repository icon /
+   Game quick link / Menu toggle / Footer / Phones / Reduced motion */
+
+/* ---------- Page structure ---------- */
+/* The footer stays at the bottom of the window on short pages. */
 body {
   display: flex;
   min-height: 100vh;
   flex-direction: column;
-}
-
-.site-header {
-  position: relative;
-  z-index: 2;
-  padding: 0.75rem 1.25rem 0;
 }
 
 main {
@@ -16,38 +15,28 @@ main {
   min-height: 0;
 }
 
-/* Page width */
 .page-content {
-  width: min(1280px, calc(100% - 2.5rem));
+  width: min(var(--page-max-width), calc(100% - 2.5rem));
   margin-inline: auto;
   padding-block: 2.5rem;
 }
 
-/* Navigation */
+/* ---------- Header ---------- */
+.site-header {
+  position: relative;
+  z-index: 2;
+  padding: 0.75rem 1.25rem 0;
+}
+
 .site-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  width: min(1280px, 100%);
+  width: min(var(--page-max-width), 100%);
   max-width: 100%;
   min-height: 3.75rem;
   margin-inline: auto;
-}
-
-.site-name,
-.nav-links a {
-  color: var(--black);
-  text-decoration: none;
-}
-
-.site-name {
-  flex: 0 0 auto;
-  font-family: var(--font-heading);
-  font-size: clamp(1.3rem, 1.6vw, 1.5rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
 }
 
 .nav-menu {
@@ -56,6 +45,24 @@ main {
   gap: 0.65rem;
 }
 
+/* ---------- Site name ---------- */
+.site-name {
+  flex: 0 0 auto;
+  color: var(--black);
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 1.6vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-name:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------- Navigation links ---------- */
 .nav-links {
   display: flex;
   align-items: center;
@@ -70,12 +77,19 @@ main {
   padding: 0.55rem 0.8rem;
   border: var(--border-strong);
   background-color: var(--background);
-  box-shadow: 4px 4px 0 var(--black);
+  box-shadow: var(--hard-shadow-small);
   color: var(--black);
   font-family: var(--font-small);
   font-weight: 500;
+  text-decoration: none;
   white-space: nowrap;
   transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible {
+  transform: translate(2px, 2px);
+  box-shadow: var(--hard-shadow-pressed);
 }
 
 .nav-links a:hover:not([aria-current="page"]),
@@ -84,28 +98,18 @@ main {
   color: var(--black);
 }
 
+.nav-links a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* The link to the page you are on */
 .nav-links a[aria-current="page"] {
   background-color: var(--yellow);
   color: var(--black);
 }
 
-.nav-links a:hover,
-.nav-links a:focus-visible,
-.nav-repository:hover,
-.nav-repository:focus-visible,
-.menu-toggle:hover,
-.menu-toggle:focus-visible {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--black);
-}
-
-.nav-links a:focus-visible,
-.nav-repository:focus-visible,
-.site-name:focus-visible {
-  outline: 3px solid var(--green);
-  outline-offset: 3px;
-}
-
+/* ---------- Repository icon ---------- */
 .nav-repository {
   display: inline-flex;
   width: 2.5rem;
@@ -115,14 +119,25 @@ main {
   justify-content: center;
   border: var(--border-strong);
   background-color: var(--background);
-  box-shadow: 4px 4px 0 var(--black);
+  box-shadow: var(--hard-shadow-small);
   color: var(--black);
   transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.nav-repository:hover,
+.nav-repository:focus-visible {
+  transform: translate(2px, 2px);
+  box-shadow: var(--hard-shadow-pressed);
 }
 
 .nav-repository:hover {
   background-color: var(--mint);
   color: var(--black);
+}
+
+.nav-repository:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .nav-repository svg {
@@ -132,23 +147,8 @@ main {
   overflow: visible;
 }
 
-.menu-toggle {
-  display: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 5px;
-  padding: 0.5rem;
-  border: var(--border-strong);
-  background: var(--yellow);
-  box-shadow: 3px 3px 0 var(--black);
-  cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
-}
-
-/* Game button beside the menu toggle, shown only when the menu is collapsed (phones) */
+/* ---------- Game quick link ---------- */
+/* Game button beside the menu toggle, shown only when the menu is collapsed (phones). */
 .nav-game-quick {
   display: none;
   margin-left: auto;
@@ -167,15 +167,38 @@ main {
 
 .nav-game-quick:hover,
 .nav-game-quick:focus-visible {
-  background-color: var(--mint);
-  color: var(--black);
   transform: translate(2px, 2px);
+  background-color: var(--mint);
   box-shadow: 1px 1px 0 var(--black);
+  color: var(--black);
 }
 
 .nav-game-quick:focus-visible {
-  outline: 3px solid var(--green);
+  outline: var(--focus-ring);
   outline-offset: 3px;
+}
+
+/* ---------- Menu toggle (three-line button, phones only) ---------- */
+.menu-toggle {
+  display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0.5rem;
+  border: var(--border-strong);
+  background: var(--yellow);
+  box-shadow: 3px 3px 0 var(--black);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.menu-toggle:hover,
+.menu-toggle:focus-visible {
+  transform: translate(2px, 2px);
+  box-shadow: var(--hard-shadow-pressed);
 }
 
 .menu-toggle span {
@@ -184,19 +207,19 @@ main {
   background-color: var(--black);
 }
 
-/* Footer */
+/* ---------- Footer ---------- */
 .site-footer {
   width: 100%;
   padding-block: 0.75rem;
+  border-block: var(--border-strong);
   background-color: var(--green);
   color: var(--background);
   font-size: 0.875rem;
-  border-block: var(--border-strong);
 }
 
 .footer-inner {
   display: flex;
-  width: min(1280px, calc(100% - 2.5rem));
+  width: min(var(--page-max-width), calc(100% - 2.5rem));
   min-height: 2.75rem;
   align-items: center;
   justify-content: space-between;
@@ -228,15 +251,6 @@ main {
   text-decoration: none;
 }
 
-.footer-nav a:hover,
-.footer-nav a:focus-visible,
-.footer-icon-link:hover,
-.footer-icon-link:focus-visible {
-  color: #d7e4d7;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 .footer-social {
   display: flex;
   flex: 0 0 auto;
@@ -256,32 +270,27 @@ main {
   overflow: visible;
 }
 
-@media (max-width: 650px) {
-  .site-header {
-    padding: 0.75rem 1rem 0;
-  }
+/* Light green that stays readable on the green footer */
+.footer-nav a:hover,
+.footer-nav a:focus-visible,
+.footer-icon-link:hover,
+.footer-icon-link:focus-visible {
+  color: #d7e4d7;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 
+/* ---------- Phones ---------- */
+@media (max-width: 650px) {
+  /* Page structure */
   .page-content {
     width: calc(100% - 2rem);
     padding-block: 2rem;
   }
 
-  .site-footer {
-    text-align: center;
-  }
-
-  .footer-inner {
-    width: calc(100% - 2rem);
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .footer-nav {
-    gap: 0.25rem 1rem;
-  }
-
-  .site-name {
-    font-size: 1.2rem;
+  /* Header */
+  .site-header {
+    padding: 0.75rem 1rem 0;
   }
 
   .site-nav {
@@ -291,6 +300,11 @@ main {
     gap: 0;
   }
 
+  .site-name {
+    font-size: 1.2rem;
+  }
+
+  /* With JavaScript the links fold into a menu; without it they stay visible. */
   .js-enabled .menu-toggle {
     display: flex;
   }
@@ -331,8 +345,24 @@ main {
   .nav-repository {
     align-self: flex-start;
   }
+
+  /* Footer */
+  .site-footer {
+    text-align: center;
+  }
+
+  .footer-inner {
+    width: calc(100% - 2rem);
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .footer-nav {
+    gap: 0.25rem 1rem;
+  }
 }
 
+/* Very narrow phones */
 @media (max-width: 360px) {
   .site-name {
     font-size: 1.05rem;
@@ -345,6 +375,7 @@ main {
   }
 }
 
+/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .nav-links a,
   .nav-repository,

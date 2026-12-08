@@ -2,20 +2,6 @@
 
 Personal portfolio website for SITE 1101: Principles of Information Systems.
 
-## AI Chat History
-
-My full conversations with the AI assistants I used to build this project, with my requests and the
-AI's answers copied word for word, in the order they happened:
-
-| File | AI assistant | What was built | Dates (2026) |
-| --- | --- | --- | --- |
-| [CHAT_HISTORY_COPILOT.md](CHAT_HISTORY_COPILOT.md) | GitHub Copilot | The website: Home, About, Projects and Contact pages | 8 Nov – 5 Dec |
-| [game/CHAT_HISTORY.md](game/CHAT_HISTORY.md) | Antigravity | First planning step for the resume game | 11 Nov |
-| [game/CHAT_HISTORY_CLAUDE.md](game/CHAT_HISTORY_CLAUDE.md) | Claude Code | The resume game, adding it to the website, and the final website tidy-up | 11 Nov – 6 Dec |
-
-`CHAT_HISTORY_COPILOT.md` was converted from Copilot's own chat exports, which are kept in the main
-folder as `.json` files.
-
 ## Folder structure
 
 ```text
@@ -28,12 +14,12 @@ Zumrud278.github.io/
 ├── js/                 Site scripts (see below)
 ├── assets/images/      Site photos and certificate images (see below)
 ├── assets/icons/       Browser tab and home-screen icons (see below)
-├── CHAT_HISTORY_COPILOT.md  AI chat history for the website (see AI Chat History)
 ├── LICENSE             License for the website code (see below)
 ├── .nojekyll           Tells GitHub Pages to publish the files as they are
-├── .gitignore          Keeps editor and system files out of git
-└── game/               The resume game (added with git subtree)
+├── .gitignore          Keeps editor files, system files and npm folders out of git
+└── game/               The resume game
     ├── index.html      Game page (main file)
+    ├── README.md       Short guide to the game's code
     ├── src/            Game code
     │   ├── main.js         Starts the game
     │   ├── config/         Phaser game settings
@@ -41,12 +27,12 @@ Zumrud278.github.io/
     │   ├── entities/       Player, islands, bridges, balloons, stars
     │   ├── effects/        Background, decorations, final island
     │   ├── art/            Background art drawn in code
-    │   ├── ui/             Info cards, HUD, ending card and their CSS
+    │   ├── ui/             HUD, info cards, picture zoom viewer, ending card, and their CSS
     │   ├── data/resume.js  The resume content shown in the game
     │   └── utils/          Game settings and layout constants
     ├── assets/         Game images (character, islands, backgrounds, icons)
     ├── vendor/phaser/  Phaser library (MIT license)
-    └── CHAT_HISTORY*.md  AI chat histories for the game (see AI Chat History)
+    └── package.json, vite.config.js  Optional tools to update Phaser (not needed to play)
 ```
 
 ### CSS files
@@ -135,13 +121,8 @@ a local web server (for example the Live Server extension in VS Code) and open
 `game/index.html`. Opening the file directly (`file://`) does not work, because
 browsers block JavaScript modules there.
 
-The game is developed in its own repository (`game--for-resume`) and was added
-here with `git subtree` under `game/`. To bring in later changes from that
-repository:
-
-```bash
-git subtree pull --prefix=game <game-repository-url> main
-```
+The game was started in its own repository (`game--for-resume`) and now lives
+here as ordinary files in `game/`, so it is changed directly in this repository.
 
 ## License
 

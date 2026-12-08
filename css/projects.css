@@ -1,4 +1,6 @@
 /* Projects page (projects.html): page width, title, and project cards. */
+
+/* ---------- Page layout ---------- */
 .projects-page {
   width: min(1080px, calc(100% - 2.5rem));
   padding-block: 2rem;
@@ -10,6 +12,7 @@
   font-weight: 800;
 }
 
+/* Two columns of cards */
 .project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -17,6 +20,7 @@
   gap: 1.25rem;
 }
 
+/* ---------- Project card ---------- */
 .project-card {
   display: flex;
   min-width: 0;
@@ -28,6 +32,12 @@
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--hard-shadow-lifted);
+}
+
+/* Colored title bar */
 .project-card-header {
   display: flex;
   min-height: 4.5rem;
@@ -37,9 +47,14 @@
   border-bottom: var(--border-strong);
 }
 
+.project-card-header h2 {
+  margin: 0;
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+}
+
 .project-card-header-green {
   background-color: var(--green);
-  color: #fff;
+  color: var(--white);
 }
 
 .project-card-header-yellow {
@@ -50,11 +65,7 @@
   background-color: var(--lilac);
 }
 
-.project-card-header h2 {
-  margin: 0;
-  font-size: clamp(1rem, 1.8vw, 1.35rem);
-}
-
+/* Photo */
 .project-card img {
   display: block;
   width: 100%;
@@ -63,6 +74,7 @@
   object-position: center;
 }
 
+/* Text and "Watch video" button; the button sits at the bottom of the card. */
 .project-card-content {
   display: flex;
   flex: 1;
@@ -83,12 +95,7 @@
   color: var(--black);
 }
 
-/* Card hover */
-.project-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 8px 8px 0 var(--black);
-}
-
+/* ---------- Phones: one column ---------- */
 @media (max-width: 650px) {
   .projects-page {
     width: calc(100% - 2rem);
@@ -100,6 +107,7 @@
   }
 }
 
+/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .project-card {
     transition: none;

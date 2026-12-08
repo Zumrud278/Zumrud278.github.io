@@ -19,10 +19,10 @@ const FOOT_SINK = 5;
 // Pose images are pre-scaled at boot to their in-game size (see BootScene):
 // the float pose by BALLOON.floatScale, every other pose by PLAYER_SCALE
 // (× VIEW_ZOOM: drawn at the zoomed resolution, shown at scale 1/VIEW_ZOOM)
-export const texScale = (key) => (key === 'float' ? BALLOON.floatScale : PLAYER_SCALE) * VIEW_ZOOM;
+const texScale = (key) => (key === 'float' ? BALLOON.floatScale : PLAYER_SCALE) * VIEW_ZOOM;
 export const PLAYER_SPRITE_SCALE = 1 / VIEW_ZOOM;
 
-export const POSE_ANCHOR_X = {
+const POSE_ANCHOR_X = {
   idle: 0.645,
   idle_blink: 0.645,
   run_1: 0.601,

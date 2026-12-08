@@ -23,7 +23,7 @@ import { decorateNode } from '../effects/NodeDecor.js';
 import { drawBackground } from '../art/RuneArt.js';
 
 // Index used for the rainbow island in island-changed events
-export const DESTINATION_INDEX = ISLANDS.length;
+const DESTINATION_INDEX = ISLANDS.length;
 // Camera: her feet sit this share of the view height below the screen centre
 // (≈92 world px on a 1280×720 screen; lower on tall phone screens), leaving
 // the top for the node cards. The vertical deadzone is tall in the air

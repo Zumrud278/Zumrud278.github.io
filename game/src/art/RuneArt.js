@@ -15,7 +15,7 @@ import { GAME_WIDTH, GAME_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT, VIEW_ZOOM } from '.
  * Art is drawn at VIEW_ZOOM resolution and shown at 1 / VIEW_ZOOM (crisp).
  */
 
-export const RUNE_PALETTE = {
+const RUNE_PALETTE = {
   sky: ['#231347', '#4a2778'],
   star: '#f5c451',
   rock: ['#28183d', '#3a2554', '#4b2f6c', '#5b3c7a', '#7d55ad'],   // dark → light facets (slate → amethyst)
@@ -31,7 +31,7 @@ export const RUNE_PALETTE = {
 // ── Small helpers ──────────────────────────────────────────────────────────
 
 /** Seeded random numbers in [0, 1) (mulberry32); seed may be a string. */
-export function seededRandom(seed) {
+function seededRandom(seed) {
   let a = 0;
   const s = String(seed);
   for (let i = 0; i < s.length; i++) a = Math.imul(a ^ s.charCodeAt(i), 2654435761) >>> 0;
@@ -54,7 +54,7 @@ export function seededRandom(seed) {
 // ── Background pieces ──────────────────────────────────────────────────────
 
 /** A big, soft, glowing mushroom silhouette (blurred). */
-export function paintGiantMushroom(ctx, { x, baseY, h, capW, blur = 5, seed = 1 }) {
+function paintGiantMushroom(ctx, { x, baseY, h, capW, blur = 5, seed = 1 }) {
   const R = seededRandom(`shroom-${seed}`);
   const capH = capW * 0.42, capY = baseY - h;
   const lean = (R() - 0.5) * capW * 0.25;
