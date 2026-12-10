@@ -260,6 +260,23 @@
 @media (max-width: 960px) {
   .rp-overlay.rp-compact { top: 118px; }
 }
+/* Short screens (phones turned sideways): the card sits in the top strip, right of the
+   level badge, scaled down and ending above her head. On these screens the camera keeps
+   her head at about 52% of the screen height (CAM_FEET_FRAC_SHORT in GameScene.js),
+   so the card never covers her or the on-screen controls */
+@media (max-height: 500px) {
+  .rp-overlay.rp-compact {
+    top: 6px;
+    left: calc(50% + 90px);
+    width: min(440px, calc(100vw - 220px));
+  }
+  /* .rp-overlay.rp-compact: wins over the per-card max-heights further down */
+  .rp-overlay.rp-compact .rp-panel {
+    zoom: 0.75;
+    max-height: calc((51vh - 14px) / 0.75);
+  }
+  .rp-compact .rp-hint { display: none; }
+}
 
 /* ── Twilight look, shared by every node card (Education, Skills, Projects,
       Achievement): frosted twilight glass, glowing lavender-gold border,
@@ -411,22 +428,9 @@
   filter: blur(1px);
 }
 
-/* footer keycaps */
+/* footer hint */
 .rp-twilight .rp-footer { justify-content: center; padding: 3px 12px 7px; }
 .rp-twilight .rp-hint { color: var(--rp-muted); font-size: 0.82em; }
-.rp-key {
-  display: inline-block;
-  min-width: 18px;
-  margin: 0 2px;
-  padding: 0 6px 1px;
-  border-radius: 6px;
-  font: 700 0.92em/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #fff;
-  text-align: center;
-  background: linear-gradient(180deg, rgba(120, 82, 190, 0.9), rgba(70, 40, 128, 0.95));
-  border: 1px solid rgba(255, 215, 106, 0.7);
-  box-shadow: 0 2px 0 rgba(20, 8, 44, 0.9), 0 0 8px rgba(255, 215, 106, 0.25);
-}
 
 /* small screens: narrower name column and tier labels */
 @media (max-width: 480px) {

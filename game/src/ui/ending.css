@@ -169,20 +169,6 @@ a.end-link.end-website:hover { background: linear-gradient(90deg, rgba(255, 215,
 }
 .end-copy:hover { background: rgba(255, 255, 255, 0.16); }
 
-.end-link.end-placeholder {
-  border-style: dashed;
-  background: transparent;
-  color: var(--end-muted);
-  font-style: italic;
-}
-.end-tag {
-  margin-left: 6px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: rgba(231, 184, 255, 0.2);
-  font-size: 0.75em;
-  font-style: normal;
-}
 
 /* Actions */
 .end-actions { display: flex; gap: 10px; margin-top: 16px; }

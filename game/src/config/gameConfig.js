@@ -26,5 +26,9 @@ export const GAME_CONFIG = {
     mode: Phaser.Scale.EXPAND,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
+  // Up to 3 fingers at once on touch screens (e.g. hold an arrow and press JUMP)
+  input: {
+    activePointers: 3,
+  },
   backgroundColor: '#1E0F3C',
 };

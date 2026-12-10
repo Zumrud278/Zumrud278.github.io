@@ -10,8 +10,14 @@ html, body {
 #game-container {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;   /* phones: the visible height, without the browser bars */
+  /* No text selection or long-press menu while tapping the game */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
-canvas { display: block; }
+/* Taps and swipes on the game are controls, not page scrolling or zooming */
+canvas { display: block; touch-action: none; }
 /* Link back to the portfolio website (game/ lives inside it). Sits under
    the game's info cards (z-index 9–10), so an open card covers it. */
 .game-home-link {
@@ -34,6 +40,45 @@ canvas { display: block; }
   outline: none;
   box-shadow: 0 0 14px rgba(255, 215, 106, 0.7);
 }
-@media (max-width: 500px) {
+@media (max-width: 500px), (max-height: 500px) {
   .game-home-link { top: 10px; right: 8px; padding: 5px 9px; font-size: 11px; border-width: 1.5px; }
+}
+
+/* Phone held upright: the game is a wide landscape world, so ask to turn the phone */
+.rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;   /* above the game, its cards and the zoom viewer */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: linear-gradient(180deg, #1E0F3C 0%, #4B2A85 55%, #B979C9 100%);
+  color: #FFF4DA;
+  font: 600 20px/1.4 Georgia, 'Times New Roman', serif;
+  text-align: center;
+}
+.rotate-hint-phone {
+  width: 46px;
+  height: 78px;
+  border: 4px solid #E8C26A;
+  border-radius: 10px;
+  animation: rotate-hint-turn 2.4s ease-in-out infinite;
+}
+.rotate-hint .game-home-link {
+  position: static;
+  margin-top: 8px;
+}
+@keyframes rotate-hint-turn {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-hint { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-hint-phone { animation: none; transform: rotate(-90deg); }
 }

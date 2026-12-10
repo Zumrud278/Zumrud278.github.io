@@ -6,6 +6,9 @@ import { EndingPanel } from '../ui/EndingPanel.js';
 import { ISLANDS } from '../utils/constants.js';
 import { RESUME_SECTIONS } from '../data/resume.js';
 
+// On touch screens, one HUD unit is shown at least this many CSS pixels wide
+const MIN_TOUCH_UI_SCALE = 0.8;
+
 export class UIScene extends Phaser.Scene {
   constructor() {
     super({ key: 'UI' });
@@ -14,20 +17,17 @@ export class UIScene extends Phaser.Scene {
   create() {
     const gameScene = this.scene.get('Game');
 
-    this.hud = new HUD(this);
-
-    // Window resized (the view fills the whole browser): re-anchor the HUD
-    const onResize = (gameSize) => {
-      this.hud.layout(gameSize.width, gameSize.height);
-      this.mobileControls?.dpad?.setPosition(110, gameSize.height - 80);
-      this.mobileControls?.jumpBtn?.setPosition(gameSize.width - 90, gameSize.height - 70);
-    };
-    this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
-
-    // Touch devices get on-screen controls (read by GameScene.update)
-    if (this.sys.game.device.input.touch) {
-      this.mobileControls = new MobileControls(this, gameScene.player);
+    // Touch screens get on-screen controls (read by GameScene.update) and phone-sized HUD text
+    this.isTouch = this.sys.game.device.input.touch;
+    this.hud = new HUD(this, { touch: this.isTouch });
+    if (this.isTouch) {
+      this.mobileControls = new MobileControls(this);
     }
+
+    // Window resized or phone turned (the view fills the whole browser): re-anchor the HUD
+    const onResize = () => this.applyLayout();
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
+    this.applyLayout();
 
     // Resume information panel (HTML overlay)
     this.panel = new InfoPanel();
@@ -110,5 +110,21 @@ export class UIScene extends Phaser.Scene {
       this.panel.destroy();
       this.ending.destroy();
     });
+  }
+
+  // Sizes the HUD layer for the screen. The game is designed at 1280 × 720, so on a phone
+  // everything drawn on the canvas shrinks to about half size. On touch screens the UI
+  // camera zooms in until the HUD is readable again (zoom is anchored at the top-left).
+  applyLayout() {
+    const { width, height } = this.scale.gameSize;
+    const canvasCssWidth = this.game.canvas.getBoundingClientRect().width || width;
+    const cssPerUnit = canvasCssWidth / width;
+    const zoom = this.isTouch ? Phaser.Math.Clamp(MIN_TOUCH_UI_SCALE / cssPerUnit, 1, 2) : 1;
+
+    this.cameras.main.setOrigin(0, 0).setZoom(zoom);
+    const viewWidth = width / zoom;
+    const viewHeight = height / zoom;
+    this.hud.layout(viewWidth, viewHeight);
+    this.mobileControls?.layout(viewWidth, viewHeight, cssPerUnit * zoom);
   }
 }

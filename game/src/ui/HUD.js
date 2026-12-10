@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { FONT_FAMILY, ISLANDS, DESTINATION } from '../utils/constants.js';
 
 const CONTROLS_TEXT = '←  →  or  A  D   Move        ↑  /  W  /  Space   Jump';
+const TOUCH_CONTROLS_TEXT = 'Swipe  ← →  to move    ·    ↑  to jump';
 
 const MARGIN = 20;
 
@@ -15,8 +16,7 @@ const BADGE_H = 32, BADGE_ORN = 34;  // star counter
 // Pixel patterns (# = colour A, + = colour B)
 const SPARK5 = ['..#..', '..#..', '##+##', '..#..', '..#..'];              // 4-point sparkle
 const SPARK3 = ['.#.', '#+#', '.#.'];
-const MOON7 = ['..##.', '.#+..', '#+...', '#+...', '#+...', '.#+..', '..##.'];   // crescent
-const MOON4 = ['.##', '#+.', '#+.', '.##'];
+const MOON4 = ['.##', '#+.', '#+.', '.##'];                                      // small crescent
 const MOON9 = ['...###.', '..##+..', '.##+...', '.#+....', '.#+....', '.#+....', '.##+...', '..##+..', '...###.'];   // bigger crescent
 const SPARK7 = ['...#...', '...#...', '..#+#..', '##+++##', '..#+#..', '...#...', '...#...'];          // ✦
 
@@ -146,12 +146,14 @@ function starGlow(scene, key = 'hud_star_glow') {
 /**
  * Screen-fixed overlay:
  *  - level card + star counter (upper-left)
- *  - keyboard instructions (bottom)
+ *  - controls hint (bottom): keyboard keys, or the on-screen buttons on touch screens
  */
 export class HUD {
-  constructor(scene) {
+  constructor(scene, { touch = false } = {}) {
     this.scene = scene;
+    this.controlsText = touch ? TOUCH_CONTROLS_TEXT : CONTROLS_TEXT;
     const { width, height } = scene.scale.gameSize;
+    this.viewWidth = width;
 
     this.createLevelIndicator();
     this.createStarCounter();
@@ -162,6 +164,7 @@ export class HUD {
 
   // Keep the right / bottom anchored elements in place at any view size
   layout(width, height) {
+    this.viewWidth = width;
     this.instructions.setPosition(width / 2, height - MARGIN - 4);
     this.drawInstructionsBg();
     // Top centre; on narrow screens below the badges so nothing overlaps
@@ -340,10 +343,10 @@ export class HUD {
     }
   }
 
-  // ── Bottom: keyboard controls ──
+  // ── Bottom: controls hint ──
   createInstructions(width, height) {
     const text = this.scene.add
-      .text(width / 2, height - MARGIN - 4, CONTROLS_TEXT, {
+      .text(width / 2, height - MARGIN - 4, this.controlsText, {
         fontFamily: FONT_FAMILY,
         fontSize: '15px',
         color: '#FFFFFF',
@@ -367,17 +370,16 @@ export class HUD {
   }
 
   // Swap the bottom bar text (e.g. during the balloon journey)
-  setInstructions(message = CONTROLS_TEXT) {
+  setInstructions(message = this.controlsText) {
     this.instructions.setText(message);
     this.drawInstructionsBg();
   }
 
   // Small temporary message under the top bar
   toast(message, ms = 1600) {
-    const { width } = this.scene.scale.gameSize;
     this.currentToast?.destroy();
     const t = this.scene.add
-      .text(width - MARGIN, 90, message, {
+      .text(this.viewWidth - MARGIN, 90, message, {
         fontFamily: FONT_FAMILY,
         fontSize: '14px',
         color: '#FFFFFF',

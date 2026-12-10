@@ -1,14 +1,23 @@
 /* Home page (index.html): intro, welcome title, buttons, and profile photo. */
 
 /* ---------- Page layout: intro on the left, photo on the right ---------- */
+/* The text and the photo sit together as one centred group: the text column is
+   only as wide as the text needs, the photo keeps a moderate size, and any spare
+   width goes to the outer margins instead of the space between them. */
 .home-page {
+  /* Photo size: about a quarter of the window width (200–400px), and never taller
+     than the window allows */
+  --photo-size: min(clamp(200px, 27vw, 400px), 58vh);
+
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 30vw);
+  grid-template-columns: minmax(0, 680px) var(--photo-size);
+  justify-content: center;
   align-items: center;
-  gap: clamp(2rem, 7vw, 6.5rem);
+  gap: clamp(2rem, 5vw, 4.5rem);
   width: min(var(--page-max-width), calc(100% - 2.5rem));
   margin-inline: auto;
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  /* Space above and below follows the window height, so short laptop screens need no scrolling */
+  padding-block: clamp(1.5rem, 6vh, 4.5rem);
 }
 
 /* ---------- Intro ---------- */
@@ -70,8 +79,7 @@
 /* ---------- Profile photo ---------- */
 .profile-photo {
   display: block;
-  width: 90%;
-  margin-inline: auto;
+  width: var(--photo-size);
   aspect-ratio: 1;
   border: var(--border-strong);
   box-shadow: var(--hard-shadow);

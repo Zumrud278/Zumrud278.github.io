@@ -30,6 +30,11 @@ const DESTINATION_INDEX = ISLANDS.length;
 // (jumps don't bob the view) and small when she stands, so on every island
 // or bridge she settles at the same height
 const CAM_FEET_FRAC = 0.154;
+// Short screens (phones turned sideways, 500px tall or less — the same rule as the
+// card styles in infoPanel.css): she stands lower, so the node card fits above her head
+const CAM_FEET_FRAC_SHORT = 0.24;
+const SHORT_SCREEN = window.matchMedia('(max-height: 500px)');
+const camFeetFrac = () => (SHORT_SCREEN.matches ? CAM_FEET_FRAC_SHORT : CAM_FEET_FRAC);
 const CAM_DEADZONE_AIR = 140;
 const CAM_DEADZONE_GROUND = 16;
 // While she's in a jump (not below the height she jumped from) the view stays
@@ -152,7 +157,7 @@ export class GameScene extends Phaser.Scene {
     cam.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     cam.setZoom(VIEW_ZOOM);   // world shown larger (HUD and cards are separate, not zoomed)
     // She stands in the lower part of the screen, leaving the top for the node cards
-    cam.startFollow(this.player, true, 0.1, 0.08, 0, (cam.height / VIEW_ZOOM) * CAM_FEET_FRAC);
+    cam.startFollow(this.player, true, 0.1, 0.08, 0, (cam.height / VIEW_ZOOM) * camFeetFrac());
     cam.setDeadzone(40, CAM_DEADZONE_AIR);
     this.camDeadzoneH = CAM_DEADZONE_AIR;
     cam.fadeIn(400, 30, 15, 60);
@@ -228,9 +233,9 @@ export class GameScene extends Phaser.Scene {
     const input = {
       left: !!(c.left.isDown || this.wasd.A.isDown || mobile?.left),
       right: !!(c.right.isDown || this.wasd.D.isDown || mobile?.right),
-      jump: !!(c.up.isDown || c.space.isDown || this.wasd.W.isDown || mobile?.up),
+      jump: !!(c.up.isDown || c.space.isDown || this.wasd.W.isDown || mobile?.jump),
       up: !!(c.up.isDown || this.wasd.W.isDown || mobile?.up),
-      down: !!(c.down.isDown || this.wasd.S.isDown),
+      down: !!(c.down.isDown || this.wasd.S.isDown || mobile?.down),
     };
     const paused = this.isPanelOpen();
     const none = { left: false, right: false, jump: false, up: false, down: false };
@@ -293,7 +298,7 @@ export class GameScene extends Phaser.Scene {
     const target = -this.player.facing * CAMERA_LOOKAHEAD;
     this.lookAhead = Phaser.Math.Linear(this.lookAhead, target, 0.04);
     this.cameras.main.followOffset.x = this.lookAhead;
-    this.cameras.main.followOffset.y = (this.cameras.main.height / this.cameras.main.zoom) * CAM_FEET_FRAC;   // follows window resizes
+    this.cameras.main.followOffset.y = (this.cameras.main.height / this.cameras.main.zoom) * camFeetFrac();   // follows window resizes and phone turns
 
     // Fell off → back to the last island stood on. As soon as she has dropped
     // well below it (no long plunge through the forest), with a soft fade

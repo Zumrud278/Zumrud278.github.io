@@ -366,7 +366,7 @@ export class InfoPanel {
     this.open();
   }
 
-  // Node cards: twilight frosted glass + keycap badges in the footer
+  // Node cards: twilight frosted glass with a short hint in the footer
   // (the Skills card also gets its chart layout)
   setSkillsLook(on) {
     this.root.classList.toggle('rp-skills', on);

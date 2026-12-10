@@ -19,6 +19,12 @@
 <body>
   <a class="game-home-link" href="../index.html">&larr; Back to Home</a>
   <div id="game-container"></div>
+  <!-- Shown instead of the game when a phone is held upright (see page.css) -->
+  <div class="rotate-hint" role="alert">
+    <div class="rotate-hint-phone" aria-hidden="true"></div>
+    <p>Turn your phone sideways to play</p>
+    <a class="game-home-link" href="../index.html">&larr; Back to Home</a>
+  </div>
   <!-- Relative path so it works at https://<user>.github.io/<repo>/ -->
   <script type="module" src="./src/main.js"></script>
 </body>

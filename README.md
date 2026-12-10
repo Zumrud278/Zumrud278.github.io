@@ -110,9 +110,10 @@ part of my resume:
 | Projects | Three projects: logic gates, Hour of Code and a robotics project |
 | Achievement | The YONCA AI farm planner win, with the certificate |
 
-**Controls:** ← → or A / D to move, ↑ / W / Space to jump. On phones, use the
-on-screen buttons. The **Back to Home** link in the top-right corner returns to
-this website.
+**Controls:** ← → or A / D to move, ↑ / W / Space to jump. On phones, hold the
+phone sideways and either swipe (drag left or right to walk, swipe up to jump)
+or use the on-screen arrows and JUMP button. The **Back to Home** link in the
+top-right corner returns to this website.
 
 The game runs straight from the files, with no build step: Phaser is included in
 `game/vendor/phaser/`, and every path in the game is relative, so it works both
