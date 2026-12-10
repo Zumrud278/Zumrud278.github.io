@@ -125,7 +125,8 @@ export class GameScene extends Phaser.Scene {
     this.rideDown = new BalloonRide(this, this.player,
       { x: ach.collider.body.left + 30, y: ach.surfaceY }, null, {                            // down
         name: 'down',
-        lockOnReceive: true,      // the balloons she lands with stay on the post (see setExploring)
+        // the balloons she lands with wait on the post: once she has walked
+        // away from it, she can take them again (no need for "Keep exploring")
         facing: -1,
         hint: '🎈 Ride down',
         waitForArrival: true,     // empty until she arrives and puts her own bouquet down here

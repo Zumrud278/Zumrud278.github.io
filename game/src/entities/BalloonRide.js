@@ -292,7 +292,7 @@ export class BalloonRide {
     this.ready = true;
     this.leaving = false;
     this.returning = false;
-    this.mustLeave = false;
+    this.mustLeave = true;          // she has to walk away from the post before taking them again
     this.scene.tweens.killTweensOf(this.bouquet);
     this.bouquet.setPosition(this.tie.x, this.tie.y).setAngle(0).setAlpha(1).setVisible(true);
     this.idleSway();
