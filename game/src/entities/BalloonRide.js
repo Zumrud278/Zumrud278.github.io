@@ -301,29 +301,6 @@ export class BalloonRide {
     this.scene.tweens.add({ targets: this.hint, alpha: 1, duration: 500 });
   }
 
-  /** Let her use the balloons on this post again (shows its sign). */
-  unlock() {
-    if (!this.locked) return;
-    this.locked = false;
-    if (this.ready && this.bouquet.visible && !this.holding) {
-      this.hint.setAlpha(0).setVisible(true);
-      this.scene.tweens.add({ targets: this.hint, alpha: 1, duration: 500 });
-    }
-  }
-
-  /**
-   * Put this station away: no balloon and no sign on its post, and it can't be
-   * grabbed (used for the PROJECTS balloon after "Keep exploring").
-   */
-  hide() {
-    this.ready = false;
-    this.hint.setVisible(false);
-    if (!this.holding && !this.leaving && !this.returning) {
-      this.scene.tweens.killTweensOf(this.bouquet);
-      this.bouquet.setVisible(false);
-    }
-  }
-
   // Respawn / restart: drop the balloon without any animation
   cancel() {
     if (!this.holding) return;

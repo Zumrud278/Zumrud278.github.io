@@ -35,16 +35,6 @@ export class UIScene extends Phaser.Scene {
     // Ending on the rainbow island: quote + contact card
     this.ending = new EndingPanel({
       onRestart: () => gameScene.restartGame(),
-      onKeepExploring: () => gameScene.setExploring(),
-    });
-    // Keep exploring: the quote shows again each time she comes back to the castle island
-    const onDestAgain = () => this.ending.showQuote();
-    const onDestLeft = () => this.ending.hideQuote();
-    gameScene.events.on('destination-again', onDestAgain);
-    gameScene.events.on('destination-left', onDestLeft);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      gameScene.events.off('destination-again', onDestAgain);
-      gameScene.events.off('destination-left', onDestLeft);
     });
 
     // Reaching an island: update the level badge and show its resume info
@@ -63,26 +53,31 @@ export class UIScene extends Phaser.Scene {
 
     // Balloon ride: show its controls while she's holding the balloon
     // Riding up: she has to set down on the ACHIEVEMENT island
-    // (and after "Keep exploring", riding down: she has to set down on PROJECTS)
-    const onGrab = (name) => this.hud.setInstructions(name === 'up'
-      ? '🎈  ↑ Rise      ← → Drift      ↓ Descend      —  land on ACHIEVEMENT'
-      : gameScene.exploring
-        ? '🎈  ↓ Descend      ← → Drift      ↑ Rise      —  land on PROJECTS'
+    // (the first time, the controls text waits until the landing preview is over)
+    const onGrab = (name) => {
+      if (gameScene.ridePreview) return;
+      this.hud.setInstructions(name === 'up'
+        ? '🎈  ↑ Rise      ← → Drift      ↓ Descend      —  land on ACHIEVEMENT'
         : '🎈  ↑ Rise      ← → Drift      ↓ Descend      (land to let go)');
+    };
+    // Landing preview: the banner while the camera shows ACHIEVEMENT, then the ride's controls
+    const onPreviewStart = () => this.hud.showBanner();
+    const onPreviewLeave = () => this.hud.hideBanner();
+    const onPreviewEnd = () => { if (gameScene.ride.holding) onGrab('up'); };
+    gameScene.events.on('ride-preview-start', onPreviewStart);
+    gameScene.events.on('ride-preview-leave', onPreviewLeave);
+    gameScene.events.on('ride-preview-end', onPreviewEnd);
     const onLetGo = (onTarget, name, cancelled) => {
       this.hud.setInstructions();
       if (name === 'up' && !onTarget && !cancelled) {
         this.hud.toast('🎈 Grab the balloon again and land on the ACHIEVEMENT island', 3200);
-      }
-      if (name === 'down' && gameScene.exploring && !onTarget && !cancelled) {
-        this.hud.toast('🎈 Grab the balloon again and land on the PROJECTS island', 3200);
       }
     };
     gameScene.events.on('balloon-grab', onGrab);
     gameScene.events.on('balloon-release', onLetGo);
 
     // "Follow the stars" hint between SKILLS and ACHIEVEMENT
-    const onGuide = (mode, landOn) => this.hud.setGuide(mode, landOn);
+    const onGuide = (mode) => this.hud.setGuide(mode);
     gameScene.events.on('guide', onGuide);
     if (gameScene.guide) this.hud.setGuide(gameScene.guide);
 
@@ -104,6 +99,9 @@ export class UIScene extends Phaser.Scene {
       gameScene.events.off('star-collected', onStar);
       gameScene.events.off('balloon-grab', onGrab);
       gameScene.events.off('balloon-release', onLetGo);
+      gameScene.events.off('ride-preview-start', onPreviewStart);
+      gameScene.events.off('ride-preview-leave', onPreviewLeave);
+      gameScene.events.off('ride-preview-end', onPreviewEnd);
       gameScene.events.off('guide', onGuide);
       gameScene.events.off('journey-start', onJourneyStart);
       gameScene.events.off('journey-complete', onJourneyEnd);

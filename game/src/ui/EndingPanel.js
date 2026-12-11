@@ -19,13 +19,11 @@ const prettyUrl = (url) => url.replace(/^https?:\/\//, '').replace(/^www\./, '')
  * The ending on the rainbow island:
  *   1. the quote fades in over the sky, line by line
  *   2. a contact card appears with working Email / GitHub / LinkedIn buttons
- *   3. "Play again" restarts from START; "Keep exploring" hides the card
- *      (a small button brings it back)
+ *   3. "Play again" restarts from START
  */
 export class EndingPanel {
-  constructor({ onRestart, onKeepExploring } = {}) {
+  constructor({ onRestart } = {}) {
     this.onRestart = onRestart;
-    this.onKeepExploring = onKeepExploring;   // "Keep exploring" (button or Esc)
     this.isOpen = false;     // true while the quote/card is blocking the game
     this.timers = [];
 
@@ -54,10 +52,8 @@ export class EndingPanel {
         </ul>
         <div class="end-actions">
           <button type="button" class="end-btn end-restart">↺ Play again</button>
-          <button type="button" class="end-btn end-stay">Keep exploring</button>
         </div>
-      </section>
-      <button type="button" class="end-reopen" hidden>✉ Contact &amp; restart</button>`;
+      </section>`;
     document.body.appendChild(this.root);
 
     this.el = {
@@ -65,19 +61,11 @@ export class EndingPanel {
       q2: this.root.querySelector('.end-q2'),
       card: this.root.querySelector('.end-card'),
       restart: this.root.querySelector('.end-restart'),
-      stay: this.root.querySelector('.end-stay'),
-      reopen: this.root.querySelector('.end-reopen'),
       copy: this.root.querySelector('.end-copy'),
     };
 
     this.el.restart.addEventListener('click', () => this.onRestart?.());
-    this.el.stay.addEventListener('click', () => this.hideCard());
-    this.el.reopen.addEventListener('click', () => this.showCard());
     this.el.copy?.addEventListener('click', () => this.copyEmail(c.email));
-    this.onKey = (e) => {
-      if (e.key === 'Escape' && this.isOpen && !this.el.card.hidden) this.hideCard();
-    };
-    window.addEventListener('keydown', this.onKey);
   }
 
   // One contact row (a real link). Nothing is shown when the value is missing.
@@ -99,7 +87,6 @@ export class EndingPanel {
     this.clearTimers();
     this.isOpen = true;
     this.root.hidden = false;
-    this.el.reopen.hidden = true;
     requestAnimationFrame(() => this.root.classList.add('end-show-veil'));
     this.later(400, () => this.el.q1.classList.add('end-in'));
     this.later(1900, () => this.el.q2.classList.add('end-in'));
@@ -108,40 +95,10 @@ export class EndingPanel {
 
   showCard() {
     this.isOpen = true;
-    this.el.reopen.hidden = true;
     this.el.card.hidden = false;
     this.root.classList.add('end-show-veil');
     requestAnimationFrame(() => this.root.classList.add('end-show-card'));
     this.el.restart.focus({ preventScroll: true });
-  }
-
-  // "Keep exploring": hide the card, free the controls, keep a reopen button
-  hideCard() {
-    this.isOpen = false;
-    this.root.classList.add('end-hide-quote');     // the quote leaves the screen too
-    this.onKeepExploring?.();
-    this.root.classList.remove('end-show-card', 'end-show-veil');
-    this.later(450, () => {
-      if (!this.isOpen) this.el.card.hidden = true;
-    });
-    this.el.reopen.hidden = false;
-    document.activeElement?.blur?.();
-  }
-
-  // Keep exploring: she has come back to the castle island → the quote fades in again
-  showQuote() {
-    if (this.isOpen) return;
-    this.root.classList.remove('end-hide-quote');
-    this.el.q1.classList.remove('end-in');
-    this.el.q2.classList.remove('end-in');
-    this.later(250, () => this.el.q1.classList.add('end-in'));
-    this.later(1300, () => this.el.q2.classList.add('end-in'));
-  }
-
-  // …and she has left it again → the quote fades away
-  hideQuote() {
-    if (this.isOpen) return;
-    this.root.classList.add('end-hide-quote');
   }
 
   async copyEmail(email) {
@@ -172,7 +129,6 @@ export class EndingPanel {
 
   destroy() {
     this.clearTimers();
-    window.removeEventListener('keydown', this.onKey);
     this.root.remove();
   }
 }

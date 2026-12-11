@@ -56,8 +56,6 @@
 }
 .end-quote p.end-in { opacity: 1; transform: none; filter: none; }
 .end-quote { transition: left 0.9s ease, width 0.9s ease, top 0.9s ease, opacity 0.6s ease; }
-/* "Keep exploring": the quote fades away and stays gone */
-.end-root.end-hide-quote .end-quote { opacity: 0 !important; pointer-events: none; }
 
 /* Wide screens: when the card slides in on the left, the quote glides
    into the space to its right so they never overlap */
@@ -187,32 +185,7 @@ a.end-link.end-website:hover { background: linear-gradient(90deg, rgba(255, 215,
   color: #fff;
 }
 .end-restart:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255, 150, 220, 0.5); }
-.end-stay {
-  border: 2px solid var(--end-border);
-  background: transparent;
-  color: #fff;
-}
-.end-stay:hover { background: rgba(255, 255, 255, 0.1); }
-
-/* Small button to reopen the card after "Keep exploring" */
-.end-reopen {
-  pointer-events: auto;
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 2px solid var(--end-gold);
-  background: linear-gradient(180deg, #8A55C9, #6B3FA0);
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(20, 5, 40, 0.5);
-}
-.end-reopen[hidden] { display: none; }
-
-.end-link:focus-visible, .end-btn:focus-visible, .end-copy:focus-visible, .end-reopen:focus-visible {
+.end-link:focus-visible, .end-btn:focus-visible, .end-copy:focus-visible {
   outline: 3px solid var(--end-gold);
   outline-offset: 2px;
 }

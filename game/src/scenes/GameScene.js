@@ -31,8 +31,9 @@ const DESTINATION_INDEX = ISLANDS.length;
 // or bridge she settles at the same height
 const CAM_FEET_FRAC = 0.154;
 // Short screens (phones turned sideways, 500px tall or less — the same rule as the
-// card styles in infoPanel.css): she stands lower, so the node card fits above her head
-const CAM_FEET_FRAC_SHORT = 0.24;
+// card styles in infoPanel.css): she stands lower (feet at about 80% of the screen
+// height), so the node card fits above her head with room to spare
+const CAM_FEET_FRAC_SHORT = 0.3;
 const SHORT_SCREEN = window.matchMedia('(max-height: 500px)');
 const camFeetFrac = () => (SHORT_SCREEN.matches ? CAM_FEET_FRAC_SHORT : CAM_FEET_FRAC);
 const CAM_DEADZONE_AIR = 140;
@@ -115,7 +116,6 @@ export class GameScene extends Phaser.Scene {
     this.currentIsland = 0;
     this.currentNode = this.islands[0];   // the node island she's on (PROJECTS has several)
     this.leftNode = false;      // has she gone away from currentIsland since landing on it?
-    this.exploring = false;     // "Keep exploring" chosen at the end (see setExploring)
     // Last platform she stood on (node or rock) — where a fall respawns her
     this.checkpoint = { x: start.x, y: start.surfaceY };
 
@@ -126,7 +126,7 @@ export class GameScene extends Phaser.Scene {
       { x: ach.collider.body.left + 30, y: ach.surfaceY }, null, {                            // down
         name: 'down',
         // the balloons she lands with wait on the post: once she has walked
-        // away from it, she can take them again (no need for "Keep exploring")
+        // away from it, she can take them again
         facing: -1,
         hint: '🎈 Ride down',
         waitForArrival: true,     // empty until she arrives and puts her own bouquet down here
@@ -134,9 +134,14 @@ export class GameScene extends Phaser.Scene {
         isTarget: (feetY) => feetY > ach.surfaceY + 40,   // landed anywhere below ACHIEVEMENT
       });
     this.ride.handoffTo = this.rideDown;
-    this.createLandHereMarker(ach, 'up');                        // riding up → land on ACHIEVEMENT
-    this.createLandHereMarker(this.projectNodes[this.projectNodes.length - 1], 'down', () => this.exploring);   // keep exploring: riding down → land on PROJECTS (its last node, nearest the balloon)
+    this.createLandHereMarker(ach);                              // riding up → land on ACHIEVEMENT
     this.rides = [this.ride, this.rideDown];
+    // The first time she grabs the balloon up, the camera shows her where to land
+    this.ridePreview = null;          // the preview while it runs
+    this.ridePreviewShown = false;
+    this.events.on('balloon-grab', (name) => {
+      if (name === 'up' && !this.ridePreviewShown) this.startRidePreview();
+    });
 
     // "Follow the stars" guide between SKILLS and ACHIEVEMENT (both ways)
     this.guideCoins = new GuideCoins(this, this.guidePoints(skyTrail));
@@ -238,7 +243,7 @@ export class GameScene extends Phaser.Scene {
       up: !!(c.up.isDown || this.wasd.W.isDown || mobile?.up),
       down: !!(c.down.isDown || this.wasd.S.isDown || mobile?.down),
     };
-    const paused = this.isPanelOpen();
+    const paused = this.isPanelOpen() || !!this.ridePreview;   // the landing preview holds her at the post
     const none = { left: false, right: false, jump: false, up: false, down: false };
 
     // Holding the balloon: the ride steers her instead of walking/jumping
@@ -296,10 +301,13 @@ export class GameScene extends Phaser.Scene {
     }
 
     // Camera look-ahead eases toward the facing direction
-    const target = -this.player.facing * CAMERA_LOOKAHEAD;
-    this.lookAhead = Phaser.Math.Linear(this.lookAhead, target, 0.04);
-    this.cameras.main.followOffset.x = this.lookAhead;
-    this.cameras.main.followOffset.y = (this.cameras.main.height / this.cameras.main.zoom) * camFeetFrac();   // follows window resizes and phone turns
+    // (held still during the landing preview, so the camera glides back to exactly where it follows from)
+    if (!this.ridePreview) {
+      const target = -this.player.facing * CAMERA_LOOKAHEAD;
+      this.lookAhead = Phaser.Math.Linear(this.lookAhead, target, 0.04);
+      this.cameras.main.followOffset.x = this.lookAhead;
+      this.cameras.main.followOffset.y = (this.cameras.main.height / this.cameras.main.zoom) * camFeetFrac();   // follows window resizes and phone turns
+    }
 
     // Fell off → back to the last island stood on. As soon as she has dropped
     // well below it (no long plunge through the forest), with a soft fade
@@ -423,7 +431,6 @@ export class GameScene extends Phaser.Scene {
     // same distance at which the card closes — step back on and it opens again
     if (Math.abs(b.center.x - isl.x) > isl.width / 2 + 20 || Math.abs(b.bottom - isl.surfaceY) > 300) {
       this.leftNode = true;
-      if (this.exploring && this.currentIsland === DESTINATION_INDEX) this.events.emit('destination-left');
     }
   }
 
@@ -431,7 +438,7 @@ export class GameScene extends Phaser.Scene {
    * While she rides the balloon up, a bobbing "Land here" sign floats over the
    * ACHIEVEMENT island — that's where she has to set down.
    */
-  createLandHereMarker(ach, rideName = 'up', when = () => true) {
+  createLandHereMarker(ach) {
     const y = ach.surfaceY - 120;
     const label = this.add.text(0, 0, '⬇  Land here  ⬇', {
       fontFamily: 'Georgia, serif', fontSize: '18px', fontStyle: 'bold', color: '#FFE37A',
@@ -439,8 +446,7 @@ export class GameScene extends Phaser.Scene {
     }).setOrigin(0.5);
     const ring = this.add.ellipse(0, 120, ach.collider.body.width * 0.8, 22, 0xffd700, 0.18).setStrokeStyle(2, 0xffd700, 0.8);
     const marker = this.add.container(ach.x, y, [ring, label]).setDepth(12).setVisible(false).setAlpha(0);
-    if (rideName === 'up') this.landHere = marker;
-    else this.landHereDown = marker;
+    this.landHere = marker;
     this.tweens.add({ targets: label, y: -8, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.tweens.add({ targets: ring, alpha: 0.35, scaleX: 1.06, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const show = (on) => {
@@ -448,45 +454,70 @@ export class GameScene extends Phaser.Scene {
       if (on) marker.setVisible(true);
       this.tweens.add({ targets: marker, alpha: on ? 1 : 0, duration: 250, onComplete: () => { if (!on) marker.setVisible(false); } });
     };
-    this.events.on('balloon-grab', (name) => { if (name === rideName && when()) show(true); });
-    this.events.on('balloon-release', (onTarget, name) => { if (name === rideName) show(false); });
+    this.events.on('balloon-grab', (name) => { if (name === 'up') show(true); });
+    this.events.on('balloon-release', (onTarget, name) => { if (name === 'up') show(false); });
   }
 
   /**
-   * "Keep exploring" at the end: the way back down mirrors the way up —
-   * holding the ACHIEVEMENT balloon shows "Follow the stars ↓ · land on
-   * PROJECTS" and a "Land here" sign over PROJECTS. The balloon that was
-   * waiting by PROJECTS is put away; when she lands there she sets her own
-   * balloons on the PROJECTS post instead (and can ride them up again).
+   * First grab of the balloon up: she floats at the post (controls paused)
+   * while the camera glides up to ACHIEVEMENT (~1 s), shows the "Land here"
+   * sign with a banner (~1.5 s), and glides back to her (~1 s). Then the ride
+   * goes on as usual. Any key or tap skips it.
    */
-  setExploring() {
-    if (this.exploring) return;
-    this.exploring = true;
-    this.ride.hide();
-    // From now on the balloons travel with her both ways: landing at PROJECTS
-    // she sets them on the PROJECTS post (like at ACHIEVEMENT), and each post
-    // only has balloons when she has left them there
-    this.ride.gated = true;
-    this.rideDown.handoffTo = this.ride;
-    // The ACHIEVEMENT balloons are the way back down now, and from here on
-    // she can take the balloons again wherever she has set them down
-    // (PROJECTS or ACHIEVEMENT) — up and down as often as she likes
-    this.rideDown.unlock();
-    this.rideDown.lockOnReceive = false;
-    this.ride.lockOnReceive = false;
+  startRidePreview() {
+    this.ridePreviewShown = true;
+    const cam = this.cameras.main;
+    const ach = this.launch.target;
+    const preview = { ending: false };
+    this.ridePreview = preview;
+
+    // Any new key press or tap skips (keys still held from walking don't count)
+    preview.onKey = (e) => { if (!e.repeat) this.endRidePreview(300); };
+    preview.onTap = () => this.endRidePreview(300);
+    window.addEventListener('keydown', preview.onKey, true);
+    window.addEventListener('pointerdown', preview.onTap, true);
+    preview.removeListeners = () => {
+      window.removeEventListener('keydown', preview.onKey, true);
+      window.removeEventListener('pointerdown', preview.onTap, true);
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, preview.removeListeners);
+
+    cam.stopFollow();
+    cam.pan(ach.x, ach.surfaceY - 70, 1000, 'Sine.easeInOut', true);   // the sign and the island under it
+    preview.timer = this.time.delayedCall(1000 + 1500, () => this.endRidePreview(1000));
+    this.events.emit('ride-preview-start');
+  }
+
+  // Glide back to her, then hand the controls back
+  endRidePreview(ms) {
+    const preview = this.ridePreview;
+    if (!preview || preview.ending) return;
+    preview.ending = true;
+    preview.timer?.remove();
+    preview.removeListeners();
+    this.events.emit('ride-preview-leave');      // the banner goes
+
+    const cam = this.cameras.main;
+    // where following her puts the view (startFollow below picks up from exactly there)
+    const backX = this.player.x - cam.followOffset.x;
+    const backY = this.player.y - cam.followOffset.y;
+    cam.pan(backX, backY, ms, 'Sine.easeInOut', true, (c, progress) => {
+      if (progress < 1 || this.ridePreview !== preview) return;
+      cam.startFollow(this.player, true, 0.1, 0.08, cam.followOffset.x, cam.followOffset.y);
+      this.ridePreview = null;
+      this.events.emit('ride-preview-end');
+    });
   }
 
   // She has reached a node: show its information (again, if she had left it)
   reachNode(index, island = null) {
     const node = island || (index === DESTINATION_INDEX ? this.destination.island : this.islands[index]);
     const item = node?.projectItem ?? null;              // which project (PROJECTS has one node per project)
-    const back = this.leftNode || index !== this.currentIsland || node !== this.currentNode;
     const newNode = node !== this.currentNode;
     this.lastNode = index;
     this.currentNode = node;
     if (index !== this.currentIsland) this.setCurrentIsland(index, item);
     else if (this.leftNode || newNode) this.events.emit('island-changed', index, item);   // another / the same node again: show its info
-    if (back && this.exploring && index === DESTINATION_INDEX) this.events.emit('destination-again');
     this.leftNode = false;
   }
 
@@ -577,18 +608,16 @@ export class GameScene extends Phaser.Scene {
     const ach = this.launch.target;
 
     let g = null;
-    if (this.rideDown.holding) g = 'down';
+    if (this.ridePreview) g = null;              // the landing preview has the top of the screen
+    else if (this.rideDown.holding) g = 'down';
     else if (this.ride.holding) g = 'up';
     else if (this.lastNode === 4 && this.heading < 0 && x < ach.x && this.rideDown.ready && !this.rideDown.locked &&
       (this.guide === 'down' || b.velocity.x < -20)) g = 'down';         // only when the balloons can take her down
 
-    // keep exploring: while she holds the balloon down, the hint names PROJECTS
-    const landOn = g === 'down' && this.exploring && this.rideDown.holding ? 'PROJECTS' : null;
-    if (g !== this.guide || landOn !== this.guideLandOn) {
-      if (g !== this.guide) this.guideCoins.show(g);
+    if (g !== this.guide) {
+      this.guideCoins.show(g);
       this.guide = g;
-      this.guideLandOn = landOn;
-      this.events.emit('guide', g, landOn);
+      this.events.emit('guide', g);
     }
   }
 

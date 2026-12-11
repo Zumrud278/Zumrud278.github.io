@@ -4,6 +4,10 @@ import { FONT_FAMILY, ISLANDS, DESTINATION } from '../utils/constants.js';
 const CONTROLS_TEXT = '←  →  or  A  D   Move        ↑  /  W  /  Space   Jump';
 const TOUCH_CONTROLS_TEXT = 'Swipe  ← →  to move    ·    ↑  to jump';
 
+// Top banner while the camera shows where the balloon ride up has to land
+const LANDING_PREVIEW_TEXT = '✦  Fly up with ↑ or W, then land here with ↓ or S!  ✦';
+const TOUCH_LANDING_PREVIEW_TEXT = '✦  Fly up with ↑, then land here with ↓!  ✦';
+
 const MARGIN = 20;
 
 // Top-left HUD (level card + star counter): crisp pixel-art panels drawn
@@ -152,6 +156,7 @@ export class HUD {
   constructor(scene, { touch = false } = {}) {
     this.scene = scene;
     this.controlsText = touch ? TOUCH_CONTROLS_TEXT : CONTROLS_TEXT;
+    this.landingPreviewText = touch ? TOUCH_LANDING_PREVIEW_TEXT : LANDING_PREVIEW_TEXT;
     const { width, height } = scene.scale.gameSize;
     this.viewWidth = width;
 
@@ -159,6 +164,7 @@ export class HUD {
     this.createStarCounter();
     this.createInstructions(width, height);
     this.createGuide();
+    this.createBanner();
     this.layout(width, height);
   }
 
@@ -169,6 +175,58 @@ export class HUD {
     this.drawInstructionsBg();
     // Top centre; on narrow screens below the badges so nothing overlaps
     this.guide.setPosition(width / 2, width < 820 ? MARGIN + 128 : MARGIN + 24);
+    // The landing preview banner sits in the same spot (the guide is hidden meanwhile)
+    this.banner.setPosition(width / 2, this.guide.y);
+    if (this.banner.visible) this.drawBanner();
+  }
+
+  // ── Top centre, during the balloon landing preview ──
+  createBanner() {
+    this.bannerText = this.scene.add.text(0, 1, '', {
+      fontFamily: FONT_FAMILY,
+      fontSize: '19px',
+      fontStyle: 'bold',
+      color: '#FFE37A',
+      align: 'center',
+    }).setOrigin(0.5);
+    this.bannerBg = this.scene.add.graphics();
+    this.bannerGlow = this.scene.add.graphics();
+    this.banner = this.scene.add.container(0, 0, [this.bannerGlow, this.bannerBg, this.bannerText])
+      .setDepth(152).setAlpha(0).setVisible(false);
+    this.scene.tweens.add({ targets: this.bannerGlow, alpha: { from: 0.35, to: 1 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  // Pill sized to the text (wraps onto two lines if the screen is narrow)
+  drawBanner() {
+    this.bannerText.setWordWrapWidth(Math.max(200, this.viewWidth - 80));
+    const w = this.bannerText.width + 48;
+    const h = this.bannerText.height + 20;
+    const r = Math.min(h / 2, 22);
+    this.bannerBg.clear();
+    this.bannerBg.fillStyle(0x2D1B4E, 0.9);
+    this.bannerBg.fillRoundedRect(-w / 2, -h / 2, w, h, r);
+    this.bannerBg.lineStyle(2, 0xFFD700, 1);
+    this.bannerBg.strokeRoundedRect(-w / 2, -h / 2, w, h, r);
+    this.bannerGlow.clear();
+    this.bannerGlow.lineStyle(6, 0xFFD700, 0.25);
+    this.bannerGlow.strokeRoundedRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, r + 3);
+  }
+
+  showBanner(message = this.landingPreviewText) {
+    const b = this.banner;
+    this.bannerText.setText(message);
+    this.drawBanner();
+    this.scene.tweens.killTweensOf(b);
+    b.setVisible(true).setScale(0.6);
+    this.scene.tweens.add({ targets: b, alpha: 1, duration: 250 });
+    this.scene.tweens.add({ targets: b, scale: 1, duration: 420, ease: 'Back.easeOut' });
+  }
+
+  hideBanner() {
+    const b = this.banner;
+    if (!b.visible) return;
+    this.scene.tweens.killTweensOf(b);
+    this.scene.tweens.add({ targets: b, alpha: 0, duration: 250, onComplete: () => b.setVisible(false) });
   }
 
   // ── Top centre: "Follow the stars ↑ / ↓" ──
@@ -187,7 +245,7 @@ export class HUD {
   }
 
   /** 'up' | 'down' | null */
-  setGuide(mode, landOn = null) {
+  setGuide(mode) {
     const g = this.guide;
     this.scene.tweens.killTweensOf(g);
     if (!mode) {
@@ -196,9 +254,7 @@ export class HUD {
     }
     this.guideText.setText(mode === 'up'
       ? '✦  Follow the stars ↑  ·  land on ACHIEVEMENT  ✦'
-      : landOn
-        ? `✦  Follow the stars ↓  ·  land on ${landOn}  ✦`
-        : '✦  Follow the stars ↓  ✦');
+      : '✦  Follow the stars ↓  ✦');
     const w = this.guideText.width + 44;
     const h = 40;
     this.guideBg.clear();

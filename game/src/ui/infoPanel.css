@@ -260,23 +260,7 @@
 @media (max-width: 960px) {
   .rp-overlay.rp-compact { top: 118px; }
 }
-/* Short screens (phones turned sideways): the card sits in the top strip, right of the
-   level badge, scaled down and ending above her head. On these screens the camera keeps
-   her head at about 52% of the screen height (CAM_FEET_FRAC_SHORT in GameScene.js),
-   so the card never covers her or the on-screen controls */
-@media (max-height: 500px) {
-  .rp-overlay.rp-compact {
-    top: 6px;
-    left: calc(50% + 90px);
-    width: min(440px, calc(100vw - 220px));
-  }
-  /* .rp-overlay.rp-compact: wins over the per-card max-heights further down */
-  .rp-overlay.rp-compact .rp-panel {
-    zoom: 0.75;
-    max-height: calc((51vh - 14px) / 0.75);
-  }
-  .rp-compact .rp-hint { display: none; }
-}
+/* Short screens (phones turned sideways): see "Phones held sideways" at the end of this file */
 
 /* ── Twilight look, shared by every node card (Education, Skills, Projects,
       Achievement): frosted twilight glass, glowing lavender-gold border,
@@ -759,4 +743,27 @@
   .rp-badge-list { gap: 4px; }
   .rp-badge { padding: 5px 8px; }
   .rp-badge .rp-stat-text { font-size: 11px; }
+}
+
+/* ── Phones held sideways (short screens) ──
+   The node card sits in the top strip, between the level badge (left) and the
+   Back to Home button (right), at 75% of its normal size. `zoom` shrinks the
+   text but not the box, so the box is set to 75% of the normal card's width
+   (440px → 330px): it looks just like the normal card, only smaller. It ends
+   well above her head: on these screens the camera keeps her feet at about 80%
+   of the screen height (CAM_FEET_FRAC_SHORT in GameScene.js).
+   Kept last so it wins over the per-card widths and heights above. */
+@media (max-height: 500px) {
+  .rp-overlay.rp-compact,
+  .rp-overlay.rp-compact.rp-skills,
+  .rp-overlay.rp-compact.rp-projects {
+    top: 6px;
+    left: calc(50% + 32px);        /* middle of the free strip at the top */
+    width: min(330px, calc(100vw - 330px));
+  }
+  .rp-overlay.rp-compact .rp-panel {
+    zoom: 0.75;
+    max-height: calc(40vh / 0.75);  /* 40% of the screen height once zoomed */
+  }
+  .rp-compact .rp-hint { display: none; }
 }
