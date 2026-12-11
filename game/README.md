@@ -10,7 +10,7 @@ It is part of my portfolio website: see the main [README](../README.md) for how 
 | `src/main.js` | Starts the game with the three scenes |
 | `src/config/` | Phaser settings (size, physics, scaling) |
 | `src/scenes/` | `BootScene` loads images, `GameScene` runs the world, `UIScene` shows the HUD and cards |
-| `src/entities/` | Things in the world: player, islands, bridges, balloon ride, stars, idle animations |
+| `src/entities/` | Things in the world: player, islands, bridges, balloon ride, stars |
 | `src/effects/` | Background layers, scenery, island decorations, guide coins, rainbow island |
 | `src/art/` | Background art drawn in code |
 | `src/ui/` | On-screen interface: HUD and phone buttons (drawn by Phaser); info cards, picture zoom viewer and ending card (HTML overlays), and their CSS |

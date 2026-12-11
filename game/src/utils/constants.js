@@ -128,14 +128,8 @@ export const DESTINATION = {
   landingX: X5 - 20,    // the glowing landing platform in front of the castle gate
 };
 
-// ── Balloon journey ──
+// ── Balloon art ──
 export const BALLOON = {
-  triggerDelayMs: 500,   // standing on ACHIEVEMENT this long starts the journey
-  celebrateMs: 1300,     // celebration before the balloons arrive
-  arriveMs: 1700,        // bouquet floats down to her
-  grabMs: 450,           // she grabs the strings
-  flightMs: 9000,        // the flight itself
-  bouquetScale: PLAYER_SCALE * 1.8,  // big bouquet (assets/objects/balloons.png), sized to her
   floatScale: PLAYER_SCALE * 1.1,    // float.png draws her ~10% smaller, so it's scaled up to match
   // Pixel positions inside the images where the strings meet
   bouquetKnot: { x: 99, y: 192 },  // balloons.png: knot where strings gather
@@ -156,11 +150,6 @@ export const BALLOON_RIDE = {
 // ── Colors ──
 export const COLORS = {
   purple: 0x6B3FA0,
-  pink: 0xE891B9,
-  darkPurple: 0x2D1B4E,
-  lightPurple: 0xC9A0DC,
-  gold: 0xFFD700,
-  white: 0xFFFFFF,
   skyTop: 0x231347,
   skyMid: 0x4A2778,
   skyBottom: 0xB979C9,

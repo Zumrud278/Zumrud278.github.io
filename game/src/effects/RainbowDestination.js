@@ -2,16 +2,8 @@ import Phaser from 'phaser';
 import { Island } from '../entities/Island.js';
 import { DESTINATION, ISLANDS } from '../utils/constants.js';
 
-// No rainbow, flower or platform images exist in assets/, so those are drawn
-// with Phaser graphics. The castle island and clouds are your real assets.
-// ── OLD RAINBOW — to switch back:
-//    1. uncomment RAINBOW (below), the `this.arc = scene.add.graphics()…` line in
-//       the constructor, the old draw() and the old alpha pulse in reveal()
-//    2. comment out the moonbow lines in the constructor (revealShape / arc image /
-//       shimmer), the moonbow draw() and its pulse in reveal()
-//    (moonbowTexture / shimmerTexture / updateShimmer can stay — unused they do nothing)
-//    For the moonbow instead of the aurora, just set ARCH_STYLE = 'moonbow' below. ──
-// const RAINBOW = [0xff6b6b, 0xffa94d, 0xffe066, 0x8ce99a, 0x74c0fc, 0x9775fa, 0xe599f7];
+// The arch, flowers and landing platform are drawn in code; the castle island
+// and clouds are image assets.
 
 // ── MOONBOW: a pale rainbow made by moonlight — silver, lavender, icy blue.
 //    Same position and size as the rainbow (7 bands, same radius). ──
@@ -45,10 +37,8 @@ const FLOWER_COLORS = { pink: 0xff8fc8, purple: 0xb57bff, yellow: 0xffe066, whit
 
 /**
  * The final destination: a small castle island under soft aurora ribbons
- * arching over it (ARCH_STYLE can switch to the moonbow; the old colourful
- * rainbow is kept commented out),
- * with flowers, a glowing landing platform, clouds, stars and a
- * purple-pink magical glow.
+ * arching over it (or the moonbow — see ARCH_STYLE), with flowers, a glowing
+ * landing platform, clouds, stars and a purple-pink magical glow.
  */
 export class RainbowDestination {
   constructor(scene) {
@@ -65,7 +55,6 @@ export class RainbowDestination {
       .setDepth(0)
       .setAlpha(0);
 
-    // this.arc = scene.add.graphics().setDepth(1).setAlpha(0.92);   // OLD RAINBOW
     // The arch sweeps into view from its left foot through this mask
     this.revealShape = scene.make.graphics({ x: 0, y: 0 }, false);
     const reveal = this.revealShape.createGeometryMask();
@@ -241,21 +230,6 @@ export class RainbowDestination {
     tex.refresh();
     return key;
   }
-
-  // ── OLD RAINBOW draw() ──
-  // // Draw the arc from its left foot up and over to `progress` (0–1)
-  // draw() {
-  //   const g = this.arc;
-  //   g.clear();
-  //   if (this.progress <= 0) return;
-  //   const end = Math.PI + Math.PI * this.progress;
-  //   RAINBOW.forEach((color, i) => {
-  //     g.lineStyle(BAND, color, 1);
-  //     g.beginPath();
-  //     g.arc(this.cx, this.cy, OUTER_R - i * BAND, Math.PI, end, false);
-  //     g.strokePath();
-  //   });
-  // }
 
   // Moonbow picture, made once: the seven pale bands blend into each other
   // through one radial gradient (no seams), with a soft glow on both edges
@@ -437,8 +411,6 @@ export class RainbowDestination {
       ease: 'Sine.easeInOut',
       onUpdate: () => this.draw(),
       onComplete: () => {
-        // OLD RAINBOW pulse:
-        // scene.tweens.add({ targets: this.arc, alpha: { from: 0.92, to: 0.72 }, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         // Moonbow: a slower, softer breathing of its light (the aurora breathes in updateAurora)
         if (this.arc) scene.tweens.add({
           targets: this.arc,

@@ -14,7 +14,6 @@ import { Island } from '../entities/Island.js';
 import { Bridge } from '../entities/Bridge.js';
 import { Stars } from '../entities/Stars.js';
 import { BalloonRide } from '../entities/BalloonRide.js';
-import { IdleLife } from '../entities/IdleLife.js';
 import { GuideCoins } from '../effects/GuideCoins.js';
 import { ParallaxBackground } from '../effects/ParallaxBackground.js';
 import { RainbowDestination } from '../effects/RainbowDestination.js';
@@ -87,9 +86,6 @@ export class GameScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.physics.world?.off(Phaser.Physics.Arcade.Events.WORLD_STEP, this.standOnBridges, this);
     });
-
-    // ── Balloon after PROJECTS (keyboard-controlled ride up to ACHIEVEMENT) ──
-    // (created after the player below; position is known now)
 
     // ── Collectible stars along the route (incl. a trail up the balloon ride) ──
     const L = this.launch;
@@ -174,7 +170,6 @@ export class GameScene extends Phaser.Scene {
     this.wasd = this.input.keyboard.addKeys('W,A,S,D');
 
     this.arrived = false;      // reached the rainbow island (ending shown)
-    this.idleLife = new IdleLife(this, this.player);   // blinks, breathing, reactions there
     this.restarting = false;
 
     this.setupBackgroundCamera();
@@ -232,7 +227,6 @@ export class GameScene extends Phaser.Scene {
     this.scenery.update(bgCam.scrollX, bgCam.scrollY);
     this.runeBackground.update(bgCam.scrollX, bgCam.scrollY);
 
-
     // While a resume panel is open, she stands still (keys are ignored)
     const c = this.cursors;
     const mobile = this.scene.get('UI')?.mobileControls;
@@ -268,9 +262,6 @@ export class GameScene extends Phaser.Scene {
     this.trackLeftNode();
     this.checkNodeEdge();
     this.guideCoins.update(time);
-
-    // On the rainbow island she stays lively while standing still
-    this.idleLife.update(time, delta, rideInput, riding);
 
     // Collect any star she's touching
     this.stars.update(this.player.body);
@@ -316,7 +307,6 @@ export class GameScene extends Phaser.Scene {
         (freeFall && this.player.body.bottom > this.checkpoint.y + FALL_RESPAWN))) {
       this.fallRespawn();
     }
-
 
     // Heading on from ACHIEVEMENT: the rainbow sweeps into view ahead of her
     if (!this.destination.revealed && this.player.x > this.islands[this.islands.length - 1].x + 60) {
@@ -446,7 +436,6 @@ export class GameScene extends Phaser.Scene {
     }).setOrigin(0.5);
     const ring = this.add.ellipse(0, 120, ach.collider.body.width * 0.8, 22, 0xffd700, 0.18).setStrokeStyle(2, 0xffd700, 0.8);
     const marker = this.add.container(ach.x, y, [ring, label]).setDepth(12).setVisible(false).setAlpha(0);
-    this.landHere = marker;
     this.tweens.add({ targets: label, y: -8, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.tweens.add({ targets: ring, alpha: 0.35, scaleX: 1.06, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const show = (on) => {
@@ -611,7 +600,7 @@ export class GameScene extends Phaser.Scene {
     if (this.ridePreview) g = null;              // the landing preview has the top of the screen
     else if (this.rideDown.holding) g = 'down';
     else if (this.ride.holding) g = 'up';
-    else if (this.lastNode === 4 && this.heading < 0 && x < ach.x && this.rideDown.ready && !this.rideDown.locked &&
+    else if (this.lastNode === 4 && this.heading < 0 && x < ach.x && this.rideDown.ready &&
       (this.guide === 'down' || b.velocity.x < -20)) g = 'down';         // only when the balloons can take her down
 
     if (g !== this.guide) {
@@ -628,13 +617,6 @@ export class GameScene extends Phaser.Scene {
     this.arrived = true;
     this.destination.reveal();          // in case she got here very fast
     this.destination.onLanded();
-    // this.idleLife.start();   // idle life (turning, cheering, blinking) switched off: she stays still when you do nothing
-    // The ending quote appears where the island's "RAINBOW" sign floats — fade the sign out
-    const sign = this.destination.island.label;
-    if (sign) {
-      this.tweens.killTweensOf(sign);
-      this.tweens.add({ targets: sign, alpha: 0, duration: 500 });
-    }
     this.time.delayedCall(700, () => this.events.emit('journey-complete'));
   }
 

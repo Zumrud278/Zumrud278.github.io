@@ -39,6 +39,7 @@
   font-style: italic;
   line-height: 1.25;
   text-shadow: 0 0 18px rgba(255, 150, 220, 0.9), 0 2px 6px rgba(40, 10, 70, 0.9);
+  transition: left 0.9s ease, width 0.9s ease, top 0.9s ease, opacity 0.6s ease;
 }
 .end-quote p {
   margin: 0;
@@ -55,7 +56,6 @@
   color: #FFE3F5;
 }
 .end-quote p.end-in { opacity: 1; transform: none; filter: none; }
-.end-quote { transition: left 0.9s ease, width 0.9s ease, top 0.9s ease, opacity 0.6s ease; }
 
 /* Wide screens: when the card slides in on the left, the quote glides
    into the space to its right so they never overlap */
@@ -167,7 +167,6 @@ a.end-link.end-website:hover { background: linear-gradient(90deg, rgba(255, 215,
 }
 .end-copy:hover { background: rgba(255, 255, 255, 0.16); }
 
-
 /* Actions */
 .end-actions { display: flex; gap: 10px; margin-top: 16px; }
 .end-btn {
@@ -206,6 +205,19 @@ a.end-link.end-website:hover { background: linear-gradient(90deg, rgba(255, 215,
     padding: 18px 16px 14px;
   }
   .end-root.end-show-card .end-card { transform: translate(-50%, 0); }
+}
+/* Phones held sideways: the quote sits in the free space at the top, between
+   the level badge and star counter (left) and the Back to Home button (right),
+   with text sized to fit there, so it never touches either of them */
+@media (max-height: 500px) {
+  .end-quote {
+    top: 8px;
+    left: calc(50% + 44px);           /* middle of the free space */
+    width: calc(100vw - 360px);
+    text-wrap: balance;
+  }
+  .end-quote .end-q1 { font-size: clamp(15px, 2.4vw, 22px); }
+  .end-quote .end-q2 { margin-top: 2px; font-size: clamp(18px, 2.9vw, 26px); }
 }
 @media (max-height: 520px) and (min-width: 761px) {
   .end-card { padding: 14px 16px 12px; }

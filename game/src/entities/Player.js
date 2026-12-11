@@ -24,14 +24,12 @@ export const PLAYER_SPRITE_SCALE = 1 / VIEW_ZOOM;
 
 const POSE_ANCHOR_X = {
   idle: 0.645,
-  idle_blink: 0.645,
   run_1: 0.601,
   run_2: 0.599,
   run_3: 0.546,
   jump: 0.665,
   fall: 0.617,
   land: 0.524,
-  celebrate: 0.63,
   float: 0.504,
 };
 
@@ -68,7 +66,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.isJumping = false;
     this.landUntil = 0;
     this.prevFallSpeed = 0;
-    this.controlsEnabled = true;
 
     this.createAnimations(scene);
     this.setPose('idle');
@@ -113,8 +110,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const now = this.scene.time.now;
     const dt = this.scene.game.loop.delta / 1000;
     const onGround = this.onGround;
-
-    if (!this.controlsEnabled) input = { left: false, right: false, jump: false };
 
     // ── Ground tracking (coyote time) ──
     if (onGround) {
@@ -170,8 +165,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.anims.timeScale = Phaser.Math.Clamp(Math.abs(newVx) / PLAYER.speed, 0.5, 1);
     }
 
-    // A short reaction pose (e.g. a cheer on the rainbow island) wins until it
-    // ends or she's steered
+    // A short reaction pose (e.g. bending down to set the balloons on their
+    // post) wins until it ends or she's steered
     if (this.reaction) {
       if (now >= this.reaction.until || (dir !== 0 && !this.reaction.locked)) {
         this.reaction = null;
@@ -242,7 +237,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     };
   }
 
-  /** Show `key` (e.g. 'celebrate') for `ms`, unless she's steered first. */
   /**
    * Show `key` for `ms`. Normally steering her cancels it; a `locked` one
    * (e.g. bending down to set the balloons on their post) plays to the end,

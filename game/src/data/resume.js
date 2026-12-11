@@ -31,7 +31,6 @@
  */
 export const RESUME = {
   name: 'Zumrud',
- 
 
   sections: [
     {

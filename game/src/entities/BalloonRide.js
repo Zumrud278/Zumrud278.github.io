@@ -12,8 +12,9 @@ import { BALLOON, BALLOON_RIDE } from '../utils/constants.js';
  *  - ↑ / W held   → she rises gradually (eases in and out, never jerks)
  *  - ↑ released   → the climb slows to a gentle hover
  *  - ← → / A D    → drift sideways      ↓ / S → descend
- *  - Touch down   → she lets go. On ACHIEVEMENT the balloon floats away;
- *                   anywhere else it drifts back to its post.
+ *  - Touch down   → she lets go. On ACHIEVEMENT she sets the balloons on the
+ *                   ride-down post; after the ride down they float away;
+ *                   anywhere else they drift back to their post.
  *
  * Movement is real physics velocity (gravity off while holding), so islands
  * still collide normally — no teleporting.
@@ -36,10 +37,6 @@ export class BalloonRide {
     this.holding = false;
     this.mustLeave = false;        // after letting go, step away before grabbing again
     this.gated = !!opts.waitForArrival;
-    // Balloons she has landed with and set on this post stay there (can't be
-    // grabbed again) when lockOnReceive is on; unlock() frees them
-    this.lockOnReceive = !!opts.lockOnReceive;
-    this.locked = false;
     this.ready = !this.gated;      // a gated station is empty until she puts a bouquet on it
 
     // Post on the launch rock, with the bouquet tied to its top
@@ -109,7 +106,7 @@ export class BalloonRide {
     const body = p.body;
 
     if (!this.holding) {
-      if (!this.ready || this.locked) return false;
+      if (!this.ready) return false;
       const near = Math.abs(body.center.x - this.tie.x) < BALLOON_RIDE.grabRange &&
         Math.abs(body.bottom - this.post.y) < 30;
       if (!near) this.mustLeave = false;
@@ -229,7 +226,7 @@ export class BalloonRide {
       ease: 'Sine.easeInOut',
       onComplete: () => {
         this.returning = false;
-        this.hint.setVisible(this.ready && !this.locked);
+        this.hint.setVisible(this.ready);
         this.idleSway();
       },
     });
@@ -246,7 +243,7 @@ export class BalloonRide {
     }
     this.bouquet.setAlpha(fade ? 0 : 1);
     if (fade) this.scene.tweens.add({ targets: this.bouquet, alpha: 1, duration: 600 });
-    this.hint.setVisible(!this.locked);
+    this.hint.setVisible(true);
     this.idleSway();
   }
 
@@ -296,8 +293,7 @@ export class BalloonRide {
     this.scene.tweens.killTweensOf(this.bouquet);
     this.bouquet.setPosition(this.tie.x, this.tie.y).setAngle(0).setAlpha(1).setVisible(true);
     this.idleSway();
-    this.locked = this.lockOnReceive;            // she just landed with these: they stay here
-    this.hint.setAlpha(0).setVisible(!this.locked);
+    this.hint.setAlpha(0).setVisible(true);
     this.scene.tweens.add({ targets: this.hint, alpha: 1, duration: 500 });
   }
 

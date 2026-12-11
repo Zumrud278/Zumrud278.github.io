@@ -15,6 +15,8 @@ const escapeHtml = (s) =>
 
 // Small badges used as skill icons on the Skills chart
 const SKILL_ICON = { python: 'Py', html: '&lt;/&gt;', javascript: 'JS', cpp: 'C++' };
+// Short tier names for the Skills chart on phones (the full names don't fit there)
+const SHORT_TIER = { BEGINNER: 'BEG', ELEMENTARY: 'ELEM', INTERMEDIATE: 'INT', ADVANCED: 'ADV', EXPERT: 'EXP' };
 const toTitle = (t) => t.charAt(0) + t.slice(1).toLowerCase();
 
 // Safe text with **bold** support
@@ -418,7 +420,8 @@ export class InfoPanel {
   // an icon, its name and a segmented bar; the girl stands on the active segment
   renderSkillChart(section) {
     const tiers = section.tiers;
-    const head = tiers.map((t) => `<span>${escapeHtml(t)}</span>`).join('');
+    const head = tiers.map((t) => `<span><span class="rp-tier-full">${escapeHtml(t)}</span>`
+      + `<span class="rp-tier-short" aria-hidden="true">${escapeHtml(SHORT_TIER[t] || t.slice(0, 4))}</span></span>`).join('');
     const rows = section.items.map((item) => {
       const lvl = Math.max(1, Math.min(tiers.length, item.level || 1));
       const tier = toTitle(tiers[lvl - 1]);

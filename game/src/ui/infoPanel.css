@@ -252,10 +252,9 @@
 .rp-compact .rp-item::before { left: 10px; top: 6px; }
 .rp-compact .rp-image img { width: auto; max-width: 100%; max-height: 120px; }
 .rp-compact .rp-link { margin-top: 6px; padding: 3px 12px; }
-.rp-compact .rp-footer { padding: 6px 14px 10px; }
+.rp-compact .rp-footer { padding: 4px 14px 8px; justify-content: flex-end; }
 .rp-compact .rp-hint { display: inline; font-size: 0.78em; }
 .rp-compact .rp-continue { display: none; }      /* node card: no Continue — it goes away when she moves on */
-.rp-compact .rp-footer { padding: 4px 14px 8px; justify-content: flex-end; }
 /* narrow windows: below the level badge and star counter */
 @media (max-width: 960px) {
   .rp-overlay.rp-compact { top: 118px; }
@@ -475,10 +474,9 @@
 .rp-step--current .rp-step-label { color: #ffd76a; }
 .rp-step--locked .rp-step-label { color: #8f88a3; }
 /* the girl stands right above the current step */
-.rp-step-girl { position: absolute; bottom: calc(100% - 4px); left: 50%; transform: translateX(-50%); width: 18px; height: 26px; }
+.rp-step-girl { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: 18px; height: 26px; }
 .rp-step-girl img { position: relative; display: block; width: 18px; height: 26px; image-rendering: pixelated; }
 .rp-step-girl .rp-marker-glow { bottom: -4px; width: 30px; height: 9px; }
-.rp-step-girl { top: -30px; bottom: auto; }
 
 @media (max-width: 480px) {
   .rp-emblem { width: 44px; }
@@ -745,25 +743,146 @@
   .rp-badge .rp-stat-text { font-size: 11px; }
 }
 
+/* Skills chart: short tier names (BEG, ELEM, …) are only used on phones */
+.rp-tier-short { display: none; }
+
 /* ── Phones held sideways (short screens) ──
-   The node card sits in the top strip, between the level badge (left) and the
-   Back to Home button (right), at 75% of its normal size. `zoom` shrinks the
-   text but not the box, so the box is set to 75% of the normal card's width
-   (440px → 330px): it looks just like the normal card, only smaller. It ends
-   well above her head: on these screens the camera keeps her feet at about 80%
-   of the screen height (CAM_FEET_FRAC_SHORT in GameScene.js).
-   Kept last so it wins over the per-card widths and heights above. */
+   A small, compact node card in the top strip, between the level badge (left)
+   and the Back to Home button (right), ending well above her head (on these
+   screens the camera keeps her feet at about 80% of the screen height:
+   CAM_FEET_FRAC_SHORT in GameScene.js). Real phone sizes, no zoom: body text
+   10.5–11.5px, smallest labels 9px, tight spacing and small pictures; a longer
+   card scrolls inside.
+   Each rule starts with .rp-overlay.rp-compact and this block is kept last,
+   so it wins over the per-card sizes above. */
 @media (max-height: 500px) {
+  /* Size and place */
   .rp-overlay.rp-compact,
   .rp-overlay.rp-compact.rp-skills,
   .rp-overlay.rp-compact.rp-projects {
     top: 6px;
-    left: calc(50% + 32px);        /* middle of the free strip at the top */
-    width: min(330px, calc(100vw - 330px));
+    left: calc(50% + 32px);                         /* middle of the free strip at the top */
+    width: clamp(250px, calc(100vw - 380px), 320px);
   }
   .rp-overlay.rp-compact .rp-panel {
-    zoom: 0.75;
-    max-height: calc(40vh / 0.75);  /* 40% of the screen height once zoomed */
+    max-height: 36vh;
+    border-radius: 10px;
+    border-width: 1px;
+    font-size: 11px;
+    line-height: 1.3;
   }
-  .rp-compact .rp-hint { display: none; }
+
+  /* Header: one slim line — icon, LEVEL n, title, close */
+  .rp-overlay.rp-compact .rp-header { padding: 4px 32px 4px 8px; gap: 6px; }
+  .rp-overlay.rp-compact .rp-icon { width: 16px; height: 16px; }
+  .rp-overlay.rp-compact .rp-header > div { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .rp-overlay.rp-compact .rp-level { font-size: 9px; letter-spacing: 0.08em; white-space: nowrap; }
+  .rp-overlay.rp-compact .rp-title { margin: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp-overlay.rp-compact .rp-close { top: 3px; right: 5px; width: 22px; height: 22px; font-size: 10px; border-width: 1.5px; }
+  .rp-overlay.rp-compact.rp-twilight .rp-panel::after { top: 8px; right: 32px; width: 9px; height: 9px; box-shadow: inset -3px 1px 0 0 #ffeab0; }
+
+  /* Body and footer (the footer only stays for Project Three's video button) */
+  .rp-overlay.rp-compact .rp-body { padding: 5px 8px; }
+  .rp-overlay.rp-compact .rp-footer { display: none; }
+  .rp-overlay.rp-compact.rp-foot-has-watch .rp-footer { display: flex; justify-content: center; padding: 1px 8px 5px; }
+  .rp-overlay.rp-compact .rp-hint { display: none; }
+
+  /* List items */
+  .rp-overlay.rp-compact .rp-item { margin-bottom: 4px; padding: 4px 7px 4px 20px; border-radius: 7px; }
+  .rp-overlay.rp-compact .rp-item::before { left: 6px; top: 4px; }
+  .rp-overlay.rp-compact .rp-item-text { margin-top: 1px; font-size: 10.5px; }
+  .rp-overlay.rp-compact .rp-image img { max-height: 64px; }
+  .rp-overlay.rp-compact .rp-link { margin-top: 3px; padding: 2px 8px; font-size: 10.5px; }
+
+  /* Education: degree row + progress track */
+  .rp-overlay.rp-compact .rp-edu-head { gap: 6px; padding: 0 0 2px; }
+  .rp-overlay.rp-compact .rp-emblem { width: 26px; }
+  .rp-overlay.rp-compact .rp-degree-title { font-size: 11.5px; line-height: 1.25; }
+  .rp-overlay.rp-compact .rp-degree-field { font-size: 10px; }
+  .rp-overlay.rp-compact .rp-track { padding-top: 21px; margin: 0 0 2px; }
+  .rp-overlay.rp-compact .rp-track::before { top: calc(21px + 7px); height: 2px; }
+  .rp-overlay.rp-compact .rp-step { gap: 2px; }
+  .rp-overlay.rp-compact .rp-dot { width: 16px; height: 16px; border-width: 1.5px; }
+  .rp-overlay.rp-compact .rp-check { width: 11px; height: 10px; }
+  .rp-overlay.rp-compact .rp-step-star { width: 11px; height: 11px; }
+  .rp-overlay.rp-compact .rp-step-label { font-size: 9.5px; }
+  .rp-overlay.rp-compact .rp-step-girl { top: -21px; width: 13px; height: 19px; }
+  .rp-overlay.rp-compact .rp-step-girl img { width: 13px; height: 19px; }
+  .rp-overlay.rp-compact .rp-step-girl .rp-marker-glow { width: 22px; height: 7px; }
+
+  /* Skills chart */
+  .rp-overlay.rp-compact .rp-chart { --name-col: 80px; }
+  .rp-overlay.rp-compact .rp-chart-head,
+  .rp-overlay.rp-compact .rp-skill { gap: 5px; }
+  .rp-overlay.rp-compact .rp-tiers { gap: 3px; }
+  .rp-overlay.rp-compact .rp-tiers span { font-size: 9px; letter-spacing: 0.02em; }
+  .rp-overlay.rp-compact .rp-tier-full { display: none; }
+  .rp-overlay.rp-compact .rp-tier-short { display: inline; }
+  .rp-overlay.rp-compact .rp-skill { padding-bottom: 3px; }
+  .rp-overlay.rp-compact .rp-skill-name { gap: 4px; }
+  .rp-overlay.rp-compact .rp-skill-title { font-size: 11px; white-space: nowrap; }
+  .rp-overlay.rp-compact .rp-skill-icon { width: 18px; height: 15px; border-radius: 4px; border-width: 1px; font-size: 7.5px; }
+  .rp-overlay.rp-compact .rp-bar { gap: 3px; height: 6px; margin-top: 18px; }
+  .rp-overlay.rp-compact .rp-marker,
+  .rp-overlay.rp-compact .rp-marker img { width: 12px; height: 18px; }
+  .rp-overlay.rp-compact .rp-marker .rp-marker-glow { width: 20px; height: 6px; }
+
+  /* Project cards: title, team badge, video buttons */
+  .rp-overlay.rp-compact .rp-show { gap: 4px; }
+  .rp-overlay.rp-compact .rp-show-title { margin-bottom: 3px; font-size: 11.5px; }
+  .rp-overlay.rp-compact .rp-show .rp-show-title { margin: 0; }
+  .rp-overlay.rp-compact .rp-team { padding: 0 7px; font-size: 9.5px; }
+  .rp-overlay.rp-compact .rp-link.rp-watch { gap: 5px; padding: 3px 7px; font-size: 10.5px; border-radius: 8px; }
+  .rp-overlay.rp-compact .rp-link.rp-watch svg { width: 13px; height: 13px; }
+
+  /* Project One: the three gates */
+  .rp-overlay.rp-compact .rp-gates { gap: 4px; }
+  .rp-overlay.rp-compact .rp-gate { gap: 2px; padding: 3px 2px; border-radius: 7px; }
+  .rp-overlay.rp-compact .rp-gate-icon { width: 34px; height: 20px; border-radius: 5px; }
+  .rp-overlay.rp-compact .rp-gate-icon svg { width: 28px; height: 17px; }
+  .rp-overlay.rp-compact .rp-gate-text b { font-size: 10.5px; }
+  .rp-overlay.rp-compact .rp-gate-text small { font-size: 9px; }
+
+  /* Project Two / Three and Achievement: picture on the left, rows on the right */
+  .rp-overlay.rp-compact .rp-event-grid { gap: 6px; }
+  .rp-overlay.rp-compact .rp-event-left { width: 100px; gap: 3px; }
+  .rp-overlay.rp-compact .rp-school,
+  .rp-overlay.rp-compact .rp-cert { padding: 2px; border-radius: 7px; border-width: 1px; }
+  /* the map pin becomes a small caption under the school picture */
+  .rp-overlay.rp-compact .rp-pin {
+    position: static;
+    justify-content: center;
+    margin-top: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .rp-overlay.rp-compact .rp-pin svg { width: 9px; height: 9px; flex: none; }
+  .rp-overlay.rp-compact .rp-stats-title { font-size: 9px; letter-spacing: 0.1em; }
+  .rp-overlay.rp-compact .rp-stats { gap: 2px; }
+  .rp-overlay.rp-compact .rp-stat { gap: 5px; padding: 1px 5px 1px 1px; border-radius: 7px; }
+  .rp-overlay.rp-compact .rp-stat-icon { width: 24px; height: 18px; border-radius: 5px; }
+  .rp-overlay.rp-compact .rp-stat-icon svg { width: 12px; height: 12px; }
+  .rp-overlay.rp-compact .rp-stat-icon.rp-stat-multi svg { width: 7px; height: 7px; }
+  .rp-overlay.rp-compact .rp-stat-text { font-size: 10.5px; }
+  .rp-overlay.rp-compact .rp-stats-sub { font-size: 9.5px; }
+  .rp-overlay.rp-compact .rp-robot-art { width: 100%; height: auto; }
+  .rp-overlay.rp-compact .rp-robot-team { gap: 4px; }
+  .rp-overlay.rp-compact .rp-robot-team svg { width: 14px; height: 14px; }
+  .rp-overlay.rp-compact .rp-status-list { gap: 3px; }
+  .rp-overlay.rp-compact .rp-status { padding: 2px 5px 2px 2px; }
+  .rp-overlay.rp-compact .rp-status .rp-stat-icon { width: 24px; height: 22px; }
+  .rp-overlay.rp-compact .rp-status .rp-stat-icon svg { width: 13px; height: 13px; }
+  .rp-overlay.rp-compact .rp-status-text b { font-size: 10.5px; }
+  .rp-overlay.rp-compact .rp-status-text small { font-size: 9.5px; }
+  .rp-overlay.rp-compact .rp-award { padding-top: 7px; }
+  .rp-overlay.rp-compact .rp-star4 { top: -9px; width: 16px; height: 16px; }
+  .rp-overlay.rp-compact .rp-cert-zoom { right: 3px; bottom: 3px; width: 16px; height: 16px; }
+  .rp-overlay.rp-compact .rp-cert-zoom svg { width: 10px; height: 10px; }
+  .rp-overlay.rp-compact .rp-badge-list { gap: 3px; }
+  .rp-overlay.rp-compact .rp-badge { padding: 3px 7px; }
+  .rp-overlay.rp-compact .rp-badge .rp-stat-text { font-size: 10.5px; }
 }
+
